@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 275 210" fill="none">
+<defs>
+ <linearGradient id="a" x1="0" y1=".6" x2="1" y2=".3"><stop stop-color="#7463ff"/><stop offset=".55" stop-color="#c1a6ff"/><stop offset="1" stop-color="#749dff"/></linearGradient>
+ <linearGradient id="b" x1=".2" y1="1" x2=".8" y2="0"><stop stop-color="#442cc9"/><stop offset=".64" stop-color="#7665ff"/><stop offset="1" stop-color="#94c2ff"/></linearGradient>
+ <linearGradient id="c" x1="0" x2="1"><stop stop-color="#89d6ff"/><stop offset=".5" stop-color="#7a64ff"/><stop offset="1" stop-color="#86ffe0"/></linearGradient>
+ <linearGradient id="s" x1="0" y1="0" x2="1" y2=".1"><stop stop-color="#7260ff"/><stop offset=".42" stop-color="#5141d2"/><stop offset=".52" stop-color="#9470ff"/><stop offset="1" stop-color="#3329aa"/></linearGradient>
+ <path id="tile" d="M59 60Q45 52 59 44L125 9Q135 3 147 9L214 44Q228 52 214 60L148 95Q136 101 124 95Z"/>
+</defs>
+<g stroke="#afa3ff" stroke-width=".7" opacity=".27"><path d="m-20 177 312-164M-13 131 231 3M41 204 311 60M44 21l249 131M-11 38l285 150M-26 82l229 119"/></g>
+<g transform="translate(2 79)"><use href="#tile" fill="#3c31ad" stroke="url(#a)" stroke-width="2"/><path d="M52 52v9q0 5 7 9l65 35q12 6 24 0l66-35q7-4 7-9v-9q0 5-7 9l-66 35q-12 6-24 0L59 61q-7-4-7-9Z" fill="url(#s)"/></g>
+<use href="#tile" y="58" fill="#7274ff" fill-opacity=".52" stroke="url(#c)" stroke-width="2"/>
+<use href="#tile" y="39" fill="#9ecbff" fill-opacity=".23" stroke="url(#c)" stroke-width="1.5"/>
+<g transform="translate(0 11)"><path d="M52 52v10q0 5 7 9l65 35q12 6 24 0l66-35q7-4 7-9V52Z" fill="url(#s)" stroke="#ae96ff"/><use href="#tile" fill="url(#b)" stroke="#d4e4ff" stroke-width="1.7"/>
+<path d="m115 38 3-2q3-2 6 0l25 13 0-7q0-2 3-2l6 1q2 1 2 3l-2 17q0 2-4 2l-33-1q-4 0-4-2v-3q0-2 4-2h14l-21-12q-4-2 1-5Z" fill="#fff"/><path d="m99 52-5 3q-4 2 1 5l27 14q4 2 9 0l6-3" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
+<g fill="#aefbf8"><path d="m41 39 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/><circle cx="221" cy="127" r="3"/><circle cx="78" cy="166" r="2"/></g>
+<path d="m209 12 3 11 11 3-11 3-3 11-3-11-11-3 11-3Z" fill="white"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "auralis",
+      "title": "Auralis",
+      "os": "ios",
+      "version": "5.2.0",
+      "description": "Musique locale, paroles synchronisées et widgets. Cette édition pour iOS 16 ou plus récent comprend une extension. SideStore peut demander de confirmer les identifiants à conserver.",
+      "tag": "auralis-ccab5b15",
+      "file": "Auralis-5.2.0-unsigned.ipa",
+      "sha256": "a0890aaaab5dddffe4563cec73001122c5f0d7825fb9c4fce887a47e86c42e7c",
+      "bytes": 1289242,
+      "date": "2026-12-20T09:17:00Z"
+    }
+  ]
+}

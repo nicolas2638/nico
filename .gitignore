@@ -1,0 +1,13 @@
+build/
+out/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.idsig
+.venv/
+__pycache__/
+bin/
+obj/
+node_modules/
+.DS_Store
