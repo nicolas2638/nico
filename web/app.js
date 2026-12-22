@@ -37,7 +37,7 @@ const platform=window.HUB_OS||(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&
 const native=!!window.HUB_OS;
 const directory='https://raw.githubusercontent.com/nicolas2638/nico/main/catalogue.json';
 const base='https://github.com/nicolas2638/nico/releases/download/';
-const privateHub='https://nicolas-hub-mobile.espace-de-tr-0924.chatgpt.site/';
+// Private access must be backed by an authenticated server; no ChatGPT redirect.
 const original='https://github.com/nicolas2638/auralis-ios/raw/ccab5b15c81ab2a4334426dd2dc0635a998c4807/Distributions/Auralis-5.2.0-unsigned.ipa';
 const url=x=>x.tag==='auralis-ccab5b15'&&x.file==='Auralis-5.2.0-unsigned.ipa'?original:base+x.tag+'/'+x.file;
 const key=x=>x.id+'-'+x.os;
@@ -213,7 +213,7 @@ $('refresh').innerHTML=ic('refresh');$('refresh').onclick=sync;
 document.addEventListener('click',e=>{
  if(e.target===$('shade')){closeSheet();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('private' in d){if(!send('private'))window.location.href=privateHub}
+ if('private' in d){modal('<div class="top"><h2 id="modalTitle">Mes fichiers privés</h2><button class="square" aria-label="Fermer" data-close>'+ic('close')+'</button></div><p class="notes">L’accès privé par code personnel nécessite un serveur sécurisé indépendant de ChatGPT. Aucun serveur compatible n’est encore configuré. Tes fichiers ne sont pas accessibles depuis le catalogue public.</p><p class="info">'+ic('shield')+' Aucun code personnel ne doit être saisi ici avant l’activation du serveur.</p><button class="secondary" data-close>Fermer</button>','modalTitle')}
  else if(d.nav){view=d.nav;query='';searching=false;draw();window.scrollTo(0,0)}
  else if(d.item)detail(items.find(x=>key(x)===d.item));
  else if('close'in d)closeSheet();
