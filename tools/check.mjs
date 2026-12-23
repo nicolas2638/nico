@@ -21,13 +21,18 @@ for (const part of [{file:'../app.ipa'},{tag:'x/y'},{tag:'..'},{file:'app.exe'},
 }
 assert.throws(()=>checked({schema:1,items:[basepkg,basepkg]}));
 assert.equal(esc('<script>'), '&lt;script&gt;');
-assert.ok(privateHub.startsWith('https://'));
+assert.equal(privateNative,false);
+
 `,env);
+const nativeEnv={...env,window:{HUB_OS:'ios'},document:{},navigator:{userAgent:'iPhone'}};
+vm.runInNewContext(test+"\nassert.equal(privateNative,true);",nativeEnv);
+assert.ok(js.includes("if('private' in d && privateNative){send('private');return;}"));
 const html=fs.readFileSync('build/Hub.html','utf8');
 assert.ok(!['/*APP*/','/*STYLE*/','/*EMBED*/','ICONURL','ARTURL'].some(x=>html.includes(x)));
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const p of ['android/Hub.java','apple/Hub.swift','windows/Hub.cs']){
  const native=fs.readFileSync(p,'utf8');
- for(const marker of ['https://raw.githubusercontent.com/nicolas2638/nico/main/catalogue.json','https://nicolas-hub-mobile.espace-de-tr-0924.chatgpt.site/','HUB_OS','hubEvent','https://github.com/nicolas2638/auralis-ios/raw/ccab5b15'])assert.ok(native.includes(marker),p+' '+marker);
+ for(const marker of ['https://raw.githubusercontent.com/nicolas2638/nico/main/catalogue.json','HUB_OS','hubEvent','https://github.com/nicolas2638/auralis-ios/raw/ccab5b15'])assert.ok(native.includes(marker),p+' '+marker);
 }
+assert.ok(fs.readFileSync("apple/Hub.swift","utf8").includes("UIHostingController(rootView:PrivateFilesView())"));
 console.log("Catalogue, cinq plateformes, liens, échappement, scripts et contrôles négatifs vérifiés.");
