@@ -35,6 +35,7 @@ const files={ios:'ipa',android:'apk',tv:'apk',windows:'exe',mac:'dmg'};
 const u=navigator.userAgent;
 const platform=window.HUB_OS||(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android TV|SmartTV/.test(u)?'tv':/Android/.test(u)?'android':/Macintosh/.test(u)?'mac':'windows');
 const native=!!window.HUB_OS;
+const privateNative=native&&platform==='ios';
 const directory='https://raw.githubusercontent.com/nicolas2638/nico/main/catalogue.json';
 const base='https://github.com/nicolas2638/nico/releases/download/';
 // Private access must be backed by an authenticated server; no ChatGPT redirect.
@@ -92,7 +93,7 @@ function renderCards(){
   (view==='star'?empty('Tes favoris apparaîtront ici','Ouvre la fiche d’une app et touche l’étoile.','star','<button class="pill" data-nav="apps">Voir le catalogue</button>'):
    query?empty('Aucun résultat','Essaie un autre nom.','search'):
    !items.length?empty(fetching?'Connexion en cours…':'Aucun fichier disponible',fetching?'Récupération du catalogue.':'Actualise le catalogue dès que la première version est publiée.','cloud','<button class="pill" data-sync>Actualiser</button>'):
-   empty('Mes fichiers pour '+labels[os],'Retrouve les installateurs créés avec ChatGPT dans ton espace privé.','cloud','<button class="pill on" data-private>Ouvrir mes fichiers privés</button>'));
+   empty('Aucun fichier pour '+labels[os],'Sélectionne un autre appareil ou actualise le catalogue.','cloud',privateNative?'<button class="pill on" data-private>Ouvrir mes fichiers privés</button>':''));
 }
 function draw(){
  const focus=document.activeElement?.dataset?.item;
@@ -103,7 +104,7 @@ function draw(){
   main.innerHTML='<section class="hero"><span class="eyebrow">'+ic('cloud')+' Espace de téléchargement</span><h1>Mes applications</h1><p>'+n+' fichier'+(n>1?'s':'')+' '+(showAll?'tous appareils':('pour '+labels[os]))+'</p></section>'+
    '<div class="toolbar"><div class="group"><button class="pill '+(!showAll?'on':'')+'" data-devices>'+ic(os)+labels[os]+ic('down')+'</button><button class="pill '+(showAll?'on':'')+'" data-all>Tous les appareils</button></div><button id="searchButton" class="square" aria-label="'+(searching?'Fermer la recherche':'Rechercher')+'" data-search>'+ic(searching?'close':'search')+'</button></div>'+
    (searching?'<input type="search" id="query" placeholder="Rechercher une application" aria-label="Rechercher une application" value="'+esc(query)+'">':'')+
-   '<div id="list" class="grid"></div><div class="extra">'+(n?'<button class="pill" data-private>'+ic('cloud')+'Mes fichiers privés</button>':'')+'<span class="sub">Catalogue public de nicolas2638</span></div>';
+   '<div id="list" class="grid"></div><div class="extra">'+(privateNative?'<button class="pill" data-private>'+ic('cloud')+'Mes fichiers privés</button>':'')+'<span class="sub">Catalogue public de nicolas2638</span></div>';
   if(searching)$('query').oninput=e=>{query=e.target.value;renderCards()};
   renderCards();
  }else if(view==='star'){
@@ -115,7 +116,7 @@ function draw(){
  }else{
   const section=(k,t,b)=>'<section class="block"><h3>'+ic(k)+t+'</h3><p>'+b+'</p></section>';
   main.innerHTML='<div class="page"><div class="heading"><h1>Aide</h1><span class="sub">Nicolas Hub 1.0.0</span></div>'+
-   section('cloud','Nouveaux fichiers','Ouvre « Mes fichiers privés » pour retrouver tes téléchargements avec ton compte ChatGPT. Le catalogue public cherche les publications au démarrage et au retour dans l’app. Tu peux aussi toucher le bouton d’actualisation. Seuls les fichiers ajoutés au catalogue public apparaissent ici. Dernière synchronisation '+(lastSync?when(lastSync):'en attente')+'.')+
+   section('cloud','Nouveaux fichiers','Le catalogue public cherche les publications au démarrage et au retour dans l’app. Tu peux aussi toucher le bouton d’actualisation. Seuls les fichiers ajoutés au catalogue public apparaissent ici. Dernière synchronisation '+(lastSync?when(lastSync):'en attente')+'.')+
    section('ios','iPhone et SideStore FR','Configure d’abord SideStore avec un ordinateur. Active le Wi-Fi et LocalDevVPN. Choisis l’app puis « Ouvrir dans SideStore » et confirme. Si nécessaire, copie le lien direct puis ouvre Signer › Utiliser un lien direct. Pour un IPA déjà reçu dans Fichiers, utilise Signer › Choisir un IPA. Avec un compte gratuit, renouvelle les apps avant 7 jours. Trois apps peuvent rester actives, SideStore inclus.')+
    section('android','Android et Android TV','Choisis « Installer l’APK ». À la première installation, Android peut demander l’autorisation d’installer depuis Nicolas Hub. Confirme ensuite dans l’écran du système. Sur la TV, utilise les flèches, OK et Retour.')+
    section('windows','Windows et Mac','Sur Windows, ouvre le fichier EXE dans le dossier indiqué. Sur Mac, ouvre le disque DMG puis glisse l’app dans Applications. Vérifie l’origine du fichier avant de continuer. Ces éditions personnelles ne possèdent pas de certificat commercial.')+
@@ -213,7 +214,7 @@ $('refresh').innerHTML=ic('refresh');$('refresh').onclick=sync;
 document.addEventListener('click',e=>{
  if(e.target===$('shade')){closeSheet();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('private' in d){modal('<div class="top"><h2 id="modalTitle">Mes fichiers privés</h2><button class="square" aria-label="Fermer" data-close>'+ic('close')+'</button></div><p class="notes">L’accès privé par code personnel nécessite un serveur sécurisé indépendant de ChatGPT. Aucun serveur compatible n’est encore configuré. Tes fichiers ne sont pas accessibles depuis le catalogue public.</p><p class="info">'+ic('shield')+' Aucun code personnel ne doit être saisi ici avant l’activation du serveur.</p><button class="secondary" data-close>Fermer</button>','modalTitle')}
+ if('private' in d && privateNative){send('private');return;}
  else if(d.nav){view=d.nav;query='';searching=false;draw();window.scrollTo(0,0)}
  else if(d.item)detail(items.find(x=>key(x)===d.item));
  else if('close'in d)closeSheet();
