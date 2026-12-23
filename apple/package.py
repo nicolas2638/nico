@@ -1,13 +1,16 @@
 from pathlib import Path
-import plistlib, subprocess, shutil,sys,json
+import plistlib, subprocess, shutil,sys,json,os
 root=Path(__file__).resolve().parents[1]
 b=root/'build'
+private_test=os.environ.get('NICOLAS_HUB_PRIVATE_TEST')=='1'
+ios_filename='NicolasHub-1.1.0-PRIVATE-TEST-unsigned.ipa' if private_test else 'NicolasHub-1.0.0-unsigned.ipa'
 def run(*a): subprocess.run(a,check=True)
 def metadata(ios):
  p=dict(CFBundleName="Nicolas Hub",CFBundleDisplayName="Nicolas Hub",CFBundleExecutable="NicolasHub",CFBundlePackageType="APPL",
   CFBundleDevelopmentRegion="fr",CFBundleIdentifier="be.nicolashub.ios" if ios else "be.nicolashub.desktop",
   CFBundleInfoDictionaryVersion="6.0",CFBundleShortVersionString="1.0.0",CFBundleVersion="100")
  if ios:
+  if private_test: p.update(CFBundleDisplayName='Nicolas Hub TEST',CFBundleShortVersionString='1.1.0',CFBundleVersion='110')
   p.update(MinimumOSVersion='16.0',CFBundleSupportedPlatforms=['iPhoneOS'],UIDeviceFamily=[1,2],LSRequiresIPhoneOS=True,
     UILaunchScreen={},UIApplicationSceneManifest={
         'UIApplicationSupportsMultipleScenes': False,
@@ -35,8 +38,8 @@ def ios():
  swift('arm64-apple-ios16.0',app/'NicolasHub','iphoneos')
  run('plutil','-lint',app/'Info.plist')
  run('lipo',app/'NicolasHub','-verify_arch','arm64')
- subprocess.run(['zip','-qry','NicolasHub-1.0.0-unsigned.ipa','Payload'],cwd=b,check=True)
- run('unzip','-t',b/'NicolasHub-1.0.0-unsigned.ipa')
+ subprocess.run(['zip','-qry',ios_filename,'Payload'],cwd=b,check=True)
+ run('unzip','-t',b/ios_filename)
 def mac():
  folder=b/'Disque'
  app=folder/'Nicolas Hub.app'
