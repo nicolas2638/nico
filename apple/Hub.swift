@@ -25,7 +25,8 @@ final class Hub: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         super.init()
         let cfg = WKWebViewConfiguration()
         let controller = cfg.userContentController
-        controller.addUserScript(WKUserScript(source:"window.HUB_OS='\(hubPlatform)';",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        let version=(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String) == "1.1.0" ? "1.1.0" : "1.0.0"
+        controller.addUserScript(WKUserScript(source:"window.HUB_OS='\(hubPlatform)';window.HUB_VERSION='\(version)';",injectionTime:.atDocumentStart,forMainFrameOnly:true))
         controller.add(self,name:"hub")
         web = WKWebView(frame:.zero,configuration:cfg)
         web.navigationDelegate = self
