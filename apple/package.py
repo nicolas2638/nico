@@ -24,7 +24,7 @@ def metadata(ios):
  return p
 def swift(target,out,sdk):
  path=subprocess.check_output(['xcrun','--sdk',sdk,'--show-sdk-path'],text=True).strip()
- run('xcrun','--sdk',sdk,'swiftc','-swift-version','5','-parse-as-library','-O','-sdk',path,'-target',target,root/'apple'/'Hub.swift','-o',out)
+ run('xcrun','--sdk',sdk,'swiftc','-swift-version','5','-parse-as-library','-O','-sdk',path,'-target',target,root/'apple'/'Hub.swift',root/'apple'/'PrivateAPI.swift',root/'apple'/'PrivateFilesView.swift','-o',out)
 def ios():
  app=b/'Payload'/'NicolasHub.app'
  app.mkdir(exist_ok=True,parents=True)
