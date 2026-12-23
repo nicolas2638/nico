@@ -1,0 +1,1 @@
+{"name":"nicolas-hub-private","private":true,"type":"module","scripts":{"test":"node --test tests/private.test.mjs"}}
