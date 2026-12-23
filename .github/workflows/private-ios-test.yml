@@ -1,0 +1,54 @@
+name: Nicolas Hub iPhone 1.1.0 TEST
+on:
+  push:
+    branches: [fix/private-api-auth-storage-review]
+    paths: ['.github/workflows/private-ios-test.yml']
+permissions:
+  contents: read
+jobs:
+  test-ios:
+    runs-on: macos-latest
+    timeout-minutes: 18
+    env:
+      NICOLAS_HUB_PRIVATE_TEST: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Mock private API and native protocol tests
+        run: |
+          set -euo pipefail
+          node --experimental-global-webcrypto worker/tests/private.test.mjs
+          swiftc -swift-version 5 -parse-as-library apple/PrivateAPI.swift apple/tests/PrivateAPIFixtures.swift -o "${RUNNER_TEMP}/nico-private-test"
+          "${RUNNER_TEMP}/nico-private-test"
+      - name: Pack and check original catalogue
+        run: |
+          set -euo pipefail
+          python3 tools/pack.py
+          node tools/check.mjs
+          if ! command -v rsvg-convert >/dev/null; then brew install librsvg; fi
+          if ! command -v magick >/dev/null; then brew install imagemagick; fi
+          rsvg-convert -w 1024 -h 1024 web/icon.svg -o build/icon.png
+          sed 's/rx="31"/rx="0"/' web/icon.svg | rsvg-convert -w 1024 -h 1024 -o build/square.png
+          magick build/square.png -alpha off -type TrueColor PNG24:build/rgb.png
+          mv build/rgb.png build/square.png
+      - name: Build unsigned iPhone test package
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 apple/package.py ios
+          python3 tools/verify-ipa.py build/NicolasHub-1.1.0-PRIVATE-TEST-unsigned.ipa 1.1.0
+          mkdir out
+          cp build/NicolasHub-1.1.0-PRIVATE-TEST-unsigned.ipa out/
+          cd out
+          shasum -a 256 *.ipa > SHA256.txt
+          cat SHA256.txt
+          printf '%s\n' 'TEST unsigned: iPhone client candidate. Private backend not deployed or configured; mocked tests only. No live/private file upload. Other platforms not integrated. Do not replace an installed working app before checking data/signing.' > LIRE-MOI.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: NicolasHub-1.1.0-iPhone-PRIVATE-TEST
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
