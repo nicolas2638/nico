@@ -35,6 +35,7 @@ const files={ios:'ipa',android:'apk',tv:'apk',windows:'exe',mac:'dmg'};
 const u=navigator.userAgent;
 const platform=window.HUB_OS||(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android TV|SmartTV/.test(u)?'tv':/Android/.test(u)?'android':/Macintosh/.test(u)?'mac':'windows');
 const native=!!window.HUB_OS;
+const hubVersion=window.HUB_VERSION==='1.1.0'?'1.1.0':'1.0.0';
 const privateNative=native&&platform==='ios';
 const directory='https://raw.githubusercontent.com/nicolas2638/nico/main/catalogue.json';
 const base='https://github.com/nicolas2638/nico/releases/download/';
@@ -82,14 +83,14 @@ function artInfo(x){
  const meta=[labels[x.os],x.version,human(x.bytes)];
  if(view==='apps'&&!showAll)meta.shift();
  return icon(x)+'<span class="copytext"><span class="title">'+esc(x.title)+'</span><span class="sub">'+esc(meta.join('  ·  '))+'</span>'+
- (unseen.includes(stamp(x))?'<span class="flag">Nouveauté</span>':x.id==='hub'&&x.os===platform&&x.version==='1.0.0'&&native?'<span class="flag">Version actuelle</span>':'')+'</span>';
+ (unseen.includes(stamp(x))?'<span class="flag">Nouveauté</span>':x.id==='hub'&&x.os===platform&&x.version===hubVersion&&native?'<span class="flag">Version actuelle</span>':'')+'</span>';
 }
 function empty(title,note,k='apps',extra=''){
  return '<div class="empty">'+ic(k)+'<h3>'+esc(title)+'</h3><p>'+esc(note)+'</p>'+extra+'</div>';
 }
 function renderCards(){
  const list=items.filter(x=>view==='star'?stars.includes(key(x)):(showAll||x.os===os)&&(!query||[x.title,x.description,x.version,labels[x.os]].join(' ').toLowerCase().includes(query.toLowerCase())));
- $('list').innerHTML=list.map(x=>'<article class="card"><button class="item" data-item="'+key(x)+'" '+(platform==='tv'?'tabindex="-1"':'')+'>'+artInfo(x)+'</button><button class="get" aria-label="Voir '+esc(x.title)+' pour '+labels[x.os]+'" data-item="'+key(x)+'">'+(x.id==='hub'&&x.os===platform&&native&&x.version==='1.0.0'?'Détails':'Obtenir')+'</button></article>').join('')||
+ $('list').innerHTML=list.map(x=>'<article class="card"><button class="item" data-item="'+key(x)+'" '+(platform==='tv'?'tabindex="-1"':'')+'>'+artInfo(x)+'</button><button class="get" aria-label="Voir '+esc(x.title)+' pour '+labels[x.os]+'" data-item="'+key(x)+'">'+(x.id==='hub'&&x.os===platform&&native&&x.version===hubVersion?'Détails':'Obtenir')+'</button></article>').join('')||
   (view==='star'?empty('Tes favoris apparaîtront ici','Ouvre la fiche d’une app et touche l’étoile.','star','<button class="pill" data-nav="apps">Voir le catalogue</button>'):
    query?empty('Aucun résultat','Essaie un autre nom.','search'):
    !items.length?empty(fetching?'Connexion en cours…':'Aucun fichier disponible',fetching?'Récupération du catalogue.':'Actualise le catalogue dès que la première version est publiée.','cloud','<button class="pill" data-sync>Actualiser</button>'):
@@ -115,7 +116,7 @@ function draw(){
    '<p class="info">'+ic('help')+' Les installations sont confirmées par le système ou par SideStore.</p></div>';
  }else{
   const section=(k,t,b)=>'<section class="block"><h3>'+ic(k)+t+'</h3><p>'+b+'</p></section>';
-  main.innerHTML='<div class="page"><div class="heading"><h1>Aide</h1><span class="sub">Nicolas Hub 1.0.0</span></div>'+
+  main.innerHTML='<div class="page"><div class="heading"><h1>Aide</h1><span class="sub">Nicolas Hub '+hubVersion+(native&&hubVersion==='1.1.0'?' TEST':'')+'</span></div>'+
    section('cloud','Nouveaux fichiers','Le catalogue public cherche les publications au démarrage et au retour dans l’app. Tu peux aussi toucher le bouton d’actualisation. Seuls les fichiers ajoutés au catalogue public apparaissent ici. Dernière synchronisation '+(lastSync?when(lastSync):'en attente')+'.')+
    section('ios','iPhone et SideStore FR','Configure d’abord SideStore avec un ordinateur. Active le Wi-Fi et LocalDevVPN. Choisis l’app puis « Ouvrir dans SideStore » et confirme. Si nécessaire, copie le lien direct puis ouvre Signer › Utiliser un lien direct. Pour un IPA déjà reçu dans Fichiers, utilise Signer › Choisir un IPA. Avec un compte gratuit, renouvelle les apps avant 7 jours. Trois apps peuvent rester actives, SideStore inclus.')+
    section('android','Android et Android TV','Choisis « Installer l’APK ». À la première installation, Android peut demander l’autorisation d’installer depuis Nicolas Hub. Confirme ensuite dans l’écran du système. Sur la TV, utilise les flèches, OK et Retour.')+
