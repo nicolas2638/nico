@@ -3,6 +3,7 @@ import WebKit
 import CryptoKit
 #if os(iOS)
 import UIKit
+import SwiftUI
 let hubPlatform = "ios"
 #else
 import AppKit
@@ -16,6 +17,9 @@ let allowed = #"^https://github\.com/nicolas2638/nico/releases/download/[A-Za-z0
 final class Hub: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private(set) var web: WKWebView!
     private var working = false
+    #if os(iOS)
+    weak var privatePresenter: UIViewController?
+    #endif
 
     override init() {
         super.init()
@@ -61,11 +65,13 @@ final class Hub: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         guard message.frameInfo.isMainFrame,let data=message.body as? [String:Any], let cmd=data["cmd"] as? String else {return}
         if cmd=="sync"{refresh();return}
         if cmd=="private" {
-            let home=URL(string:"https://nicolas-hub-mobile.espace-de-tr-0924.chatgpt.site/")!
             #if os(iOS)
-            UIApplication.shared.open(home,options:[:],completionHandler:nil)
+            guard let presenter=privatePresenter,presenter.presentedViewController==nil else {return}
+            let native = UIHostingController(rootView:PrivateFilesView())
+            native.modalPresentationStyle = .pageSheet
+            presenter.present(native,animated:true)
             #else
-            NSWorkspace.shared.open(home)
+            emit("error","L’accès privé natif macOS reste à intégrer.")
             #endif
             return
         }
@@ -158,6 +164,7 @@ final class HubScene: UIResponder, UIWindowSceneDelegate {
         hub = controller
         let vc = UIViewController()
         vc.view = controller.web
+        controller.privatePresenter = vc
         let w = UIWindow(windowScene: scene)
         w.overrideUserInterfaceStyle = .dark
         w.rootViewController = vc
