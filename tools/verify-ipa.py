@@ -9,7 +9,10 @@ with zipfile.ZipFile(file) as z:
  assert info['UIApplicationSceneManifest']['UISceneConfigurations']['UIWindowSceneSessionRoleApplication'][0]['UISceneDelegateClassName']=='NicolasHubScene'
  assert 'UILaunchScreen' in info
  assert info['MinimumOSVersion']=='16.0'
- assert info['CFBundleShortVersionString']=='1.0.0'
+ expected=sys.argv[2] if len(sys.argv)>2 else '1.0.0'
+ assert info['CFBundleShortVersionString']==expected
+ if expected=='1.1.0':
+  assert info['CFBundleVersion']=='110' and info['CFBundleDisplayName']=='Nicolas Hub TEST'
  assert info['CFBundleSupportedPlatforms']==['iPhoneOS']
  exe=path+info['CFBundleExecutable']
  assert (z.getinfo(exe).external_attr>>16)&0o111
