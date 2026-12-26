@@ -1,8 +1,13 @@
-name: Nicolas Hub iPhone 1.1.0 TEST
+name: Nicolas Hub iPhone 1.1.1 TEST
 on:
   push:
     branches: [fix/private-api-auth-storage-review]
-    paths: ['.github/workflows/private-ios-test.yml']
+    paths:
+      - '.github/workflows/private-ios-test.yml'
+      - 'apple/**'
+      - 'tools/verify-ipa.py'
+      - 'worker/src/**'
+      - 'worker/tests/**'
 permissions:
   contents: read
 jobs:
@@ -15,6 +20,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
       - name: Mock private API and native protocol tests
         run: |
           set -euo pipefail
@@ -38,16 +46,16 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           python3 apple/package.py ios
-          python3 tools/verify-ipa.py build/NicolasHub-1.1.0-PRIVATE-TEST-unsigned.ipa 1.1.0
+          python3 tools/verify-ipa.py build/NicolasHub-1.1.1-PRIVATE-TEST-unsigned.ipa 1.1.1
           mkdir out
-          cp build/NicolasHub-1.1.0-PRIVATE-TEST-unsigned.ipa out/
+          cp build/NicolasHub-1.1.1-PRIVATE-TEST-unsigned.ipa out/
           cd out
           shasum -a 256 *.ipa > SHA256.txt
           cat SHA256.txt
-          printf '%s\n' 'TEST unsigned: iPhone client candidate. Private backend not deployed or configured; mocked tests only. No live/private file upload. Other platforms not integrated. Do not replace an installed working app before checking data/signing.' > LIRE-MOI.txt
+          printf '%s\n' 'IPA de test non signée. Identifiant iOS séparé be.nicolashub.ios.test. Transferts privés testés avec des données fictives. Activation Cloudflare et Backblaze en attente.' > LIRE-MOI.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: NicolasHub-1.1.0-iPhone-PRIVATE-TEST
+          name: NicolasHub-1.1.1-iPhone-PRIVATE-TEST
           path: out/
           retention-days: 1
           if-no-files-found: error

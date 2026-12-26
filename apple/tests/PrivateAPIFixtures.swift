@@ -10,7 +10,10 @@ final class MockNativeHTTP: URLProtocol {
     override func startLoading() {
         do {
             let (status,data,finalURL) = try Self.responder!(request)
-            let response = HTTPURLResponse(url:finalURL ?? request.url!,statusCode:status,httpVersion:"HTTP/1.1",headerFields:["Content-Type":"application/json"])!
+            let response = HTTPURLResponse(url:finalURL ?? request.url!,statusCode:status,httpVersion:"HTTP/1.1",headerFields:[
+                "Content-Type":"application/json",
+                "X-Content-SHA1":"a9993e364706816aba3e25717850c26c9cd0d89d"
+            ])!
             client?.urlProtocol(self,didReceive:response,cacheStoragePolicy:.notAllowed)
             client?.urlProtocol(self,didLoad:data)
             client?.urlProtocolDidFinishLoading(self)
@@ -25,6 +28,12 @@ struct NativeProtocolTests {
         let token = String(repeating:"a",count:64)
         let id = "12345678-1234-1234-1234-123456789012"
         let entry = PrivateRecord(id:id,name:"demo.txt",size:3,created_at:123)
+        let large = PrivateRecord(id:id,name:"archive.apk",size:32 * 1024 * 1024,created_at:123)
+        let fixtures = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString,isDirectory:true)
+        try FileManager.default.createDirectory(at:fixtures,withIntermediateDirectories:false)
+        defer { try? FileManager.default.removeItem(at:fixtures) }
+        let source = fixtures.appendingPathComponent(entry.name)
+        try Data("abc".utf8).write(to:source)
         let remote = PrivateSession(device_id:id,token:token,expires_at:Int(Date().timeIntervalSince1970)+300)
         precondition(!PrivateAPI.validToken("1234"))
         precondition(!PrivateAPI.validName("../foo"))
@@ -38,11 +47,15 @@ struct NativeProtocolTests {
                 return (201,try JSONEncoder().encode(remote),nil)
             case ("GET","/v1/files"):
                 precondition(req.value(forHTTPHeaderField:"Authorization") == "Bearer "+token)
-                let payload = try JSONSerialization.jsonObject(with:JSONEncoder().encode([entry]))
+                precondition(req.url?.query == "large=1")
+                let payload = try JSONSerialization.jsonObject(with:JSONEncoder().encode([large]))
                 return (200,try JSONSerialization.data(withJSONObject:["files":payload]),nil)
             case ("POST","/v1/files"):
-                precondition(URLComponents(url:req.url!,resolvingAgainstBaseURL:false)?.queryItems?.first?.value == "demo.txt")
+                precondition(req.url?.query == nil)
+                precondition(req.value(forHTTPHeaderField:"X-File-Name")?.removingPercentEncoding == "demo.txt")
                 precondition(req.value(forHTTPHeaderField:"Authorization") == "Bearer "+token)
+                precondition(req.value(forHTTPHeaderField:"Content-Length") == "3")
+                precondition(req.value(forHTTPHeaderField:"X-Content-SHA1") == "a9993e364706816aba3e25717850c26c9cd0d89d")
                 return (201,try JSONEncoder().encode(entry),nil)
             case ("GET","/v1/files/"+id):
                 precondition(req.value(forHTTPHeaderField:"Authorization") == "Bearer "+token)
@@ -56,13 +69,20 @@ struct NativeProtocolTests {
         let paired = try await api.pair(token)
         precondition(paired.token == token)
         let items = try await api.list(token)
-        precondition(items.count == 1)
-        try await api.upload(token,name:"demo.txt",bytes:Data("abc".utf8))
+        precondition(items.count == 1 && items.first?.size == large.size)
+        try await api.upload(token,file:source)
         let file = try await api.download(token,item:entry)
-        precondition(file == Data("abc".utf8))
+        defer { try? FileManager.default.removeItem(at:file.deletingLastPathComponent()) }
+        let downloaded = try Data(contentsOf:file)
+        precondition(downloaded == Data("abc".utf8) && file.lastPathComponent == entry.name)
         try await api.logout(token)
+        let oversized = fixtures.appendingPathComponent("bad.txt")
+        try Data().write(to:oversized)
+        let handle = try FileHandle(forWritingTo:oversized)
+        try handle.truncate(atOffset:UInt64(PrivateAPI.maxBytes+1))
+        try handle.close()
         do {
-            try await api.upload(token,name:"bad.txt",bytes:Data(count:PrivateAPI.maxBytes+1))
+            try await api.upload(token,file:oversized)
             preconditionFailure("Accepted oversized file")
         } catch PrivateFailure.limit {}
         MockNativeHTTP.responder = { _ in (503,Data(),nil) }

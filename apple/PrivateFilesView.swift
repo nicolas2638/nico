@@ -84,10 +84,13 @@ private final class PrivateModel: ObservableObject {
             items = try await api.list(value.token)
         } catch { showError(error) }
     }
-    func refresh() async {
+    func refresh(manual: Bool = false) async {
         guard !busy && paired else { return }
         busy = true; defer { busy = false }
-        do { items = try await api.list(token()); message = "Liste actualisée." }
+        do {
+            items = try await api.list(token())
+            if manual { message = "Liste actualisée." }
+        }
         catch { showError(error) }
     }
     func upload(_ url:URL) async {
@@ -96,21 +99,14 @@ private final class PrivateModel: ObservableObject {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
-            let name = url.lastPathComponent
-            guard PrivateAPI.validName(name) else { throw PrivateFailure.invalidName }
-            let size = try url.resourceValues(forKeys:[.fileSizeKey,.isRegularFileKey])
-            guard size.isRegularFile == true, let count = size.fileSize,
-                  (1...PrivateAPI.maxBytes).contains(count) else { throw PrivateFailure.limit }
-            let file = try FileHandle(forReadingFrom:url)
-            defer { try? file.close() }
-            let bytes = try file.read(upToCount:PrivateAPI.maxBytes+1) ?? Data()
-            guard bytes.count == count else { throw PrivateFailure.response }
-            try await api.upload(token(),name:name,bytes:bytes)
-            items = try await api.list(token())
+            try await api.upload(token(),file:url)
             message = "Fichier envoyé."
+            do { items = try await api.list(token()) }
+            catch PrivateFailure.server(401) { showError(PrivateFailure.server(401)) }
+            catch { message = "Fichier envoyé. Actualise la liste quand la connexion revient." }
         } catch { showError(error) }
     }
-    func download(_ item:PrivateRecord) async -> Data? {
+    func download(_ item:PrivateRecord) async -> URL? {
         guard !busy && paired else { return nil }
         busy = true; defer { busy = false }
         do { return try await api.download(token(),item:item) }
@@ -127,26 +123,41 @@ private final class PrivateModel: ObservableObject {
         } catch { showError(error) }
     }
 }
-private struct PrivateDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.data] }
-    let bytes: Data
-    init(bytes:Data) { self.bytes = bytes }
-    init(configuration:ReadConfiguration) throws {
-        guard let d = configuration.file.regularFileContents, d.count <= PrivateAPI.maxBytes else { throw PrivateFailure.limit }
-        bytes = d
+private struct PrivateExportPicker: UIViewControllerRepresentable {
+    let file: URL
+    let complete: (Bool) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(complete:complete) }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forExporting:[file],asCopy:true)
+        picker.delegate = context.coordinator
+        return picker
     }
-    func fileWrapper(configuration:WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents:bytes) }
+
+    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let complete: (Bool) -> Void
+        init(complete: @escaping (Bool) -> Void) { self.complete = complete }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            complete(true)
+        }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            complete(false)
+        }
+    }
 }
 @MainActor
 struct PrivateFilesView: View {
     @StateObject private var model = PrivateModel()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var code = ""
     @State private var importing = false
     @State private var exporting = false
     @State private var confirmLogout = false
-    @State private var document: PrivateDocument?
-    @State private var filename = "fichier"
+    @State private var exportFile: URL?
     var body: some View {
         NavigationStack {
             List {
@@ -163,15 +174,14 @@ struct PrivateFilesView: View {
                     }
                 } else {
                     Section("Fichiers") {
-                        Button("Actualiser") { Task { await model.refresh() } }.disabled(model.busy)
-                        Button("Importer un fichier (5 Mio maximum)") { importing = true }.disabled(model.busy)
+                        Button("Actualiser") { Task { await model.refresh(manual:true) } }.disabled(model.busy)
+                        Button("Importer un fichier (\(PrivateAPI.maxMiB) Mio maximum)") { importing = true }.disabled(model.busy)
                         if model.items.isEmpty { Text("Aucun fichier disponible.") }
                         ForEach(model.items) { item in
                             Button {
                                 Task {
-                                    if let data = await model.download(item) {
-                                        filename = item.name
-                                        document = PrivateDocument(bytes:data)
+                                    if let file = await model.download(item) {
+                                        exportFile = file
                                         exporting = true
                                     }
                                 }
@@ -194,7 +204,10 @@ struct PrivateFilesView: View {
             .navigationTitle("Mes fichiers privés")
             .toolbar { ToolbarItem(placement:.cancellationAction) { Button("Fermer") { code = ""; dismiss() }.disabled(model.busy) } }
             .interactiveDismissDisabled(model.busy)
-            .task { if model.paired { await model.refresh() } }
+            .task { await model.refresh() }
+            .onChange(of:scenePhase) { phase in
+                if phase == .active { Task { await model.refresh() } }
+            }
             .confirmationDialog("Révoquer la session de cet appareil ?",isPresented:$confirmLogout,titleVisibility:.visible) {
                 Button("Déconnecter",role:.destructive) { Task { await model.logout() } }
                 Button("Annuler",role:.cancel) {}
@@ -202,13 +215,20 @@ struct PrivateFilesView: View {
             .fileImporter(isPresented:$importing,allowedContentTypes:[.data]) { result in
                 if case .success(let url) = result { Task { await model.upload(url) } }
             }
-            .fileExporter(isPresented:$exporting,document:document,contentType:.data,defaultFilename:filename) { result in
-                document = nil
-                switch result {
-                case .success: model.message = "Fichier exporté à l’emplacement choisi."
-                case .failure: model.message = "Export annulé ou interrompu."
+            .sheet(isPresented:$exporting,onDismiss:removeExport) {
+                if let file = exportFile {
+                    PrivateExportPicker(file:file) { exported in
+                        model.message = exported ? "Fichier exporté à l’emplacement choisi." : "Export annulé."
+                        exporting = false
+                    }
                 }
             }
+        }
+    }
+    private func removeExport() {
+        if let file = exportFile {
+            try? FileManager.default.removeItem(at:file.deletingLastPathComponent())
+            exportFile = nil
         }
     }
 }

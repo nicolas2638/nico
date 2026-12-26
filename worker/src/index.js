@@ -1,5 +1,6 @@
-const MAX = 5 * 1024 * 1024;
-const CAP = 100 * 1024 * 1024;
+const LEGACY_MAX = 5 * 1024 * 1024;
+const MAX = 90 * 1024 * 1024;
+const CAP = 8_000_000_000;
 const prefix = "nicolas-hub/";
 const headers = {"cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; frame-ancestors 'none'"};
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,"content-type":"application/json"}});
@@ -8,8 +9,9 @@ const hex=bytes=>Array.from(new Uint8Array(bytes), x=>x.toString(16).padStart(2,
 const hash=async (s,a="SHA-256")=>hex(await crypto.subtle.digest(a,typeof s==="string"?new TextEncoder().encode(s):s));
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const validCode=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
+const validChecksum=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 function equal(a,b){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
-const configured=e=>Boolean(e.DB && e.B2_KEY_ID && e.B2_APPLICATION_KEY && e.B2_BUCKET_ID && validCode(e.PAIR_CODE_HASH) && e.PRIVATE_ENABLED==="true");
+const configured=e=>Boolean(e.DB && e.B2_KEY_ID && e.B2_APPLICATION_KEY && e.B2_BUCKET_ID && validCode(e.PAIR_CODE_HASH) && e.PRIVATE_STORAGE_V2_ENABLED==="true");
 async function limitedBody(req,limit){
  const len=req.headers.get("content-length");if(len!==null&&(!/^\d+$/.test(len)||Number(len)>limit))throw new Error("too_large");
  const chunks=[];let total=0;const r=req.body?.getReader();if(!r)return new Uint8Array();
@@ -27,15 +29,37 @@ async function b2(env){
  const buckets=await call("b2_list_buckets",{accountId:auth.accountId,bucketId:env.B2_BUCKET_ID});
  if(buckets.buckets?.length!==1||buckets.buckets[0].bucketType!=="allPrivate")throw new Error("storage_scope");
  return {
-  async upload(id,bytes){
+  async prepareUpload(id,checksum){
    const u=await call("b2_get_upload_url",{bucketId:env.B2_BUCKET_ID});
-   return (await checked(allowedURL(u.uploadUrl),{method:"POST",headers:{Authorization:u.authorizationToken,"X-Bz-File-Name":encodeURIComponent(prefix+id),"X-Bz-Content-Sha1":await hash(bytes,"SHA-1"),"content-type":"application/octet-stream"},body:bytes})).json();
+   const url=allowedURL(u.uploadUrl);
+   const uploadHeaders={
+    Authorization:u.authorizationToken,
+    "X-Bz-File-Name":encodeURIComponent(prefix+id),
+    "X-Bz-Content-Sha1":checksum,
+    "X-Bz-Server-Side-Encryption":"AES256",
+    "X-Bz-Info-b2-cache-control":"no-store",
+    "content-type":"application/octet-stream"
+   };
+   return async body=>(await checked(url,{method:"POST",headers:uploadHeaders,body})).json();
   },
   async download(fileId){
    const u=new URL(download+"/b2api/v3/b2_download_file_by_id");u.searchParams.set("fileId",fileId);
-   return checked(u,{headers:{Authorization:auth.authorizationToken}});
+   return checked(u,{headers:{Authorization:auth.authorizationToken},cache:"no-store"});
   }
  };
+}
+async function uploadStream(body,size,upload){
+ const stream=new FixedLengthStream(size);
+ const abort=new AbortController();
+ try {
+  const [result]=await Promise.all([
+   upload(stream.readable),
+   body.pipeTo(stream.writable,{signal:abort.signal})
+  ]);
+  return result;
+ } finally {
+  abort.abort();
+ }
 }
 async function route(req,e){
  const u=new URL(req.url), p=u.pathname, m=req.method;
@@ -66,30 +90,63 @@ async function route(req,e){
   await db.prepare("UPDATE devices SET revoked=1 WHERE id=?").bind(device.id).run();return json({ok:true});
  }
  if(p==="/v1/files"&&m==="GET"){
-  const {results}=await db.prepare("SELECT id,name,size,created_at FROM files WHERE state='ready' ORDER BY created_at DESC LIMIT 1000").all();
+  const maxSize=u.searchParams.get("large")==="1"?MAX:LEGACY_MAX;
+  const {results}=await db.prepare("SELECT id,name,size,created_at FROM files WHERE state='ready' AND size<=? ORDER BY created_at DESC,id DESC LIMIT 1000").bind(maxSize).all();
   return json({files:results});
  }
  if(p==="/v1/files"&&m==="POST"){
-  const name=u.searchParams.get("name");
+  let name=u.searchParams.get("name");
+  const encodedName=req.headers.get("x-file-name");
+  if(encodedName!==null){
+   try { name=decodeURIComponent(encodedName); }
+   catch { return fail(400,"invalid_name"); }
+  }
   if(!name||name.length>120||/[\/\\\x00-\x1f\x7f]/.test(name)||name==="."||name==="..")return fail(400,"invalid_name");
-  const bytes=await limitedBody(req,MAX);if(!bytes.length)return fail(400,"empty_file");
+  if(req.headers.has("content-encoding"))return fail(415,"unsupported_encoding");
+  const length=req.headers.get("content-length");
+  const declared=length!==null&&/^\d+$/.test(length)?Number(length):null;
+  if(length!==null&&declared===null)return fail(400,"invalid_length");
+  if(declared>MAX)return fail(413,"file_too_large");
+  if(!req.body||declared===0)return fail(400,"empty_file");
+  let checksum=req.headers.get("x-content-sha1");
+  let bytes, size;
+  if(checksum===null){
+   // Older clients can still send raw small files without a checksum header.
+   bytes=await limitedBody(req,LEGACY_MAX);
+   size=bytes.length;
+   if(!size)return fail(400,"empty_file");
+   if(declared!==null&&size!==declared)return fail(400,"invalid_length");
+   checksum=await hash(bytes,"SHA-1");
+  }else{
+   if(!validChecksum(checksum))return fail(400,"invalid_checksum");
+   if(declared===null)return fail(411,"length_required");
+   size=declared;
+  }
   const id=crypto.randomUUID();
-  const reservation=await db.prepare("INSERT INTO files(id,name,size,created_at,state) SELECT ?,?,?,?,'pending' WHERE (SELECT COALESCE(SUM(size),0) FROM files)+?<=? AND (SELECT COUNT(*) FROM files)<1000").bind(id,name,bytes.length,t,bytes.length,CAP).run();
+  const storage=await b2(e);
+  const upload=await storage.prepareUpload(id,checksum);
+  const reservation=await db.prepare("INSERT INTO files(id,name,size,created_at,state) SELECT ?,?,?,?,'pending' WHERE (SELECT COALESCE(SUM(size),0) FROM files)+?<=? AND (SELECT COUNT(*) FROM files)<1000").bind(id,name,size,t,size,CAP).run();
   if(reservation.meta.changes!==1)return fail(409,"storage_limit");
   // Pending reservations stay charged against the quota after an uncertain upload.
   // Never delete a cloud object automatically after an uncertain metadata write.
-  const storage=await b2(e);const result=await storage.upload(id,bytes);
-  if(!result.fileId||result.fileName!==prefix+id)throw new Error("storage");
+  const result=bytes?await upload(bytes):await uploadStream(req.body,size,upload);
+  if(typeof result.fileId!=="string"||!result.fileId||result.fileName!==prefix+id||
+    Number(result.contentLength)!==size||result.contentSha1!==checksum)throw new Error("storage");
   const update=await db.prepare("UPDATE files SET state='ready',b2_id=? WHERE id=? AND state='pending'").bind(result.fileId,id).run();
   if(update.meta.changes!==1)throw new Error("metadata");
-  return json({id,name,size:bytes.length,created_at:t},201);
+  return json({id,name,size,created_at:t},201);
  }
  const match=/^\/v1\/files\/([a-f0-9-]{36})$/.exec(p);
  if(match&&m==="GET"){
   const item=await db.prepare("SELECT b2_id,size FROM files WHERE id=? AND state='ready'").bind(match[1]).first();
   if(!item)return fail(404,"not_found");
   const storage=await b2(e),response=await storage.download(item.b2_id);
-  return new Response(response.body,{headers:{...headers,"content-type":"application/octet-stream","content-disposition":"attachment","content-length":String(item.size)}});
+  const checksum=response.headers.get("x-bz-content-sha1");
+  if(!response.body||response.headers.get("content-length")!==String(item.size)||!validChecksum(checksum)){
+   await response.body?.cancel();
+   throw new Error("storage");
+  }
+  return new Response(response.body,{headers:{...headers,"content-type":"application/octet-stream","content-disposition":"attachment","content-length":String(item.size),"x-content-sha1":checksum}});
  }
  return fail(404,"not_found");
 }

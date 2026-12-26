@@ -3,14 +3,16 @@ import plistlib, subprocess, shutil,sys,json,os
 root=Path(__file__).resolve().parents[1]
 b=root/'build'
 private_test=os.environ.get('NICOLAS_HUB_PRIVATE_TEST')=='1'
-ios_filename='NicolasHub-1.1.0-PRIVATE-TEST-unsigned.ipa' if private_test else 'NicolasHub-1.0.0-unsigned.ipa'
+ios_filename='NicolasHub-1.1.1-PRIVATE-TEST-unsigned.ipa' if private_test else 'NicolasHub-1.0.0-unsigned.ipa'
 def run(*a): subprocess.run(a,check=True)
 def metadata(ios):
  p=dict(CFBundleName="Nicolas Hub",CFBundleDisplayName="Nicolas Hub",CFBundleExecutable="NicolasHub",CFBundlePackageType="APPL",
   CFBundleDevelopmentRegion="fr",CFBundleIdentifier="be.nicolashub.ios" if ios else "be.nicolashub.desktop",
   CFBundleInfoDictionaryVersion="6.0",CFBundleShortVersionString="1.0.0",CFBundleVersion="100")
  if ios:
-  if private_test: p.update(CFBundleDisplayName='Nicolas Hub TEST',CFBundleShortVersionString='1.1.0',CFBundleVersion='110')
+  if private_test:
+   p.update(CFBundleIdentifier='be.nicolashub.ios.test',CFBundleDisplayName='Nicolas Hub TEST',
+    CFBundleShortVersionString='1.1.1',CFBundleVersion='111')
   p.update(MinimumOSVersion='16.0',CFBundleSupportedPlatforms=['iPhoneOS'],UIDeviceFamily=[1,2],LSRequiresIPhoneOS=True,
     UILaunchScreen={},UIApplicationSceneManifest={
         'UIApplicationSupportsMultipleScenes': False,
