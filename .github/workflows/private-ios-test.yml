@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   test-ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 18
     env:
       NICOLAS_HUB_PRIVATE_TEST: '1'
