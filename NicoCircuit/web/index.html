@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nico Circuit</title>
+<style>/*STYLE*/</style></head>
+<body>
+<canvas id="world"></canvas>
+<main id="home">
+ <header><div class="brand"><i></i><b>NICO</b> CIRCUIT</div><div class="tools"><button id="options" class="outline">Réglages</button><button id="sound" class="icon" aria-label="Son"></button></div></header>
+ <section id="spec">
+  <small id="brandName"></small><h1 id="carName"></h1>
+  <div id="className"></div>
+  <div class="figures"><div><strong id="top"></strong> km/h<em>VITESSE MAX.</em></div><div><strong id="accel"></strong> s<em>0 – 100 KM/H</em></div></div>
+  <div id="paints"></div>
+  <div class="arrows"><button id="previous" class="icon" aria-label="Voiture précédente">‹</button><button id="garage" class="outline">Garage</button><button id="next" class="icon" aria-label="Voiture suivante">›</button></div>
+ </section>
+ <div id="dragHint">↔ &nbsp; Fais tourner la voiture</div>
+ <footer>
+ <button id="chooseTrack"><canvas id="preview" width="216" height="130"></canvas><div><small>CIRCUIT</small><b id="trackName"></b><em id="dist"></em></div><span>›</span></button>
+ <button id="mode"><div><small>ÉPREUVE</small><b id="modeName"></b><em id="modeDetails"></em></div><span>›</span></button>
+ <button id="launch">Piloter <span>➜</span></button>
+ </footer>
+</main>
+<section id="hud" hidden>
+ <div id="info" class="glass"><small id="raceLap"></small><b id="time">0:00.000</b><em id="pos"></em></div>
+ <div id="raceTools"><button id="camera" aria-label="Changer de vue"></button><button id="backLook" aria-label="Regarder derrière"></button><button id="reset" aria-label="Replacer sur la piste">↻</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
+ <canvas id="mini" width="350" height="216"></canvas><div id="mirror"></div>
+ <div id="speedo" class="glass"><div><b id="speed">0</b> <span>km/h</span> <strong id="gear">D</strong></div><div class="bar"><i id="rpm"></i></div></div>
+ <div id="flash"></div><div id="notice"></div>
+ <div id="steering" class="touch"><button data-key="left">◀</button><button data-key="right">▶</button></div>
+ <div id="pedals" class="touch"><button data-key="brake">FREIN</button><button data-key="gas">GAZ</button></div>
+</section>
+<div id="modal" hidden><article id="dialog"><header><h2 id="heading"></h2><button class="icon" id="close" aria-label="Fermer">×</button></header><nav id="filters"></nav><div id="list"></div></article></div>
+<div id="loading" hidden>Préparation du circuit…</div>
+<div id="turn"><div class="brand"><i></i><b>NICO</b> CIRCUIT</div><p>Tourne ton appareil en mode paysage.</p></div>
+<script>/*THREE*/</script>
+<script>/*GAME*/</script></body></html>

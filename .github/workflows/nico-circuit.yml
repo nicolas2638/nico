@@ -1,0 +1,54 @@
+name: Nico Circuit 0.1 TEST
+on:
+  push:
+    branches: [nico-circuit-0-1-test]
+    paths:
+      - 'NicoCircuit/**'
+      - '.github/workflows/nico-circuit.yml'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: NicoCircuit
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 tools/pack.py && bash ios/build.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nico-Circuit-iPhone
+          path: NicoCircuit/out/*.ipa
+          retention-days: 1
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python tools/pack.py
+      - run: ./windows/build.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nico-Circuit-Windows
+          path: NicoCircuit/out/*.exe
+          retention-days: 1
+          if-no-files-found: error
+      - name: Tester la 3D sur deux formats
+        if: always()
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
+          node tools/verify.cjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: Tests-visuels
+          path: NicoCircuit/captures/
+          retention-days: 1
+          if-no-files-found: warn
