@@ -26,6 +26,6 @@ with zipfile.ZipFile(ipa) as z:
 PY
 plutil -lint "$app/Info.plist"
 xcrun vtool -show-build "$app/NicoCircuit" | grep -w IOS
-xcrun lipo -verify_arch arm64 "$app/NicoCircuit"
+xcrun lipo "$app/NicoCircuit" -verify_arch arm64
 if codesign -dv "$app/NicoCircuit" 2>/dev/null; then echo 'Signature inattendue'; exit 1; fi
 shasum -a 256 out/*.ipa build/index.html

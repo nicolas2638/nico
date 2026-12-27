@@ -9,7 +9,7 @@ Choisir une voiture et une teinte dans le garage. Faire glisser le véhicule pou
 - Sur écran tactile, maintenir GAZ pour accélérer. Les flèches servent à tourner ou à dépasser en mode guidé. Maintenir FREIN à l’arrêt pour reculer.
 - Sur clavier, utiliser les flèches, ZQSD ou WASD, Espace pour freiner, C pour changer la caméra, V pour regarder en arrière, R pour se remettre sur la piste, Échap pour la pause.
 - Sur manette à disposition standard, utiliser le stick gauche et les gâchettes. Les volants sans correspondance standard peuvent nécessiter une configuration sous Windows.
-- Faire glisser la route pour regarder autour de soi. L’icône caméra fait alterner habitacle, poursuite et capot.
+- Faire glisser la route pour regarder autour de soi. Toucher un affichage du tableau de bord pour basculer entre le chrono et les instruments. L’icône caméra fait alterner habitacle, poursuite et capot.
 - En mode guidé, la voiture freine en courbe et recentre la trajectoire. En sport, gérer le freinage et les écarts. En manuel, gérer la direction et le freinage. Une remise en piste ou une sortie prolongée invalide le tour pour le record.
 - En course, cinq adversaires ajustent leur rythme à la classe du joueur. Chrono en solo ou essais libres sans limite de tours. Les réglages et records sont enregistrés localement quand le moteur web autorise le stockage.
 - Si l’appareil chauffe, choisir Éco et désactiver le rétroviseur dans Réglages.

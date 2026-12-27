@@ -36,3 +36,8 @@ nav{gap:.65rem;flex-wrap:wrap;margin:.9rem 0}nav:empty{margin:.5rem}select,input
 @media (max-height:520px){:root{--corner:9px;font-size:clamp(11px,1.44vw,14px)}#home header{top:3.1vh}.outline,.icon,#raceTools button{height:2.62rem}.icon,#raceTools button{width:2.62rem}#spec{top:46%}.figures{margin:2.35vh 0}#paints{margin-bottom:2.8vh}.figures strong{font-size:1.44rem}#dragHint{bottom:23vh}footer{height:15.5vh}footer b{font-size:1.1rem}#info{padding:.45rem .68rem}#mini{top:calc(3.4vh + 5.2rem)}#speedo{min-width:9rem;padding:.2rem .7rem}#speed{font-size:1.51rem}#dialog{padding:1rem 1.4rem;max-height:90vh}.row{padding:.52rem 0}#paints{gap:.62rem}#paints button{width:1.33rem;height:1.33rem}}
 @media (max-width:730px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#paints{gap:.52rem}nav{gap:.4rem}footer button{gap:.5rem}footer small{font-size:.62rem}#className{font-size:.8rem}#raceTools{gap:.39rem}}
 @media (orientation:portrait){#turn{display:flex;flex-direction:column;justify-content:center;align-items:center;background:#101b29}}
+
+h1{font-weight:770;letter-spacing:-.043em}#launch,.hot{font-weight:740}#dragHint{bottom:auto;top:15.8vh;color:#d0dbe8;opacity:.78}
+#speedo{bottom:auto;left:auto;top:calc(3.4vh + 3.45rem);right:var(--side);transform:none}
+@media(min-aspect-ratio:23/10){#dragHint{display:none}}
+@media(max-height:520px){#dragHint{font-size:.72rem;top:14.5vh}#speedo{top:calc(3.4vh + 3.12rem)}}

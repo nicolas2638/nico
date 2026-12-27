@@ -40,7 +40,14 @@ const {chromium}=require("playwright-core");
    await tab.evaluate(()=>{pref.car=0;pref.track=0;displayHome()});
    await tab.click('#launch');await tab.waitForFunction(()=>sim!==null&&!paused);
    await snap('tesla');await tab.evaluate(()=>{sim.green=1;sim.s=120;sim.v=38;sim.time=3;sim.started=true;keys.ArrowUp=true});
-   await snap('spa');await tab.click('#camera');await snap('tesla-chase');
+   await snap('spa');
+   await tab.evaluate(()=>{
+    let panel;interior.scene.traverse(o=>{if(o.material?.map?.image?.width===512)panel=o});
+    if(!panel)throw Error('Écran Tesla absent');
+    const pt=panel.position.clone().project(interior.eye);
+    if(!interior.tap(pt.x,pt.y))throw Error('Test tactile manqué');
+   });
+   await snap('tesla-chrono');await tab.click('#camera');await snap('tesla-chase');
   }
   assert.deepEqual(errors,[]);
   console.log('Validation WebGL, garage, piste, conduite, pause et arrivée OK. Format',mobile?'paysage mobile':'PC');

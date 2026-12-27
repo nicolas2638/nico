@@ -27,6 +27,19 @@ class Batch{
   if(!this.xyz.length)return;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(this.colors,3));
   g.computeVertexNormals();
+  if(style==='paint'||style==='glass'){
+   const groups=new Map(),normal=g.attributes.normal,original=normal.clone(),pos=g.attributes.position;
+   for(let j=0;j<pos.count;j++){
+    const k=[pos.getX(j),pos.getY(j),pos.getZ(j)].map(v=>Math.round(v*10000)).join('/');
+    if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j)
+   }
+   const v=new V(),a=new V(),d=new V();
+   for(const set of groups.values())for(const j of set){
+    a.fromBufferAttribute(original,j);v.set(0,0,0);
+    for(const k of set){d.fromBufferAttribute(original,k);if(d.dot(a)>.53)v.add(d)}
+    v.normalize();normal.setXYZ(j,v.x,v.y,v.z)
+   }
+  }
   const params={vertexColors:true,side:T.DoubleSide};
   let m=style==='paint'||style==='glass'?new T.MeshPhongMaterial({...params,shininess:style==='glass'?100:44,specular:0x9caec4}):style==='flat'?new T.MeshBasicMaterial(params):new T.MeshLambertMaterial(params);
   if(style==='paint'||style==='glass'){
@@ -37,8 +50,8 @@ class Batch{
      float above=smoothstep(-0.02,0.07,reflectV.y);
      float band=1.0-smoothstep(0.0,0.075,abs(reflectV.y-0.21));
      float strip=step(.971,cos(5.0*reflectV.x+1.4*reflectV.z))*smoothstep(.2,.6,reflectV.y);
-     outgoingLight*=0.64+0.39*above;
-     outgoingLight+=(0.12+0.3*fres)*above*vec3(.39,.55,.72)+band*.18+strip*.30+fres*.1;
+     outgoingLight*=0.58+0.45*above;
+     outgoingLight+=(0.087+0.24*fres)*above*vec3(.39,.55,.72)+band*.18+strip*.30+fres*.1;
      #include <opaque_fragment>`)
    }
   }
@@ -119,26 +132,45 @@ function buildCar(car,paint,cheap=false){
   const rows=[[-1,.786,.72],[-.96,.93,.854],[-.81,1,.95],[hood,.996,1],[-.08,.973,1.016],[.4,.987,1.04],[.72,1,1.048],[.942,.962,1.025],[1,.826,.949]].sort((a,b)=>a[0]-b[0]);
   const cross=([u,m,e])=>[[-.82,.14],[-.97,.23],[-1,.65],[-.968,.911],[-.86,1],[-.56,1.012],[0,1.027],[.56,1.012],[.86,1],[.968,.911],[1,.65],[.97,.23],[.82,.14]].map(([i,y])=>[i*m*x,e*y*belt,u*z]);
   const profile=rows.map(cross);
+  if(!cheap&&!cyber){
+   const lines=profile[0].map((_,i)=>new T.CatmullRomCurve3(profile.map(row=>new V(...row[i]))));
+   profile.length=0;
+   for(let i=0;i<=40;i++)profile.push(lines.map(l=>l.getPoint(i/40).toArray()))
+  }
   for(let i=1;i<profile.length;i++)for(let j=1;j<profile[0].length;j++)body.quad(profile[i-1][j-1],profile[i-1][j],profile[i][j],profile[i][j-1],paint);
   for(const row of [profile[0],profile.at(-1)])for(let k=1;k<row.length;k++)body.tri([0,belt*.42,row[0][2]],row[k-1],row[k],paint);
   const top=mini?0x161b22:cyber?paint:tesla?glass:paint;
   for(const s of [-1,1]){
-   const a=[s*.905*x,belt*.954,hood*z],b=[s*roofW*x,h*.961,roofZ*z],c=[s*roofW*x,h*.955,end*z],d=[s*.902*x,belt,hatch*z];
-   win.quad(a,b,c,d,glass);parts.rod(a,d,.024,black,6);
-   const pillar=mini?.047:.031;body.rod(a,b,pillar,paint,6);body.rod(c,d,mini?.059:.074,paint,7);
-   body.rod(b,c,.041,top,9);
+   const roofLine=[[s*.92*x,belt*.936,hood*z],[s*roofW*x,h*.931,roofZ*z],[s*roofW*x,h*.949,end*z],[s*.925*x,belt*.987,hatch*z]];
+   if(!cyber)roofLine.splice(2,0,[s*roofW*x,h*.981,(roofZ+end)*z*.5]);
+   const roofCurve=new T.CatmullRomCurve3(roofLine.map(v=>new V(...v)));
+   const total=cheap||cyber?roofLine.length-1:16;
+   let last=null;
+   for(let i=0;i<=total;i++){
+    const u=i/total,k=roofCurve.getPoint(u),frac=(k.z-hood*z)/((hatch-hood)*z);
+    const edge=k.toArray(),bottom=[s*x*(.923+.008*frac),belt*(.93+.055*frac),k.z];
+    const center=[0,k.y+h*(.021+.025*Math.pow(2*u-1,4)),k.z+.061*(u-.5)];
+    if(i>0){
+     win.quad(last.bottom,last.edge,edge,bottom,glass);
+     const roof=u>.25&&u<=.75&&!tesla||cyber;
+     (roof?body:win).quad(last.edge,last.center,center,edge,roof?top:glass);
+     body.rod(last.edge,edge,u>.76&&!cyber?(mini?.047:.059):.026,paint,7);
+     parts.rod(last.bottom,bottom,.019,black,6)
+    }
+    last={edge,bottom,center}
+   }
    if(!sport&&!cyber){
-    parts.rod([s*x*.914,belt*1.012,z*.126],[s*roofW*x,h*.958,z*.147],.047,black,6);
+    parts.rod([s*x*.93,belt*.974,z*.126],[s*roofW*x,h*.978,z*.147],.047,black,6);
     for(const i of [-1,1])parts.box(s*.993*x,belt*.829,z*(i>0?.51:.024),.023,.031,.163,mini?alloy:black)
    }
    if(!cheap){
-    parts.rod([s*x*.956,belt*.874,z*.123],[s*x*.983,belt*.268,z*.155],.007,trim,4);
+    parts.rod([s*x*.978,belt*.874,z*.123],[s*x*.977,belt*.268,z*.155],.007,trim,4);
     parts.rod([s*x*.949,belt*.896,z*hood],[s*x*.994,belt*.27,z*(hood+.065)],.007,trim,4)
    }
    parts.box(s*x*.971,belt*.224,0,.07,.092,L*.6,trim);
    parts.rod([s*.87*x,belt*1.01,hood*z+.21],[s*x*1.085,belt*1.093,hood*z+.328],.028,black,6);
-   body.box(s*1.101*x,belt*1.119,hood*z+.26,.212,.12,.143,paint,-s*.21);
-   win.box(s*1.101*x,belt*1.119,hood*z+.327,.175,.094,.035,0x7591a3,-s*.21);
+   body.rod([s*.978*x,belt*1.113,hood*z+.259],[s*1.2*x,belt*1.123,hood*z+.268],.081,paint,10,.041);
+   win.box(s*1.09*x,belt*1.119,hood*z+.321,.156,.078,.023,0x7591a3,-s*.21);
    if(mini||car.brand==='Porsche'){
     const c=s*x*.66;
     parts.rod([c,belt*.605,-z+.034],[c,belt*.605,-z-.042],.167,alloy,18);
@@ -155,15 +187,29 @@ function buildCar(car,paint,cheap=false){
    }
   }
   for(const s of [-1,1]){
-   const a=[s*.906*x,belt*.954,hood*z],b=[s*roofW*x,h*.961,roofZ*z],c=[s*roofW*x,h*.955,end*z],d=[s*.902*x,belt,hatch*z];
-   win.quad(a,b,[0,h,roofZ*z],[0,belt,hood*z-.065],glass);
-   (tesla&&!cyber?win:body).quad(b,c,[0,h,end*z],[0,h,roofZ*z],top);
-   (cyber?body:win).quad(c,d,[0,belt*1.04,hatch*z],[0,h,end*z],cyber?paint:glass);
+   if(!cheap)for(const f of [-1,1]){
+    let prev=null;
+    for(let i=0;i<=16;i++){
+     const a=-.21+(Math.PI+.42)*i/16;
+     const pt=[s*(x+.011),radius+Math.sin(a)*(radius+.03),axle*f+Math.cos(a)*(radius+.031)];
+     if(prev)parts.rod(prev,pt,.021,tall?0x242631:trim,6);prev=pt
+    }
+   }
+   if(!cheap){
+    parts.rod([s*.79*x,belt*.36,-z+.002],[s*.7*x,belt*.235,-z-.014],.019,black,4);
+    parts.rod([s*.47*x,belt*.254,-z-.018],[s*.68*x,belt*.233,-z-.014],.014,black,4)
+   }
   }
   if(cyber||byd||/Juniper/.test(car.name))lit.box(0,belt*.604,-z-.041,1.47*x,.03,.021,light);
   if(cyber||byd||/Juniper|Highland|Taycan|911/.test(car.name))rear.box(0,belt*.754,z+.023,1.61*x,.043,.041,red);
   if(!tesla&&!byd&&(!car.ev||mini))parts.box(0,belt*.468,-z-.035,mini?.78:.604,mini?.28:.15,.056,black);
-  parts.box(0,belt*.26,-z-.032,x*.911,.122,.084,black);
+  parts.box(0,belt*.26,-z-.032,x*.949,.106,.064,black);
+  if(!cheap){
+   parts.box(0,belt*.435,-z-.041,.386,.092,.03,trim);
+   const plate=sheet(256,64);plate.ctx.fillStyle='#111b2b';plate.ctx.fillRect(0,0,256,64);
+   plate.ctx.font='italic bold 40px Arial';plate.ctx.textAlign='center';plate.ctx.fillStyle='#f8fbff';plate.ctx.fillText('CIRCUIT',128,46);
+   panel(root,0,belt*.435,-z-.059,.372,.088,plate.texture).rotation.y=Math.PI
+  }
   parts.box(0,belt*.173,-z+.128,1.74*x,.069,.408,trim);
   parts.box(0,belt*.226,z-.061,1.67*x,belt*.18,.216,trim);
   parts.box(0,belt*.507,z+.026,.458,.116,.029,white);

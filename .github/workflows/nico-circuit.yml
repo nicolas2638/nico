@@ -45,6 +45,9 @@ jobs:
         run: |
           npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
           node tools/verify.cjs
+      - name: Ouvrir le jeu dans le moteur WebView2 de Windows
+        if: always()
+        run: node tools/native-check.cjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

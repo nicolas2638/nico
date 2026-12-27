@@ -30,8 +30,8 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 function setRoomCamera(){
- const eye=room.eye;eye.aspect=width/height;eye.fov=28;eye.setViewOffset(width,height,-.139*width,-.017*height,width,height);
- const sz=current().size,dist=(sz[0]*.91+sz[1]*.27)/(Math.min(width/height,2.4)*.243);
+ const eye=room.eye;eye.aspect=width/height;eye.fov=28;eye.setViewOffset(width,height,-.132*width,.046*height,width,height);
+ const sz=current().size,dist=(sz[0]*.91+sz[1]*.27)/(Math.min(width/height,1.94)*.235);
  eye.position.set(0,sz[2]*.49+dist*.208,dist);eye.lookAt(0,sz[2]*.47,0);eye.updateProjectionMatrix()
 }
 function garageScene(){
@@ -68,7 +68,7 @@ function displayHome(reset=true){
  if(!room)room=garageScene();
  if(room.car)dispose(room.car);
  room.car=buildCar(current(),color());room.scene.add(room.car);setRoomCamera();
- if(reset){galleryAngle=.62;spin=0}
+ if(reset){galleryAngle=.78;spin=0}
  const c=current(),r=route();$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
  $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Moteur thermique / hybride');
@@ -133,7 +133,7 @@ function settings(event){
   menu('Caméra de départ','view','cockpit chase hood');menu('Qualité 3D','quality','auto eco high');
   group('Touches à l’écran','touch',[['auto','Auto'],['yes','Oui'],['no','Non']]);
   group('Rétroviseur central','mirror',[[true,'Oui'],[false,'Non']]);
-  note('Flèches, ZQSD ou WASD pour piloter. Maintiens le frein à l’arrêt pour reculer. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Manette standard avec stick gauche et gâchettes.');
+  note('Flèches, ZQSD ou WASD pour piloter. Maintiens le frein à l’arrêt pour reculer. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
   note('Les véhicules, les habitacles et les performances sont des interprétations de jeu. Les tracés suivent des coordonnées géographiques. La largeur, le relief, les obstacles et les décors sont simplifiés. Jeu indépendant sans affiliation aux marques ou aux championnats.');
   const d=document.createElement('details');d.innerHTML='<summary>Crédits et licences</summary><pre></pre>';d.lastChild.textContent=CREDITS;$('list').append(d)
  }
@@ -167,13 +167,19 @@ for(const e of document.querySelectorAll('[data-key],#backLook')){
  e.onpointerdown=v=>{v.preventDefault();e.setPointerCapture(v.pointerId);e.classList.add('down');touches.set(v.pointerId,key);audioStart()};
  const end=v=>{touches.delete(v.pointerId);e.classList.remove('down')};e.onlostpointercapture=e.onpointercancel=e.onpointerup=end
 }
-canvas.onpointerdown=e=>{if(modalType)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerdown=e=>{if(modalType)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,px:e.clientX,py:e.clientY};canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;
  const dx=(e.clientX-drag.x)/width,dy=(e.clientY-drag.y)/height;drag.x=e.clientX;drag.y=e.clientY;
  if(sim){angleX=clamp(angleX-dx*3.1,-1.23,1.23);angleY=clamp(angleY+dy*1.7,-.63,.32)}
  else{galleryAngle+=dx*5;spin=dx*1.54}
 };
-canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=()=>{drag=null};
+canvas.onpointerup=e=>{
+ if(drag&&sim&&view==='cockpit'&&!paused&&!rearView&&Math.hypot(e.clientX-drag.px,e.clientY-drag.py)<8){
+  interior.tap(e.clientX/width*2-1,1-e.clientY/height*2)
+ }
+ drag=null
+};
+canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
 function cycleCamera(){if(!sim||paused)return;view={cockpit:'chase',chase:'hood',hood:'cockpit'}[view];angleX=angleY=0;message(labels[view])}
 function resetCar(){if(sim&&!paused){sim.resetLine();message('Replacé sur la piste · tour invalidé',2)}}
 function message(s,t=1.5){$('notice').textContent=s;msgUntil=performance.now()+t*1000}
@@ -268,7 +274,7 @@ function renderRace(h){
  }else{
   const side=inside?driver:0,dir=rearView?-1:1;
   camera.position.set(p.x+side*Math.cos(a),p.y+(inside?eyeH:car.size[2]*.862),p.z+side*Math.sin(a));
-  camera.rotation.set(dir*p.grade+(inside?-.061:-.098)+angleY,-a-angleX+(rearView?Math.PI:0),0,'YXZ')
+  camera.rotation.set(dir*p.grade+(inside?-.079:-.098)+angleY,-a-angleX+(rearView?Math.PI:0),0,'YXZ')
  }
  if(sim.hit>0)camera.position.y+=Math.sin(sim.time*74)*.031;
  stage.sky.position.copy(camera.position);
@@ -276,7 +282,7 @@ function renderRace(h){
  if(inside){
   renderer.clearDepth();interior.update(sim,camera,angleX,angleY);renderer.render(interior.scene,interior.eye)
  }
- $('mirror').hidden=!mirror;
+ $('mirror').hidden=!mirror;$('speedo').hidden=inside;
  if(mirror){
   const w=Math.round(width*.24),h=Math.round(height*.12),x=Math.round(width*.38),y=Math.round(height*.85);
   rearCamera.aspect=w/h;rearCamera.updateProjectionMatrix();rearCamera.projectionMatrix.elements[0]*=-1;

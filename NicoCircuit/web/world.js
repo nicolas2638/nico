@@ -5,7 +5,7 @@ function lighting(scene,dusk=false){
 function skyDome(scene,dusk){
  const sky=new T.Mesh(new T.SphereGeometry(860,36,22),new T.ShaderMaterial({
   uniforms:{top:{value:new T.Color(dusk?0x364083:0x247bd4)},horizon:{value:new T.Color(dusk?0xffab77:0xd9eeff)},evening:{value:dusk?1:0}},
-  side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  side:T.DoubleSide,depthWrite:false,vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 dir;uniform vec3 top,horizon;uniform float evening;
   float hash(vec2 p){return fract(sin(dot(mod(p,1000.),vec2(12.32,78.64)))*34728.45);}
   float cloud(vec2 v){vec2 p=floor(v);vec2 t=fract(v);t=t*t*(3.-2.*t);return mix(mix(hash(p),hash(p+vec2(1,0)),t.x),mix(hash(p+vec2(0,1)),hash(p+vec2(1,1)),t.x),t.y);}
@@ -34,6 +34,42 @@ function drawMap(ctx,track,sim,x,y,w,h,thickness=4){
    const p=track.atS(obj.s);dot(p.x*k*10,p.z*k*10,obj===sim?thickness+3:thickness*.84,obj===sim?'#94ffba':'#ff764d')
  }
  ctx.restore()
+}
+function foliage(pine){
+ const rng=randomStream(pine?174:343),{ctx:g,texture}=sheet(256,416);
+ g.fillStyle='#372f25';g.fillRect(123,97,10,321);
+ if(pine){
+  for(let i=0;i<1900;i++){
+   const height=10+rng()*337,dir=rng()>.5?-1:1,span=Math.pow((height-5)/351,.85)*100;
+   const tip=128+dir*span*(.16+rng()),y=height+17+span*.23*rng(),v=rng();
+   g.fillStyle=v>.85?'#447145':v>.45?'#27583b':v>.18?'#1d4c35':'#12382b';
+   g.beginPath();g.moveTo(128,height-3);g.lineTo(tip,y);g.lineTo(128,height+15);g.fill();
+   for(let j=0;j<4;j++)g.fillRect(tip+dir*rng()*6,y+rng()*6,3,7)
+  }
+ }else{
+  for(let i=0;i<2700;i++){
+   const a=rng()*TAU,r=Math.sqrt(rng()),x=128+Math.cos(a)*r*112,y=169+Math.sin(a)*r*148;
+   g.fillStyle=['#1b4832','#2b5833','#326639','#497638','#668c45','#708e43'][clamp(Math.floor(rng()*3+(325-y)/95),0,5)];
+   g.beginPath();g.arc(x,y,3+rng()*12,0,TAU);g.fill()
+  }
+ }
+ return texture
+}
+function woodlot(scene,trees,tex){
+ if(!trees.length)return;
+ const xyz=[],uv=[],colors=[];
+ for(const [x,y,z,h,phase,shade] of trees){
+  for(let k=0;k<2;k++){
+   const dx=Math.cos(phase+A*k)*h*.36,dz=Math.sin(phase+A*k)*h*.36;
+   const a=[x-dx,y,z-dz],b=[x+dx,y,z+dz],c=[x+dx,y+h,z+dz],d=[x-dx,y+h,z-dz];
+   xyz.push(...a,...b,...c,...a,...c,...d);uv.push(0,0,1,0,1,1,0,0,1,1,0,1);
+   for(let n=0;n<6;n++)colors.push(shade,shade,shade)
+  }
+ }
+ const geom=new T.BufferGeometry();
+ for(const [attr,arr,size] of [['position',xyz,3],['uv',uv,2],['color',colors,3]])geom.setAttribute(attr,new T.Float32BufferAttribute(arr,size));
+ const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:.43}));
+ scene.add(mesh)
 }
 function world(track,dusk){
  const scene=new T.Scene(),sky=skyDome(scene,dusk);lighting(scene,dusk);
@@ -67,8 +103,9 @@ function world(track,dusk){
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
  const roadPoint=(p,d,i)=>{roadXYZ.push(...pt(p,d));roadUV.push(d<0?0:1,i/n*Math.round(length/13))};
  const board=city?w+1.6:w+4.05;
+ const foliageTex=foliage(spa||id==='at-1969'||id==='de-1927');
  for(let block=0;block<n;block+=68){
-  const b=new Batch(),l=new Batch(),crowd=new Batch();
+  const b=new Batch(),l=new Batch(),crowd=new Batch(),trees=[];
   const box=(s,d,y,dx,dy,dz,col)=>{
    const p=atS(s,d,y);b.box(p.x,p.y,p.z,dx,dy,dz,col,-p.a,p.grade)
   };
@@ -125,11 +162,12 @@ function world(track,dusk){
       b.box(o.x,o.y+h*.5-2,o.z,12,h+4,10,col);
       for(let j=3;j<h-1;j+=3.8)b.box(o.x,o.y+j,o.z,12.09,1.9,10.09,0x3d5367)
      }else if(!sand||rnd()>.89){
-      const h=(spa?8:4.7)+rnd()*8;
-      b.rod([o.x,o.y-2,o.z],[o.x,o.y+h*.56,o.z],.27,0x59463a,4);
-      const c=[0x245a3a,0x1a5339,0x437438,0x325d33][Math.floor(rnd()*4)];
-      b.rod([o.x,o.y+h*.24,o.z],[o.x,o.y+h,o.z],h*.294,c,6,spa?.02:1.06);
-      if(spa)b.rod([o.x,o.y+h*.56,o.z],[o.x,o.y+h*1.27,o.z],h*.222,0x22472b,6,.01)
+      const h=(spa?9:5.7)+rnd()*9;
+      trees.push([o.x,o.y-1.11,o.z,h+2,rnd()*TAU,.68+rnd()*.47]);
+      if(!sand)for(let k=0;k<6;k++){
+       const p=atS(s+(rnd()-.5)*18,a*(board+9+22*rnd()+k*3),-2.7-rnd()*1.7);
+       if(clear(p,17))trees.push([p.x,p.y,p.z,h*.66+9*rnd()+6,rnd()*TAU,.57+rnd()*.61])
+      }
      }else if(i%3===0)b.box(o.x,o.y+1,o.z,11,5,12,0xbd9671)
     }
    }
@@ -146,7 +184,7 @@ function world(track,dusk){
    }
    if(monaco&&s>1300&&s<1680){box(s,0,5.14,2*board+.8,.55,step*1.28,trim);for(const d of [-1,1])box(s,d*board,2.7,.42,5.31,step*.49,edgeStone)}
   }
-  b.mesh(scene);l.mesh(scene,'flat');crowd.mesh(scene,'flat')
+  b.mesh(scene);l.mesh(scene,'flat');crowd.mesh(scene,'flat');woodlot(scene,trees,foliageTex)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(roadXYZ,3));g.setAttribute('uv',new T.Float32BufferAttribute(roadUV,2));g.computeVertexNormals();
  scene.add(new T.Mesh(g,new T.MeshLambertMaterial({map:tex,side:T.DoubleSide})));
