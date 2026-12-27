@@ -84,7 +84,7 @@ function control23(sim,key){
    if(key==='mirrorReset')a.fill(0);
    return (s.selected?'Droit':'Gauche')+' · '+Math.round(a[0]*100)+' / '+Math.round(a[1]*100)
   }
-  case 'autoLights':s.autoLights=!s.autoLights;s.lamp=s.autoLights&&sim.params.light==='dusk'?1:0;return 'Éclairage auto · '+(s.autoLights?'oui':'non');
+  case 'autoLights':s.autoLights=!s.autoLights;s.lamp=s.autoLights&&['dusk','night'].includes(sim.params.light)?1:0;return 'Éclairage auto · '+(s.autoLights?'oui':'non');
   case 'flash':s.highFlash=.65;return 'Appel de phares';
   case 'wash':case 'sweep':s.wipeOnce=key==='wash'?2:1;s.spray=key==='wash'?.62:0;s.phase=0;return key==='wash'?'Lave-glace avant':'Balayage';
   case 'rearWiper':return flip('rearWiper','Essuie-glace arrière');
@@ -119,13 +119,13 @@ function tick23(sim,dt){
  c.spray=Math.max(0,c.spray-dt);c.highFlash=Math.max(0,c.highFlash-dt);
  if(c.wipeOnce){const p=c.phase;c.phase=mod(c.phase+dt*1.25,1);if(c.phase<p)c.wipeOnce--}
  else c.phase=mod(c.phase+dt*[0,.29,.71,1.31][c.wiper],1);
- if(c.autoLights)c.lamp=(sim.params.light==='dusk'||c.rain)?1:0;
+ if(c.autoLights)c.lamp=(['dusk','night'].includes(sim.params.light)||c.rain)?1:0;
  c.doorAngle=ease(c.doorAngle,+c.openDoor,5,dt);c.foldAmt=ease(c.foldAmt,+c.fold,6,dt);
  c.boxAngle=ease(c.boxAngle,+c.box,6,dt);c.coverSlide=ease(c.coverSlide,+c.cover,7,dt);
  for(let i=0;i<4;i++)c.windows[i]+=clamp(c.targetWindow[i]-c.windows[i],-dt*.66,dt*.66);
  if(c.autoAir&&c.air&&!c.demist)c.fan=clamp(1+Math.ceil(Math.abs(c.temp-c.airTemp)*.48-.2),1,5);
  const wind=c.windows.reduce((a,b)=>a+b)/4+c.doorAngle;
- const outside=c.rain?14:sim.params.light==='dusk'?17:25;
+ const outside=c.rain?14:['dusk','night'].includes(sim.params.light)?17:25;
  c.airTemp=ease(c.airTemp,c.air?c.temp:outside,.031+(c.air?.06*c.fan:0),dt);
  c.airTemp=ease(c.airTemp,outside,wind*.15,dt);
  c.breeze=wind;

@@ -109,20 +109,24 @@ const {chromium}=require("playwright-core");
      Object.assign(pref,{car:id,track,paint,mode:'free',sound:false,light:name.includes('Plaid')?'dusk':'day'});displayHome();return true
     },[model,trackNo,paintNo]);
     if(!found)continue;
-    await snap('garage-'+key);
+    if(key==='tesla')await snap('garage-'+key);
     await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
     await tab.evaluate(()=>{
      sim.green=1;sim.s=42;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;
      paused=true;renderRace(0)
     });
-    await snap('vue-'+key);
+    if(key!=='tesla')await snap('vue-'+key);
     if(key==='tesla'){
      await tab.evaluate(()=>{sim.s=1055;sim.v=0;sim.control.focus=0;angleX=0;angleY=0;renderRace(0)});
      await snap('spa-photo-cockpit');
      await tab.evaluate(()=>{view='chase';renderRace(0)});
      await snap('spa-photo-exterieur');
+     await tab.evaluate(()=>{sim.sport.rainfall=.92;sim.sport.water=.85;sim.control.rain=true;sim.control.lamp=2;sim.params.light='night';sim.sport.damage=.25;renderRace(0)});
+     assert(await tab.evaluate(()=>stage.weatherMode==='night'&&stage.asphalt.roughness<.4&&player.userData.scrape07?.visible));await snap('07-night-rain');
+     await tab.evaluate(()=>{sim.params.light='day';sim.sport.rainfall=0;sim.sport.water=0;sim.control.rain=false;sim.s=68;sim.d=-sim.track.width*.71;sim.v=0;sim.sport.pitRequested=true;sim.tick(1/120,{gas:0,brake:1,steer:0});view='chase';renderRace(0)});
+     assert(await tab.evaluate(()=>sim.sport.pitPhase==='service'&&document.getElementById('raceStatus').textContent.includes('STANDS')));await snap('07-pit-service');
      await tab.evaluate(()=>{view='cockpit';angleX=-.65;angleY=-.1;renderRace(0)});
-     await snap('passager-tesla');
+     /* passenger camera retains prior coverage in view test */
     }
     if(key==='dolphin'){
      await tab.evaluate(()=>{sim.control.rotated=true;sim.control.rotateAngle=1;sim.control.elapsed+=1;renderRace(0)});

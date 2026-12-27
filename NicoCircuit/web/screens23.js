@@ -158,7 +158,7 @@ function cockpitDisplay23(car,track,paint,cluster=false){
     }else if(page===6){
      textAt('Messages simulés',ax+ww*.5,top+B*.15,31,muted);
      textAt(tripReadout(sim),ax+ww*.5,top+B*.37,55,ink,700,'center',ww*.91);
-     tile(ax,top+B*.59,ww/2,B*.32,'prev','Précédent');tile(ax+ww/2,top+B*.59,ww/2,B*.32,'next','Suivant')
+     tile(ax,top+B*.59,ww/4,B*.32,'prev','Précédent');tile(ax+ww/4,top+B*.59,ww/4,B*.32,'next','Suivant');tile(ax+ww*.5,top+B*.59,ww/4,B*.32,'requestPit','Arrêt',!!sim.sport?.pitRequested);tile(ax+ww*.75,top+B*.59,ww/4,B*.32,'pitTyre','Pneus')
     }else if(page===7){
      tiles([['theme','Thème nuit',c.night],['luminosity','Luminosité',false,Math.round(c.brightness*100)+' %'],['units',c.units?'mi/h':'km/h'],['wheelUp','Volant ↑'],['wheelDown','Volant ↓'],['autoLights','Feux auto',c.autoLights],['ambient','Ambiance',c.ambient],['hold','Auto Hold',c.hold],['hints','Repères',c.showHints],['wash','Lavage'],['windowLock','Verrou vitres',c.inhibit],['assistant','Assistant']],3)
     }else if(page===8){

@@ -1,7 +1,13 @@
-# Nico Circuit 0.6.0 TEST
+# Nico Circuit 0.7.0 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 19 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
+## Version 0.7 – simulation de course et volant
+- Météo sèche, pluie ou dynamique, accumulation et séchage de l'eau, adhérence variable, aquaplanage estimé, pneus tendres/moyens/durs/pluie, usure et température. Nuit sélectionnable, phares, essuie-glaces, pluie visible et reflets du bitume.
+- Dégâts cumulés lors des contacts, perte de puissance/adhérence et marque visuelle et enfoncement local simplifié de la carrosserie; pas de fracture ni de déformation physique complète ni de modèle de dégâts constructeur. Indicateurs carburant/énergie et pneus. Les valeurs sont des estimations pour le jeu.
+- Demander les stands (bouton Stands, commandes ou tablette 2023); se ranger dans la baie bleue à gauche entre 54 et 82 m après la ligne, vitesse faible et arrêt complet. Service de jeu de 5 s : pneus sélectionnés dans Commandes, énergie, réparation partielle. Baie simulée sur piste, pas les vraies voies de stands. Adversaires à stratégie simple de pneus et arrêts.
+- Windows : Réglages > Volant PXN V99, branchement USB, essayer D-input (ou X-input), calibrer direction, accélérateur, frein, embrayage et rapports si détectés. Prise en charge Web Gamepad et secours WinMM (axes/boutons natifs); les valeurs exactes varient selon mode et pilote. Ne pas utiliser les deux profils simultanément. Force feedback spécifique non implémenté et aucun test physique V99. iPhone garde commandes tactiles/manette compatible. Manuel 270/900° et modes : https://www.e-pxn.com/sites/pxn/files/product/manual/pxnv99-usermanual-231206_0.pdf.
+- Nouvelles commandes de course et tableaux de bord 2023; boutons des habitacles simulés préservés. Pas de garantie de réplique exhaustive de chaque voiture. Chronos 0.7 séparés des anciens records.
 ## Version 0.6 – premier lot photographique et matériaux physiques
 - Textures photographiques CC0 de l'asphalte et de l'herbe, normales et rugosité; panorama photo de ciel et forêt recomposée sur Spa. Ce ne sont pas des photos géolocalisées du circuit.
 - Réflexions physiques basées sur deux panoramas HDRI, peinture automobile avec vernis, ombres dynamiques du véhicule, ombres de décor en qualité élevée.

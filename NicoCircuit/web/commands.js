@@ -21,6 +21,7 @@ function selectDrive(sim,gear){
 }
 const modeNames=['Éco','Normal','Sport'];
 function act(sim,key){
+ const extra=command07(sim,key);if(extra!==null)return extra;
  const s=sim.control,car=sim.car,stationary=Math.abs(sim.v)<.4;
  if(s.model){const message=control23(sim,key);if(message!==null)return message}
  const sign=(positive)=>key===positive?1:-1;
@@ -109,6 +110,6 @@ function driveInputs(sim,input){
  }
  if(!o.on||o.parking||o.gear==='P'){sim.v=0;gas=brake=0}
  if(o.gear==='N')gas=0;
- return {gas,brake,steer:input.steer}
+ return {gas,brake,steer:input.steer,clutch:input.clutch}
 }
 function gearLabel(sim){return sim.control.gear!=='D'?sim.control.gear:sim.gear}

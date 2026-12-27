@@ -98,8 +98,8 @@ function buildTrack(data){
 }
 class Session{
  constructor(track,car,params){
-  this.track=track;this.car=car;this.dynamics=chassis(car);this.accelLong=0;this.accelLat=0;this.bodyPitch=0;this.bodyRoll=0;this.tireLoad=0;this.roadVibration=0;this.control=createControls(car);this.params={...params};this.limit=track.limits(car);
-  if(this.control.model==='Y'&&params.light==='dusk')this.control.night=true;
+  this.track=track;this.car=car;this.dynamics=chassis(car);this.accelLong=0;this.accelLat=0;this.bodyPitch=0;this.bodyRoll=0;this.tireLoad=0;this.roadVibration=0;this.control=createControls(car);this.params={...params};this.sport=raceState07(car,params);this.limit=track.limits(car);
+  if(this.control.model==='Y'&&['dusk','night'].includes(params.light))this.control.night=true;
   this.race=params.mode==='race';this.time=0;this.completed=0;this.results=[];this.done=false;
   this.green=this.race?-3:0;this.s=this.race?-31:0;this.d=this.race?2.1:0;this.v=0;this.yaw=0;this.turn=0;
   this.decel=0;this.gas=0;this.lapStart=0;this.started=false;this.hit=0;this.badLap=false;this.trackLoss=0;
@@ -108,13 +108,13 @@ class Session{
    const pool=cars.filter(c=>c.rank===car.rank&&c!==car);
    for(let j=0;j<5;j++){
     const c=pool[(car.id+j*13)%pool.length];
-    this.bots.push({s:-4-j*5.4,d:j%2?2.05:-2.05,v:0,car:c,dynamics:chassis(c),limit:track.limits(c),skill:.96-j*.039,phase:j*1.73,finish:null})
+    this.bots.push({s:-4-j*5.4,d:j%2?2.05:-2.05,v:0,car:c,dynamics:chassis(c),limit:track.limits(c),skill:.96-j*.039,phase:j*1.73,finish:null,pitTarget:[28,39,48,92,102][j],sport:raceState07(c,params)})
    }
   }
  }
  get lap(){return Math.min(this.params.laps,this.completed+1)}
  get lapTime(){return this.started?this.time-this.lapStart:0}
- get gear(){return this.v<-.2?'R':this.car.ev?'D':String(1+Math.min(6,Math.floor(Math.abs(this.v)*3.6/this.car.vmax*7)))}
+ get gear(){return this.v<-.2?'R':this.car.ev?'D':this.sport.manualGear>0?String(this.sport.manualGear):String(1+Math.min(6,Math.floor(Math.abs(this.v)*3.6/this.car.vmax*7)))}
  get rpm(){return this.car.ev?Math.abs(this.v)*3.6/this.car.vmax:Math.min(1,.17+Math.min(1,Math.abs(this.v)/12)*.35+.46*(Math.abs(this.v)*3.6/this.car.vmax*7%1))}
  resetLine(){
   this.yaw=0;this.turn=0;this.v=0;this.d=0;this.hit=0;this.accelLong=0;this.accelLat=0;this.bodyPitch=0;this.bodyRoll=0;this.badLap=true;
@@ -122,7 +122,11 @@ class Session{
  }
  tick(h,input){
   if(this.done)return;
+  const sport=this.sport;
+  weather07(sport,h);this.control.rain=sport.override!==null?sport.override>0:sport.rainfall>.18;
   stepAccessories(this,h);input=driveInputs(this,input);
+  if(sport.manual&&!this.car.ev){sport.clutch=clamp(input.clutch||0,0,1);input.gas*=this.control.gear==='R'||sport.manualGear>0?1-sport.clutch:0}
+  input=pitControl07(this,input,h);
   this.green+=h;if(this.green<0)return;
   const {car,params,track}=this,L=track.length,w=track.width;
   const assist=params.assist,manual=assist==='pro'&&!this.control.centering,guided=assist==='guide'||this.control.centering;
@@ -131,14 +135,15 @@ class Session{
   this.time+=h;this.hit=Math.max(0,this.hit-h);this.turn=ease(this.turn,steer,steer?7:10,h);
   const old=this.s,seg=track.atS(old),speed=Math.abs(this.v),off=Math.abs(this.d)>w+.55;
   const vmax=car.vmax/3.6,ratio=speed/vmax;
-  const safe=this.limit(old+2+speed*.065)*(this.control.rain?.83:1),aided=guided&&this.v>safe&&this.v>0;
+  const safe=this.limit(old+2+speed*.065)*Math.sqrt(tyreGrip07(sport,speed)),aided=guided&&this.v>safe&&this.v>0;
   this.decel=Math.max(brake,aided?clamp((this.v-safe)*.65,0,1):0);
   this.gas=this.decel?0:accel;
-  const ctrl=this.control,p=this.dynamics;
+  const ctrl=this.control,p={...this.dynamics,mu:this.dynamics.mu*tyreGrip07(sport,speed),power:this.dynamics.power*(1-.52*sport.damage)*(sport.energy>0?1:0)};
+  if(sport.manualGear>0&&!car.ev){const ratios=[0,3.55,2.2,1.58,1.21,.98,.79];const ratioGear=ratios[sport.manualGear];p.launch*=clamp(ratioGear/2.2,.35,1.2);p.power*=clamp(1-Math.max(0,speed*ratioGear-64)/55,.22,1)}
   const reverse=ctrl.gear==='R',idle=ctrl.gear==='N',dir=reverse?-1:1;
   const curvature=clamp(seg.k,-.11,.11),k=curvature/clamp(1-this.d*curvature,.55,2);
   const desiredLat=speed*speed*(manual?Math.tan(this.turn*.49)/p.wheelbase:k);
-  const f=roadForces(p,car,speed,idle?0:this.gas,this.decel,desiredLat,!!ctrl.rain,off,seg.grade,ctrl);
+  const f=roadForces(p,car,speed,idle?0:this.gas,this.decel,desiredLat,false,off,seg.grade,ctrl);
   const oldV=this.v, direction=Math.sign(this.v)||dir;
   let drive=reverse?Math.min(f.drive,4)*Math.max(0,1-speed/12):f.drive;
   let propelled=this.v+(dir*drive-f.grade)*h;
@@ -170,24 +175,27 @@ class Session{
   this.roadVibration=ease(this.roadVibration,(kerb||off?Math.sin(this.s*(off?6:9))*(off?.035:.055)*Math.min(1,speed/20):0),18,h);
   this.d+=Math.sin(this.yaw)*this.v*h;
   const bound=w+(track.city?.62:2.85);
-  if(Math.abs(this.d)>bound){this.d=Math.sign(this.d)*(bound-.025);this.yaw=-this.yaw*.19;if(this.hit<=0)this.v*=.63;this.hit=.55;this.badLap=true}
+  if(Math.abs(this.d)>bound){this.d=Math.sign(this.d)*(bound-.025);this.yaw=-this.yaw*.19;if(this.hit<=0){damage07(sport,Math.abs(this.v*Math.sin(this.yaw))+.24*speed);this.v*=.63;}this.hit=.55;this.badLap=true}
+  consume07(sport,car,Math.abs(this.v),this.gas,this.decel,this.tireLoad,off,h);
+  if(this.control.model)sport.energy=this.control.battery/100;
   const travel=this.v*Math.cos(this.yaw)*h/clamp(1-this.d*curvature,.62,1.6);
   this.s=Math.max(-65,old+travel);this.distancePeak=Math.max(this.s,this.distancePeak);
   if(this.s<-64&&this.v<0)this.v=0;
   if(off){this.trackLoss+=h;if(this.trackLoss>.3)this.badLap=true}else this.trackLoss=0;
   if(!this.started&&this.s>=0){this.started=true;this.lapStart=this.time}
   for(const b of this.bots){
-   const desired=b.limit(b.s+3)*b.skill,botVmax=b.car.vmax/3.6;
+   const pit=botSport07(b,this,h);b.sport.water=sport.water;
+   const desired=Math.min(pit?.speed??Infinity,b.limit(b.s+3)*b.skill*Math.sqrt(tyreGrip07(b.sport,b.v))),botVmax=b.car.vmax/3.6;
    const bf=roadForces(b.dynamics,b.car,b.v,desired>b.v?1:0,desired<b.v?1:0,0,!!ctrl.rain,false,track.atS(b.s).grade,{...ctrl,gear:"D",driveMode:1,regen:0});
    b.v=clamp(b.v+clamp(desired-b.v,-(bf.stop+bf.drag+bf.roll)*h,Math.max(0,bf.drive-bf.drag-bf.roll-bf.grade)*h*b.skill),0,botVmax);
-   let want=Math.sin(this.time*.49+b.phase)*(w*.38);
+   let want=pit?.side??Math.sin(this.time*.49+b.phase)*(w*.38);
    for(const c of this.bots)if(c!==b&&c.s>b.s&&c.s-b.s<11&&Math.abs(c.d-b.d)<2.35){want=c.d>0?-3:3;if(c.s-b.s<5.4)b.v=Math.min(c.v,b.v)}
    if(this.s>b.s&&this.s-b.s<22&&Math.abs(this.d-b.d)<2.6)want=this.d>=0?-3.2:3.2;
-   b.d=ease(b.d,want,1.28,h);b.s+=b.v*h;
+   if(pit)want=pit.side;b.d=ease(b.d,want,1.28,h);if(b.sport.pitPhase==='service')b.v=0;b.s+=b.v*h;
    if(!b.finish&&b.s>=params.laps*L)b.finish=this.time;
    const ds=mod(b.s-this.s+L/2,L)-L/2;
    if(Math.abs(ds)<(car.size[0]+b.car.size[0])*.454&&Math.abs(this.d-b.d)<1.86&&this.green>.1){
-    const sign=Math.sign(this.d-b.d)||1;
+    damage07(sport,Math.abs(this.v-b.v)+2);damage07(b.sport,Math.abs(this.v-b.v)+2);const sign=Math.sign(this.d-b.d)||1;
     this.d=clamp(this.d+sign*h*2,-bound,bound);b.d-=sign*h*3;
     if(ds>0&&this.v>b.v)this.v=Math.max(0,b.v-.4);
     if(ds<=0&&b.v>this.v)b.v=Math.max(0,this.v-.3);

@@ -292,6 +292,13 @@ function world(track,dusk,quality="auto"){
  gc.fillStyle='#f0f7ff';gc.font='italic 900 78px Arial';gc.textAlign='center';gc.fillText('NICO  /  CIRCUIT     •     '+track.data.name.toUpperCase(),768,93);
  const p=atS(9.68,0,6.04);panel(scene,p.x,p.y,p.z,board*1.79,1.46,sign.texture).rotation.y=-pos.a;
  start.mesh(scene);
- return {scene,sky,sun}
+ const bay=new Batch(),d=-w*.71;
+ for(let s=54;s<82;s+=2){const p=atS(s,d,.042);bay.box(p.x,p.y,p.z,3.8,.019,2.1,0x235f91,-p.a,p.grade)}
+ for(const s of [54,82]){const p=atS(s,d,.061);bay.box(p.x,p.y,p.z,3.8,.021,.22,0xc0e1ff,-p.a,p.grade)}
+ const pBay=atS(68,-w-.1,1.3);
+ const pitSign=sheet(512,128);pitSign.ctx.fillStyle='#174d77';pitSign.ctx.fillRect(0,0,512,128);pitSign.ctx.fillStyle='#ffffff';pitSign.ctx.font='bold 54px Arial';pitSign.ctx.textAlign='center';pitSign.ctx.fillText('PIT  60',256,83);
+ panel(scene,pBay.x,pBay.y,pBay.z,2.8,.7,pitSign.texture).rotation.y=-pBay.a;
+ bay.mesh(scene,'flat');
+ return {scene,sky,sun,asphalt,dayBackground:scene.background,dayEnvironment:scene.environment,daySky:sky.visible,hemi:scene.children.find(o=>o.isHemisphereLight),night:false}
 }
 const edgeStone=0x5e6572;

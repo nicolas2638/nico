@@ -328,6 +328,7 @@ function detailedCar(car,paint){
  }
  for(const i of [p0,p1,p2,p3])pathTube(root,rubber,Array.from({length:20},(_,j)=>canopy(i,j/9.5-1)),.009,30);
  parts.mesh(root);shadow(root,W*1.04,L);
+ root.userData.damageBodies07=root.children.filter(o=>o.isMesh&&o.material===shell&&o.geometry?.attributes.position);
  root.userData.update=(steer,v,h,brake,ctrl)=>{
   for(const k of wheels){if(k.f===-1)k.hub.rotation.y=-steer*.363;k.spin.rotation.x-=v*h/r}
   brakes.color.set(brake>.05?0xff3d33:ctrl?.lamp?0xea171b:0x9e0713);

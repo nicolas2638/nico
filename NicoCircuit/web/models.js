@@ -238,7 +238,7 @@ function buildCar(car,paint,cheap=false){
    parts.box(0,belt*1.29,z*.932,W*.87,.061,.215,black,0,-.15)
   }
  }
- body.mesh(root,'paint');win.mesh(root,'glass');parts.mesh(root);lit.mesh(root,'flat');const tail=rear.mesh(root,'flat');
+ root.userData.damageBodies07=[body.mesh(root,'paint')].filter(Boolean);win.mesh(root,'glass');parts.mesh(root);lit.mesh(root,'flat');const tail=rear.mesh(root,'flat');
  root.userData.update=(steer,v,h,brake)=>{
   for(const w of wheels){if(w.f===-1)w.set.rotation.y=-steer*.38;w.spin.rotation.x-=v*h/radius}
   tail.material.color.setScalar(brake>.08?1.95:.65)

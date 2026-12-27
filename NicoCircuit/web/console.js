@@ -56,7 +56,7 @@ function accessories(interior,stage){
  }
  function update(renderer,rear,p,a,eyeH,ctrl,inside){
   const fx=Math.sin(a),fz=-Math.cos(a);
-  const level=ctrl.highFlash?2:ctrl.lamp;beam.intensity=[0,370,960][level];beam.angle=level===2?.37:.55;
+  const level=ctrl.highFlash?2:ctrl.lamp;beam.intensity=[0,560,1440][level];beam.angle=level===2?.37:.55;
   beam.position.set(p.x+fx*2,p.y+.88,p.z+fz*2);
   const reach=level===2?21:10;
   beam.target.position.set(p.x+fx*reach,p.y+reach*Math.sin(p.grade),p.z+fz*reach);
@@ -136,12 +136,13 @@ function controlMenu(tab=0){
   for(const [letter,label,id] of [['P','Stationnement','park'],['R','Marche arrière','reverse'],['N','Point mort','neutral'],['D','Marche avant','drive']])key(id,letter,label,c.gear===letter);
   key('power','Contact',on(c.on),c.on);key('parking','Frein de parking',c.parking?'Serré':'Libre',c.parking);key('driveMode','Mode',modeNames[c.driveMode],c.driveMode===2);
   if(sim.car.ev)key('regen','Récupération',['Faible','Standard','Forte'][c.regen]);
+  key('requestPit','Arrêt aux stands',sim.sport.pitRequested?'Demandé':'Non');key('pitTyre','Pneus aux stands',tyreLabels07[sim.sport.nextTyre]);
   key('cruise','Régulateur',c.cruise?c.target+' km/h':'Dès 20 km/h',c.cruise);
   key('slower','Vitesse −','−5 km/h');key('faster','Vitesse +','+5 km/h');key('horn','Klaxon','H');
  }else if(tab===1){
   key('left','Gauche','Clignotant',c.ind===-1);key('right','Droite','Clignotant',c.ind===1);key('hazards','Détresse','B',c.ind===2);
   key('lamps','Phares',['Arrêt','Croisement','Route'][c.lamp],!!c.lamp);
-  key('weather','Météo',c.rain?'Pluie':'Temps sec',c.rain);key('wiper','Essuie-glaces',['Arrêt','Intermittent','Lent','Rapide'][c.wiper],!!c.wiper);
+  key('weather','Météo',c.rain?'Pluie':'Temps sec',c.rain);key('dynamicWeather','Météo dynamique',sim.sport.override===null&&sim.sport.weather==='dynamic'?'Active':'Relancer');key('night07','Jour / nuit',sim.params.light==='night'?'Nuit':'Jour');key('wiper','Essuie-glaces',['Arrêt','Intermittent','Lent','Rapide'][c.wiper],!!c.wiper);
   key('demist','Désembuage',on(c.demist),c.demist);key('mirror','Rétroviseurs',on(c.mirror),c.mirror);
   key('camera','Caméra',labels[view]);if(!sim.car.f1)key('cabin','Plafonnier',on(c.light),c.light);
   if(!sim.car.f1)key('hints','Repères','Boutons 3D',c.showHints);
@@ -150,7 +151,7 @@ function controlMenu(tab=0){
   key('air','Climatisation',on(c.air),c.air);key('fan','Ventilation',c.fan+' / 5');
   key('mute','Son',c.silent||!pref.sound?'Muet':c.volume+' %',c.silent);key('quieter','Volume −','−10 %');key('louder','Volume +','+10 %');
   if(sim.car.brand==='BYD')key('rotate','Pivoter',c.rotated?'Vertical':'Horizontal');
-  if(interior.displays.some(v=>['tesla','nav','byd','mini','vertical'].includes(v.format)))key('screen','Affichage',['Carte','Chrono','Température'][c.tablet]);
+  if(interior.displays?.some(v=>['tesla','nav','byd','mini','vertical'].includes(v.format)))key('screen','Affichage',['Carte','Chrono','Température'][c.tablet]);
   key('driveMode','Mode',modeNames[c.driveMode])
  }else{
   key('vehicle','Véhicule','Écran central');key('climate','Climatisation',c.temp+' °C');key('energy','Énergie',c.battery.toFixed(1)+' %');key('camToggle','Caméras',feeds23[c.cam],!!c.cam);

@@ -1,5 +1,9 @@
 #define NOMINMAX
 #include <windows.h>
+#include <mmsystem.h>
+#include <algorithm>
+#include <sstream>
+#include <locale>
 #include <shlobj.h>
 #include <shellapi.h>
 #include <shlwapi.h>
@@ -54,10 +58,41 @@ static void checkFrame(){
     }).Get());
     if(FAILED(hr))pending=false;
 }
+
+static double normalizeAxis(DWORD v, UINT low,UINT high){
+    if(high<=low)return 0.0;
+    return std::clamp(2.0*(static_cast<double>(v)-low)/(high-low)-1.0,-1.0,1.0);
+}
+static void pollWheels(){
+    if(!web||checking)return;
+    std::wostringstream o; o.imbue(std::locale::classic());
+    o<<L"{\"kind\":\"ncWheel07\",\"devices\":[";
+    bool first=true;
+    if(GetForegroundWindow()==windowHandle){
+        for(UINT i=0;i<std::min<UINT>(joyGetNumDevs(),16);i++){
+            JOYCAPSW caps{}; if(joyGetDevCapsW(i,&caps,sizeof(caps))!=JOYERR_NOERROR)continue;
+            JOYINFOEX j{};j.dwSize=sizeof(j);j.dwFlags=JOY_RETURNALL;
+            if(joyGetPosEx(i,&j)!=JOYERR_NOERROR)continue;
+            if(!first)o<<L",";first=false;
+            std::wstring name=caps.szPname; for(auto &c:name)if(c<32||c==L'"'||c==L'\\')c=L'_';
+            o<<L"{\"id\":\"winmm:"<<i<<L":"<<caps.wMid<<L":"<<caps.wPid<<L"\",\"name\":\"Windows USB "<<i+1<<L" · "<<name<<L"\",\"axes\":[";
+            o<<normalizeAxis(j.dwXpos,caps.wXmin,caps.wXmax)<<L","<<normalizeAxis(j.dwYpos,caps.wYmin,caps.wYmax)<<L",";
+            o<<((caps.wCaps&JOYCAPS_HASZ)?normalizeAxis(j.dwZpos,caps.wZmin,caps.wZmax):0)<<L",";
+            o<<((caps.wCaps&JOYCAPS_HASR)?normalizeAxis(j.dwRpos,caps.wRmin,caps.wRmax):0)<<L",";
+            o<<((caps.wCaps&JOYCAPS_HASU)?normalizeAxis(j.dwUpos,caps.wUmin,caps.wUmax):0)<<L",";
+            o<<((caps.wCaps&JOYCAPS_HASV)?normalizeAxis(j.dwVpos,caps.wVmin,caps.wVmax):0)<<L"],\"buttons\":[";
+            for(UINT b=0;b<std::min<UINT>(caps.wNumButtons,32);b++){if(b)o<<L",";o<<((j.dwButtons&(1UL<<b))?1:0);}
+            o<<L"]}";
+        }
+    }
+    o<<L"]}";web->PostWebMessageAsJson(o.str().c_str());
+}
+
 static LRESULT CALLBACK handle(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
     switch(msg) {
         case WM_TIMER:
             if(wp==1)checkFrame();
+            if(wp==3)pollWheels();
             if(wp==2){trace(L"Timeout");PostMessageW(w,WM_CLOSE,0,0);}
             return 0;
         case WM_SIZE: if(controller){RECT r{};GetClientRect(w,&r);controller->put_Bounds(r);} return 0;
@@ -106,6 +141,7 @@ static HRESULT onControl(HRESULT status, ICoreWebView2Controller* ctrl){
                 return S_OK;
             }).Get(),&token);
     }
+    if(!checking)SetTimer(windowHandle,3,33,nullptr);
     if(FAILED(web->Navigate(startURL.c_str())))return fail(L"Impossible d'ouvrir la piste.");
     return S_OK;
 }

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),THREE=require('../web/three.min.js');
-const code=['tracks','cars','systems23','commands','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
+const code=['tracks','cars','systems23','commands','sport07','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 const {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}=new Function('THREE',code+'\nreturn {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}')(THREE);
 assert.equal(cars.length,789);assert.equal(ROUTES.length,40);
 assert.equal(SPA_ELEVATION.length,88);
