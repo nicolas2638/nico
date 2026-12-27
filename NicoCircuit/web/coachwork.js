@@ -65,6 +65,14 @@ function molded(parent,mat,x,y,z,w,h,d,r=.02,bevel=.004){
 const coat=(c,spec=0x32353b,sh=33)=>new T.MeshPhongMaterial({color:c,specular:spec,shininess:sh,side:T.DoubleSide});
 const solid=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
 function surface(c,glass=false){
+ if(typeof photo06!=='undefined'&&photo06.ready){
+  // Physically-based color/clearcoat, reflections from measured panoramic light.
+  return new T.MeshPhysicalMaterial({color:c,side:T.DoubleSide,
+   metalness:glass?.15:.32,roughness:glass?.092:.24,clearcoat:glass?.8:1,
+   clearcoatRoughness:glass?.09:.125,envMapIntensity:glass?.61:.82,
+   ior:glass?1.50:1.47,reflectivity:glass?.72:.5})
+ }
+
  const m=coat(c,glass?0x40505a:0x47464b,glass?118:87);
  m.customProgramCacheKey=()=>glass?'crystal02':'clearcoat02';
  m.onBeforeCompile=shader=>{
@@ -96,10 +104,22 @@ function detailedWheel(root,pr,side,f,r,axle,w){
  const half=(pr.sport?.278:pr.compact?.205:.241)*.5;
  const x=side*(w-half-.016),m=half*side;
  hub.position.set(x,r,axle);hub.add(spin);root.add(hub);
- const tire=coat(0x25272a,0x151618,13),polish=coat(0xbcc4cc,0xc0c7ca,85);
+ const tire=new T.MeshStandardMaterial({color:0x242526,roughness:.93,metalness:0,envMapIntensity:.22}),polish=new T.MeshStandardMaterial({color:0xb8bec4,roughness:.29,metalness:.8,envMapIntensity:.7});
  const tireGeo=new T.LatheGeometry([[.64,-.91],[.78,-1],[.94,-.98],[.99,-.84],[1,-.68],[1,.68],[.99,.84],[.94,.98],[.78,1],[.64,.91]].map(([rad,y])=>new T.Vector2(rad*r,y*half)),48);
- quadMesh(hub,tireGeo,tire).rotation.z=A;
- const torus=(prad,rad,z,c)=>{const o=quadMesh(hub,new T.TorusGeometry(r*prad,rad,6,56),c,side*z,0,0);o.rotation.y=A};
+ quadMesh(spin,tireGeo,tire).rotation.z=A;
+ // Circumferential tire tread channels and small diagonal sipes rotate with the rim.
+ if(pr.tesla&&pr.type==='tesla'){
+  const grooves=new Batch();
+  for(const x of [-.062,-.023,.024,.062]){
+   const ring=quadMesh(spin,new T.TorusGeometry(r*.998,.0019,5,72),new T.MeshStandardMaterial({color:0x141618,roughness:1}),x,0,0);ring.rotation.y=A
+   for(let j=0;j<52;j++){
+    const a=TAU*j/52,rr=r*.999;
+    grooves.rod([x-.012,Math.cos(a)*rr,Math.sin(a)*rr],[x+.013,Math.cos(a+.024)*rr,Math.sin(a+.024)*rr],.0016,0x141518,4)
+   }
+  }
+  grooves.mesh(spin);
+ }
+ const torus=(prad,rad,z,c)=>{const o=quadMesh(spin,new T.TorusGeometry(r*prad,rad,6,56),c,side*z,0,0);o.rotation.y=A};
  torus(.945,.0033,half*.964,tire);torus(.794,.0035,half,tire);torus(.721,.008,half*.994,polish);
  steel.rod([-half,0,0],[side*(half-.05),0,0],.711*r,0x11161d,44);
  steel.rod([0,0,0],[side*(half-.039),0,0],.57*r,0x6b707a,40);
@@ -127,7 +147,8 @@ function detailedCar(car,paint){
  const pr=bodyStyle(car),{mini,dolphin,sport,truck,sedan,tesla,suv,aero,compact,fastback,classic,size:[L,W,H],axles}=pr;
  const w=W/2,root=new T.Group(),parts=new Batch(),wheels=[],style=(car.id%11)/10;
  const r=(dolphin?.321:mini?.317:truck?.413:suv?.366:sport?.342:.335);
- const shell=surface(paint),glassMat=surface(0x132331,true),rubber=coat(0x10141b,0x11141b,16),trimMat=coat(0x242930),chrome=coat(0xbbc5d0,0xffffff,110),joint=coat(0x151822);
+ const Y23=tesla&&pr.type==='tesla'&&/^Model Y/.test(car.name);
+ const shell=surface(paint),glassMat=surface(Y23?0x18202a:0x132331,true),rubber=coat(0x10141b,0x11141b,16),trimMat=coat(0x242930),chrome=coat(0xbbc5d0,0xffffff,110),joint=coat(0x151822);
  const lamp=solid(0xe4f6ff),brakes=solid(0xd81021),rev=solid(0x363440),indicators=[solid(0x462317),solid(0x462317)];
  const baseY=truck?.222:sport?.108:.153;
  const shoulder=polyCurve(mini?[.518,.627,.64,.641,.644,.649,.658,.652,.592]:dolphin?[.52,.62,.637,.646,.661,.673,.691,.708,.65]:aero?[.474,.587,.629,.63,.643,.668,.708,.713,.595]:truck?[.619,.659,.67,.67,.68,.682,.68,.68,.65]:sport?[.424,.561,.65,.66,.68,.713,.755,.71,.623]:[.522,.633,.652,.638,.644,.659,.682,.678,.619]);
@@ -180,7 +201,11 @@ function detailedCar(car,paint){
    pathTube(root,joint,path,.0031,20,4)
   }
   for(const u of sport?[.687]:mini&&car.shape==='M'?[.627]:[.488,.724]){
-   const [x,y,z]=body(u,.17,s);parts.box(x+s*.005,y,z,.014,.028,.16,tesla?black:alloy)
+   const [x,y,z]=body(u,.17,s);
+   if(Y23){
+    const handle=molded(root,rubber,x+s*.006,y,z,.137,.024,.009,.006,.0016);handle.rotation.y=s*A;
+    const seam=molded(root,joint,x+s*.010,y,z+.035,.047,.021,.004,.004,.001);seam.rotation.y=s*A
+   }else parts.box(x+s*.005,y,z,.014,.028,.16,tesla?black:alloy)
   }
   const lampSide=indicators[side];
   if(mini||car.brand==='Porsche'||classic){
@@ -236,7 +261,7 @@ function detailedCar(car,paint){
   const a=[tip[0],tip[1],tip[2]-.083],b=[tip[0]+s*.103,tip[1],tip[2]-.052];
   pathTube(root,lampSide,[a,b],.006,2)
  }
- grille(trimMat,0,-.675,.675,.701,.925);
+ grille(trimMat,0,-.675,.675,Y23?.82:.701,.925);
  grille(rubber,0,-.988,.988,.919,1,.012);
  for(const side of [-1,1]) {
   const lip=Array.from({length:18},(_,i)=>onEnd(0,side*(.06+i*.052),.69-.07*i/17,.006));
@@ -245,10 +270,13 @@ function detailedCar(car,paint){
  grille(trimMat,1,-.971,.971,.829,.999,.032);
  if(tesla||dolphin||mini){
    const b=onEnd(0,0,dolphin?.294:.232,.009),emblem=sheet(320,125),g=emblem.ctx;
-   g.fillStyle='#dedfe2';g.font='bold 72px Arial';g.textAlign='center';g.fillText(car.brand.toUpperCase(),160,89,293);
+   g.fillStyle='#dedfe2';g.font='bold 72px Arial';g.textAlign='center';if(Y23){
+    g.beginPath();g.moveTo(117,31);g.quadraticCurveTo(160,13,203,31);g.lineTo(198,45);g.quadraticCurveTo(160,29,122,45);g.closePath();g.fill();
+    g.beginPath();g.moveTo(142,48);g.lineTo(178,48);g.lineTo(160,108);g.closePath();g.fill()
+   }else g.fillText(car.brand.toUpperCase(),160,89,293);
    panel(root,...b,mini?.127:.158,.058,emblem.texture).rotation.y=Math.PI
  }
- for(let i=0;i<4;i++)grille(rubber,0,-.649,.649,.748+i*.042,.759+i*.042,.014);
+ for(let i=0;i<(Y23?2:4);i++)grille(rubber,0,-.649,.649,(Y23?.845:.748)+i*.042,(Y23?.856:.759)+i*.042,.014);
  if(dolphin||pr.type==='highland'||pr.type==='cyber'){
   grille(rubber,0,-.58,.58,.128,.26,.016);grille(lamp,0,-.47,.47,.132,.149,.024)
  }else if(!tesla&&!car.ev){
@@ -261,8 +289,9 @@ function detailedCar(car,paint){
   const s=sheet(512,108);s.ctx.fillStyle='#0a1119';s.ctx.fillRect(0,0,512,108);s.ctx.fillStyle='#dce2e5';s.ctx.font='italic bold 52px Arial';s.ctx.textAlign='center';s.ctx.fillText('NICO  CIRCUIT',256,73);
   const plate=panel(root,...b,.43,.092,s.texture);plate.rotation.y=back?0:Math.PI;
  }
- const [a,b,d]=onEnd(1,0,.309,.035),logo=sheet(512,80);logo.ctx.font='bold 54px Arial';logo.ctx.textAlign='center';logo.ctx.fillStyle='#edf1f8';logo.ctx.fillText(car.brand.toUpperCase().split('').join(' '),256,59,508);
- panel(root,a,b,d,.55,.084,logo.texture);
+ const [a,b,d]=onEnd(1,0,.309,.035),logo=sheet(512,80);logo.ctx.font='bold 54px Arial';logo.ctx.textAlign='center';logo.ctx.fillStyle='#edf1f8';logo.ctx.fillText(Y23?'T':car.brand.toUpperCase().split('').join(' '),256,59,Y23?100:508);
+ panel(root,a,b,d,Y23?.175:.55,Y23?.057:.084,logo.texture);
+ if(Y23){const p=onEnd(1,.73,.57,.018),art=sheet(320,82);art.ctx.fillStyle='#c9d0d5';art.ctx.font='600 55px Arial';art.ctx.textAlign='center';art.ctx.fillText('DUAL MOTOR',160,59,314);panel(root,...p,.22,.036,art.texture)}
  const zGlass=truck?[.309,.373,.677,.701]:mini?[.306,.407,.824,.923]:aero?[.226,.415,.616,.91]:dolphin?[.198,.404,.732,.913]:sport?[.251,.471,.61,.848]:sedan?[.267,.445,.655,.848]:[.25,.408,.771,.918];
  const [p0,p1,p2,p3]=zGlass;
  const archProfile=polyCurve(aero?[0,.313,.597,.836,.968,1,.982,.865,.649,.377,0]:sport?[0,.344,.623,.839,.95,1,.912,.78,.563,.313,0]:[0,.585,.914,.992,1,1,.995,.972,.923,.743,0]);

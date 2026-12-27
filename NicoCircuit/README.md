@@ -1,7 +1,13 @@
-# Nico Circuit 0.5.0 TEST
+# Nico Circuit 0.6.0 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 19 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
+## Version 0.6 – premier lot photographique et matériaux physiques
+- Textures photographiques CC0 de l'asphalte et de l'herbe, normales et rugosité; panorama photo de ciel et forêt recomposée sur Spa. Ce ne sont pas des photos géolocalisées du circuit.
+- Réflexions physiques basées sur deux panoramas HDRI, peinture automobile avec vernis, ombres dynamiques du véhicule, ombres de décor en qualité élevée.
+- Tesla Model Y 2023 : tableau de bord cuir synthétique et bois texturés, sièges / appuie-tête et coutures, toit vitré panoramique, inserts, pédalier, poignées affleurantes et éclairage extérieur retravaillés.
+- Rendu 3D temps réel approximatif, pas un scan ni une réplique photoréaliste certifiée. Les boutons et la physique existants sont conservés.
+- Tous les éléments sont embarqués hors connexion dans les deux applications. 
 ## Version 0.5 – relief réel échantillonné et rendu 3D retravaillé
 - Spa-Francorchamps : 88 altitudes MNT 2021–2022, issues des acquisitions LiDAR SPW et consultées via le service officiel d'identification. 366,943 à 468,873 m (102 m d'amplitude), chemin interpolé continu avec distances normalisées au tracé de 7 004 m. Fichier brut data/spa-elevation-spw.csv. Mesures du sol, pas d'un scan laser de toute la piste : les ponts, le carrossage et les bordures ne sont pas validés. Terrain éloigné reconstitué de manière procédurale.
 - Asphalte à texture et carte de normales procédurales, végétation aux silhouettes et feuilles détaillées, reflets plus doux, ambiance naturelle, décor moins saturé, rails métalliques et tribunes retravaillées, matériaux d'habitacles et monocoque de monoplace plus travaillés. Les textures sont originales et générées hors ligne. Pas de photographies incorporées. Le rendu reste un jeu stylisé, pas une copie photoréaliste.

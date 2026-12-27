@@ -103,7 +103,8 @@ function cockpit(car,paint,track,execute){
  const tesla=['tesla','highland','plaid','cyber'].includes(type),yoke=type==='cyber'||type==='plaid'&&car.name.includes('Plaid'),
  byd=car.brand==='BYD',dolphin=type==='dolphin',mini=type==='mini',classic=type==='retro',sports=['sport','super','stuttgart'].includes(type),
  special=type==='super',wide=type==='curved'||type==='digital',noCluster=type==='tesla'||type==='highland'||mini;
- const ambient=new T.HemisphereLight(0xfffcf5,0xaab8cf,1.66);scene.add(ambient);
+ const ambient=new T.HemisphereLight(0xfffcf5,0xaab8cf,model23(car)==='Y'?1.12:1.66);scene.add(ambient);
+ if(typeof photo06!=='undefined'&&photo06.ready)scene.environment=environment06('forest');
  const daylight=new T.DirectionalLight(0xfff4e3,1.73);daylight.position.set(-2,3.8,-1.7);scene.add(daylight);
  const fill=new T.DirectionalLight(0xacd4ff,.94);fill.position.set(.4,2,2);scene.add(fill);
  const base=coat(0x12171e,0x151819,22),leather=coat(dolphin?0x223447:0x202530,0x1d1d21,13),charcoal=coat(0x0d1117,0x282e36,36),

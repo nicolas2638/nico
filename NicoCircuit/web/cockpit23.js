@@ -17,6 +17,10 @@ function makeCabin23(o){
  function tube(parent,mat,pts,r=.004,n=25,edges=9,closed=false){return pathTube(parent,mat,pts,r,n,edges,closed)}
  function ring(parent,mat,x,y,z,r,thick){return quadMesh(parent,new T.TorusGeometry(r,thick,9,48),mat,x,y,z)}
  function cloth(color,grit,leather=false){
+  if(typeof photo06!=='undefined'&&photo06.ready&&Y){
+   const mat=photoMaterial06('leather',{color:leather?0xf9f9f9:0xe6e6e6,repeatX:4,repeatY:3,normal:leather?.58:.42,env:.22,roughness:.83,physical:true});
+   mat.sheen=.16;mat.sheenColor.set(0x5b5754);mat.sheenRoughness=.9;return mat
+  }
   const n=512,a=sheet(n,n),ctx=a.ctx;
   ctx.fillStyle=color;ctx.fillRect(0,0,n,n);
   for(let i=0;i<64000;i++){
@@ -33,6 +37,7 @@ function makeCabin23(o){
  }
  const grain=cloth('#191d22',.14),grip=cloth('#15181a',.19),gripBlue=cloth('#5583a5',.18,true),inner=cloth(Y?'#27292b':'#253444',.13,true);
  function stripWood(){
+  if(typeof photo06!=='undefined'&&photo06.ready)return photoMaterial06('wood',{color:0xeed4b7,repeatX:1,repeatY:.13,normal:.32,roughness:.84,env:.22,physical:true});
   const {texture,ctx:g}=sheet(1536,180);
   const c=g.createLinearGradient(0,0,0,180);
   for(const [t,col] of [[0,'#614734'],[.11,'#aa8a6c'],[.42,'#d0b38b'],[.77,'#bd986d'],[1,'#755638']])c.addColorStop(t,col);
@@ -149,7 +154,17 @@ function makeCabin23(o){
  mirrors.push({mirror:central,d:0});tag(centerMirror,'mirror','Rétroviseurs',0,0,.019,.259,.081);
  callbacks.push(c=>centerMirror.visible=c.mirror);
  const ceiling=Y?pale:deep;
- box(ceiling,.376,.43,-.497,2.2,.116,1.354,.043).rotation.x=-.042;
+ if(Y){
+  // Panoramic roof: thin structural rails, tinted laminated glass lets sky remain visible.
+  for(const d of [-1,1]){
+   const x=d<0?-.49:1.24;
+   tube(scene,pale,[[x,.41,-.94],[x,.488,-.43],[x,.49,.35]],.059,25,14);
+   tube(scene,noir,[[x-d*.055,.422,-.93],[x-d*.055,.49,-.40],[x-d*.055,.50,.35]],.013,25,9);
+  }
+  gridSkin(scene,new T.MeshPhysicalMaterial({color:0x68839b,metalness:0,roughness:.18,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide,envMapIntensity:.22}),30,20,(u,v)=>[mix(-.44,1.19,u),.485+.055*Math.sin(Math.PI*u),mix(-.91,.73,v)]);
+  box(ceiling,.376,.41,-.908,1.81,.085,.18,.036);
+  box(ceiling,.376,.52,.62,1.81,.069,.15,.029);
+ }else box(ceiling,.376,.43,-.497,2.2,.116,1.354,.043).rotation.x=-.042;
  const roof=group(scene,.29,.319,-.797,-.178,.283);
  molded(roof,ceiling,0,0,-.018,.314,.099,.085,.044);
  for(const d of [-1,1]){
@@ -184,11 +199,56 @@ function makeCabin23(o){
  tube(scene,soft,bladeLine,.009,42);
  const gDash=group(scene,.399,0,0);
  if(Y){
+  const carpet=photoMaterial06('leather',{color:0x737373,repeatX:4,repeatY:4,normal:.21,env:.07});
+  box(carpet,.38,-.788,-.13,1.76,.05,1.82,.05);
+  // Footwell details are modeled, not a flat image. No new simulated controls.
+  const floorPan=group(scene,0,-.696,-.87,0,-.3);
+  for(const [x,w,h] of [[-.092,.075,.075],[.052,.044,.123]]){
+   molded(floorPan,rubber,x,0,0,w,h,.018,.009,.003);
+   for(let j=0;j<7;j++)molded(floorPan,soft,x,(-.41+j/7)*h,.012,w*.83,.004,.004,.001,.0005)
+  }
+  const passenger=group(scene,.788,-.56,.36,0,-.13);
+  function seatSurface(parent,width,height,depth,back){
+   return gridSkin(parent,inner,42,30,(u,v)=>{
+    const x=(u-.5)*width,k=Math.abs(2*u-1),h=Math.sin(Math.PI*v), side=Math.pow(k,4)*(.055+.025*h);
+    return back?[x,height*v-.03,depth*(1-h)*.21+side-.02*h]:[x,side+.02*h,depth*(v-.5)];
+   })
+  }
+  seatSurface(passenger,.51,.5,.5,false);
+  const back=group(passenger,0,.026,.267,0,.12);
+  seatSurface(back,.49,.53,.27,true);
+  molded(back,inner,0,.265,-.023,.492,.53,.105,.118,.023);
+  const head=molded(back,inner,0,.606,.012,.255,.207,.142,.08,.026);head.rotation.x=.07;
+  for(const side of [-1,1]){
+   const a=side*.19;
+   tube(back,soft,[[a,.035,.036],[a*.94,.153,.045],[a*.88,.354,.053],[a*.72,.48,.034]],.0022,28,8);
+   tube(passenger,soft,[[a,.056,-.21],[a,.067,0],[a*.88,.045,.20]],.0021,24,7);
+   const contrast=new Batch();
+   for(let j=0;j<35;j++){const v=j/35,y=.045+.43*v,x=a*(1-.28*v);contrast.rod([x,y,.039],[x+side*.0025,y+.004,.04],.00052,0xa0a09b,4)}
+   contrast.mesh(back)
+  }
+  box(soft,.787,-.739,.19,.41,.13,.43,.08);
+  // Metallic door-sill insert and leather side bolsters.
+  for(const d of [-1,1]){
+   const x=d<0?-.46:1.24;
+   box(rubber,x,-.715,.01,.095,.07,1.24,.018);
+   box(alum,x,-.676,.01,.056,.008,.38,.003)
+  }
+ }
+ if(Y){
   const belt=(u,v)=>{const x=-.539+1.914*u;return [x,level(x)-.069-v*.059,sz(x)+v*.016+.013]};
   gridSkin(scene,wood,77,5,belt);
   gridSkin(scene,noir,66,6,(u,v)=>{const p=belt(u,0);p[1]+=.038*v;p[2]-=.025*Math.sin(Math.PI*v);return p});
   gridSkin(scene,inner,70,6,(u,v)=>{const p=belt(u,1);p[1]-=.278*v;p[2]-=.038*Math.sin(v*3);return p});
-  for(let j=0;j<2;j++)tube(scene,j?satin:soft,Array.from({length:45},(_,i)=>belt(i/44,j)),j?.003:.004,48);
+  for(let j=0;j<2;j++)tube(scene,j?satin:soft,Array.from({length:45},(_,i)=>belt(i/44,j)),j?.0022:.004,48);
+  const seamPath=Array.from({length:88},(_,i)=>{const a=top(i/87,.78);a[1]+=.0015;return a});
+  tube(scene,soft,seamPath,.0013,88,7);
+  const perforations=new Batch();
+  for(let ix=0;ix<92;ix++)for(let j=0;j<6;j++){
+   const a=top(.1+.8*ix/91,.18+j*.025);a[1]+=.0014;
+   perforations.rod(a,[a[0],a[1]+.0007,a[2]],.0012,0x151719,4)
+  }
+  perforations.mesh(scene);
   const pad=group(scene,.398,-.43,-.694,0,-.512);
   molded(pad,noir,0,0,0,.287,.201,.032,.025);
   for(const d of [-1,1])molded(pad,inner,.066*d,0,.018,.124,.172,.012,.016);

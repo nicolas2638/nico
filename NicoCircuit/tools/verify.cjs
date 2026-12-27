@@ -15,7 +15,8 @@ const {chromium}=require("playwright-core");
   };
   tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
-  await tab.waitForFunction(()=>typeof room!=='undefined'&&room?.car);
+  await tab.waitForFunction(()=>typeof room!=='undefined'&&photo06.ready&&room?.car);
+  assert(await tab.evaluate(()=>photo06.images.size===14&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
   await snap('garage');
   const tapDash=async(key)=>{
    const pt=await tab.evaluate(k=>{
@@ -28,6 +29,7 @@ const {chromium}=require("playwright-core");
   };
   await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
   assert(await tab.evaluate(()=>stage.scene.children.some(m=>m.userData.foliage05&&m.material.isMeshBasicMaterial&&m.material.map&&m.material.alphaTest>.3)), 'Végétation non éclairée comme prévu');
+  assert(await tab.evaluate(()=>stage.scene.background?.isTexture&&stage.scene.children.some(m=>m.material?.userData.photo06==='asphalt'&&m.material.normalMap)&&stage.scene.children.some(m=>m.userData.photo06===true)), 'Le ciel photo, le bitume et les arbres de Spa doivent être chargés');
   await tapDash('screen');await tab.waitForFunction(()=>sim.control.tablet===1);
   // Sur un GPU logiciel le message peut disparaître entre deux rafraîchissements.
   await tab.evaluate(()=>{
@@ -109,6 +111,14 @@ const {chromium}=require("playwright-core");
      paused=true;renderRace(0)
     });
     await snap('vue-'+key);
+    if(key==='tesla'){
+     await tab.evaluate(()=>{sim.s=1055;sim.v=0;sim.control.focus=0;angleX=0;angleY=0;renderRace(0)});
+     await snap('spa-photo-cockpit');
+     await tab.evaluate(()=>{view='chase';renderRace(0)});
+     await snap('spa-photo-exterieur');
+     await tab.evaluate(()=>{view='cockpit';angleX=-.65;angleY=-.1;renderRace(0)});
+     await snap('passager-tesla');
+    }
     if(key==='dolphin'){
      await tab.evaluate(()=>{sim.control.rotated=true;sim.control.rotateAngle=1;sim.control.elapsed+=1;renderRace(0)});
      await snap('vertical')

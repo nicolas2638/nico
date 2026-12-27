@@ -7,7 +7,7 @@ const icons={
  off:'<path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6M22 9l-6 6"/>'
 };
 function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'}
-const paints=['#ff4324','#e7effa','#18202c','#1d69ff','#84babc','#e6b024','#26947b','#a456ff'];
+const paints=['#af2029','#e7effa','#18202c','#1d69ff','#84babc','#e6b024','#26947b','#a456ff'];
 const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpit',light:'day',sound:true,quality:'auto',touch:'auto',mirror:true};
 function getData(k){try{return JSON.parse(localStorage.getItem('nc01.'+k))}catch{return null}}
 function putData(k,v){try{localStorage.setItem('nc01.'+k,JSON.stringify(v))}catch{}}
@@ -16,7 +16,7 @@ const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>paints[p
 let renderer;
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
- renderer.autoClear=false;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
+ renderer.autoClear=false;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 }catch(e){$('loading').hidden=false;$('loading').textContent='La 3D WebGL est indisponible. Vérifie l’accélération graphique et relance le jeu.';throw e}
 let width,height,sim=null,stage,room,player,rivals=[],paused=false,view=pref.view,interior,angleX=0,angleY=0,rearView=false,prevLap=0,msgUntil=0,modalType='',lastFrame=0,carry=0,gamepadActive=false;
 let kit=null,visiting=false;
@@ -37,7 +37,7 @@ function setRoomCamera(){
 }
 function garageScene(){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(28,1,.1,95);
- lighting(scene);const key=new T.DirectionalLight(0xffefdf,1.32);key.position.set(3,3,4);scene.add(key);
+ const sun=lighting(scene);scene.environment=environment06('forest');scene.add(sun.target);dynamicShadow06(sun,pref.quality);positionSun06(sun,0,0,0,false);const key=new T.DirectionalLight(0xffefdf,1.32);key.position.set(3,3,4);scene.add(key);
  const b=new Batch();
  const floor=sheet(1024,1024),g=floor.ctx;
  g.fillStyle='#283544';g.fillRect(0,0,1024,1024);
@@ -46,7 +46,7 @@ function garageScene(){
  for(let i=0;i<1024;i+=512){g.fillStyle='#1b2734';g.fillRect(i,0,3,1024);g.fillRect(0,i,1024,3)}
  const t=floor.texture;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(13,13);
  const plane=new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshPhongMaterial({map:t,specular:0x343d4a,shininess:24}));
- plane.rotation.x=-A;scene.add(plane);
+ plane.rotation.x=-A;plane.receiveShadow=true;scene.add(plane);
  b.box(0,.01,-5,50,.02,.08,0xff653e);b.box(0,.01,-5.24,50,.02,.025,0xe29264);
  for(const d of [-1,1]){
   b.box(d*3.27,.015,0,.052,.025,4.2,0xa0b9ca);
@@ -68,7 +68,7 @@ function garageScene(){
 function displayHome(reset=true){
  if(!room)room=garageScene();
  if(room.car)dispose(room.car);
- room.car=buildCar(current(),color());room.scene.add(room.car);setRoomCamera();
+ room.car=buildCar(current(),color());room.scene.add(room.car);markCarShadow06(room.car);setRoomCamera();
  if(reset){galleryAngle=.78;spin=0}
  const c=current(),r=route();$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
@@ -263,7 +263,7 @@ function startGame(visit=false){
   try{
    freeWorld();if(room){dispose(room.scene);room=null}
    const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk',pref.quality);
-   interior=cockpit(car,color(),track,useControl);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;
+   interior=cockpit(car,color(),track,useControl);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;markCarShadow06(player);
    rivals=sim.bots.map((bot,i)=>{const m=buildCar(bot.car,paints[(pref.paint+1+i)%paints.length],true);stage.scene.add(m);return m});
    view=visiting?'cockpit':pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
    $('hud').hidden=false;$('home').hidden=true;$('loading').hidden=true;
@@ -326,7 +326,7 @@ function renderRace(h){
   camera.zoom=sim.control.focus?Math.tan(camera.fov*Math.PI/360)/Math.tan(interior.eye.fov*Math.PI/360):1;
   camera.updateProjectionMatrix()
  }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
- stage.sky.position.copy(camera.position);
+ stage.sky.position.copy(camera.position);positionSun06(stage.sun,p.x,p.y,p.z,pref.light==='dusk');
  kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside);
  renderer.setViewport(0,0,width,height);renderer.setScissorTest(false);renderer.clear();renderer.render(stage.scene,camera);
  if(inside){
@@ -372,4 +372,8 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-displayHome();requestAnimationFrame(frame);
+$('launch').disabled=$('visit').disabled=true;$('loading').hidden=false;$('loading').textContent='Chargement des textures…';
+loadPhoto06().then(()=>{
+ $('launch').disabled=$('visit').disabled=false;$('loading').hidden=true;$('loading').textContent='Préparation du circuit…';
+ displayHome();requestAnimationFrame(frame);
+}).catch(e=>{console.error(e);$('loading').hidden=false;$('loading').textContent='Textures : '+e.message});

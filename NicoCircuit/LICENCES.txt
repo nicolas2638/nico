@@ -45,3 +45,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 Altitudes Spa (88 points interpolés, distances normalisées) : Service public de Wallonie, MNT 2021–2022 (0,5 m), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Source https://geoservices.wallonie.be/arcgis/rest/services/RELIEF/WALLONIE_MNT_2021_2022/MapServer/identify . Échantillonné le 27 décembre 2026. Profil du sol seulement, non validé pour ponts et bordures. La forme du tracé vient des données MIT indiquées précédemment.
+
+MATERIAUX PHOTOGRAPHIQUES VERSION 0.6 — ambientCG (Lennart Demes), CC0 1.0 universel : https://creativecommons.org/publicdomain/zero/1.0/
+https://ambientcg.com/view?id=Asphalt003
+https://ambientcg.com/view?id=Grass001
+https://ambientcg.com/view?id=Leather026
+https://ambientcg.com/view?id=Wood090A
+https://ambientcg.com/view?id=Backdrop009
+https://ambientcg.com/view?id=DaySkyHDRI069A
+https://ambientcg.com/view?id=DayEnvironmentHDRI091
+Conversions : JPEG redimensionnés, WebP avec alpha du Backdrop009, panoramas EXR convertis en RGBE linéaire 512×256 et photo de ciel en JPEG. Les panoramas et arbres ne correspondent pas à une prise de vue réelle à Spa.

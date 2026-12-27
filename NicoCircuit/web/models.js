@@ -75,7 +75,8 @@ class Batch{
  }
 }
 function dispose(root){
- root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});
+ root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const k of ['map','normalMap','roughnessMap','bumpMap'])if(o.material[k])o.material[k].dispose();o.material.dispose()}});
+ if(root.background?.isTexture)root.background.dispose();
  root.removeFromParent()
 }
 function sheet(w,h){
