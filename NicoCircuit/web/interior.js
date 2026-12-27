@@ -105,7 +105,7 @@ function cockpit(car,paint,track,execute){
  }
  function display(x,y,z,w,h,format,tilt=-.125,slant=0){
   const group=new T.Group();group.position.set(x,y,z);group.rotation.set(tilt,slant,0,'YXZ');scene.add(group);
-  const art=instrumentArtwork(format,car,track,paint);
+  const art=model23(car)?cockpitDisplay23(car,track,paint,format==='cluster'):instrumentArtwork(format,car,track,paint);
   if(format==='mini'){
    quadMesh(group,new T.CylinderGeometry(w*.539,w*.53,.04,64),metal,0,0,-.021).rotation.x=A;
    quadMesh(group,new T.TorusGeometry(w*.516,.006,10,64),charcoal,0,0,.001)
@@ -151,6 +151,10 @@ function cockpit(car,paint,track,execute){
   const g=new T.ExtrudeGeometry(s,{depth:thickness,bevelThickness:bevel,bevelSize:bevel,bevelSegments:5});
   return quadMesh(root,g,material)
  }
+ const stalks=[];let custom=null;
+ if(model23(car)){
+  custom=makeCabin23({scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill})
+ }else{
  // Planche de bord galbée et texture traversante
  const fascia=sheet(1536,112),ctx=fascia.ctx,wood=tesla&&type==='tesla'||classic;
  const g=ctx.createLinearGradient(0,0,0,112);
@@ -297,7 +301,7 @@ function cockpit(car,paint,track,execute){
  if(mini){quadMesh(wheel,new T.TorusGeometry(.031,.0027,6,44),steel,0,0,.056);for(const d of [-1,1])for(let i=0;i<3;i++)molded(wheel,steel,d*.043,.006-.005*i,.056,.025-i*.004,.002,.003,.0005)}
  pin(null,'Klaxon','horn',0,0,.06,.157,.129,wheel);
  box(base,0,-.345,-.802,.126,.112,.29,.047);
- const stalks=[];
+
  if(type!=='cyber'&&type!=='highland')for(const s of [-1,1]){
   const b=new T.Group();b.position.set(s*.073,-.263,-.763);b.scale.x=s>0&&tesla?.69:.858;scene.add(b);
   pathTube(b,charcoal,[[0,0,0],[s*.064,.01,0],[s*.154,.017,0]],.013,8);
@@ -312,6 +316,7 @@ function cockpit(car,paint,track,execute){
   const bar=new T.Group();scene.add(bar);bar.position.set(.327,.30,-.841);molded(bar,leather,0,.011,-.027,.171,.099,.042,.024);
   push(bar,0,0,0,.064,.038,'△','hazards','Détresse',charcoal)
  }
+ }
  // Repères projetés sur les commandes et pédales animées.
  const glint=new T.MeshBasicMaterial({color:0x65ffe3,transparent:true,opacity:.8,depthTest:false,depthWrite:false,side:T.DoubleSide});
  const markers=[];
@@ -324,12 +329,12 @@ function cockpit(car,paint,track,execute){
  box(base,.397,-.611,-.918,1.986,.387,.236,.042);
  for(const d of [-1,1]){
   const x=d<0?-.521:1.291;
-  box(leather,x,-.566,-.124,.137,.42,1.858,.056);
+  if(!custom)box(leather,x,-.566,-.124,.137,.42,1.858,.056);
   const seatX=d<0?0:.804;
   box(charcoal,seatX,-.712,-.465,.639,.018,.7,.007);
   box(leather,seatX,-.51,.138,.534,.186,.556,.08).rotation.x=.099
  }
- for(const x of [.344,.47]){
+ if(!custom)for(const x of [.344,.47]){
   round(x,-.426,-.413,.054,metal,scene,.009).rotation.x=0;
   round(x,-.42,-.413,.05,charcoal,scene,.008).rotation.x=0
  }
@@ -349,8 +354,17 @@ function cockpit(car,paint,track,execute){
   pathTube(b,charcoal,[[0,0,0],[.166,.021,0],[.351,.026,.033]],.005,8);
   pathTube(b,base,[[.102,.031,.021],[.419,.044,.023],[.695,.031,.039]],.008,12)
  }
+ function hitAt(x,y){
+  ray.setFromCamera(new V(x,y,0),eye);return ray.intersectObjects(hits,false)[0]
+ }
+ function probe(x,y){
+  const hit=hitAt(x,y);
+  if(!hit)return null;
+  const data=hit.object.userData;
+  return {key:typeof data.key==='string'?data.key:'display',label:data.label}
+ }
  function tap(x,y){
-  ray.setFromCamera(new V(x,y,0),eye);const hit=ray.intersectObjects(hits,false)[0];
+  const hit=hitAt(x,y);
   if(!hit)return false;
   hit.object.userData.press=currentCtrl.elapsed+.19;const key=hit.object.userData.key;
   execute(typeof key==='function'?key(hit.uv,currentCtrl):key);return true
@@ -373,8 +387,9 @@ function cockpit(car,paint,track,execute){
   const tint=sim.params.light==='dusk'?.53:1;
   ambient.intensity=1.66*tint+(ctrl.light?2.16:0);daylight.intensity=1.73*tint;
   accent.color.set([0x61e6b3,dolphin?0x24e6fb:mini?0xffbf4f:0x56bafa,0xff4631][ctrl.driveMode]);
-  blade.visible=!!ctrl.wiper;
-  const sweep=ctrl.wiper===1?Math.min(1,ctrl.phase*2.7):ctrl.phase;
+  if(custom)custom.update(sim,view,lookX,lookY);
+  blade.visible=!!(ctrl.wiper||ctrl.wipeOnce);
+  const sweep=ctrl.wiper===1&&!ctrl.wipeOnce?Math.min(1,ctrl.phase*2.7):ctrl.phase;
   blade.children.forEach(b=>b.rotation.z=.07+.83*(1-Math.cos(sweep*TAU)));
   for(const {s,b} of stalks)b.rotation.z=s<0?(Math.abs(ctrl.ind)===1?ctrl.ind*.188:0):ctrl.gear==='R'?.115:ctrl.gear==='D'?-.113:0;
   const tag=[ctrl.tablet,ctrl.temp,ctrl.air,ctrl.gear,ctrl.on,ctrl.pulse,ctrl.rotated,ctrl.lamp,ctrl.silent,ctrl.driveMode].join('.');
@@ -384,6 +399,6 @@ function cockpit(car,paint,track,execute){
   }
   if(ctrl.elapsed-last>.055||tag!==lastTag){last=ctrl.elapsed;lastTag=tag}
  }
- return {scene,eye,update,tap,mirrors,hits,displays}
+ return {scene,eye,update,tap,mirrors,hits,displays,custom,probe}
 }
 const chromeCabin=coat(0x77633d,0xffe6bc,64);

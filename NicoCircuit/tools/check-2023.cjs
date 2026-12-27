@@ -1,0 +1,57 @@
+// Projection des commandes 3D et vérification des coordonnées tactiles des écrans.
+const fs=require('node:fs'),THREE=require('../web/three.min.js'),noop=()=>{};
+const document={createElement:()=>({getContext:()=>new Proxy({
+ createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),
+ measureText:s=>({width:String(s).length*12})},{get:(o,k)=>k in o?o[k]:noop})})};
+const source=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0]
+try{eval(source+`
+const track=buildTrack(ROUTES[0]),paint='#812730';
+for(const id of [0,27]){
+ const car=cars[id],s=new Session(track,car,{mode:'free',light:'day'});
+ if(!s.control.model)throw Error(car.key);
+ let cmd='';const v=cockpit(car,paint,track,key=>{cmd=key});
+ const readable=v.hits.filter(a=>typeof a.userData.key==='string');
+ const keys=new Set(readable.map(a=>a.userData.key));
+ for(const aspect of [874/402,1366/768]){
+  const cam=new T.PerspectiveCamera(clamp(68-(aspect-1.6)*11,53,70),aspect,.075,1000);
+  const hits=new Set(),shown=new Set();
+  for(let f=0;f<=6;f++){
+   s.control.focus=f;
+   for(let j=0;j<8;j++){s.control.elapsed+=.11;v.update(s,cam,0,0)}
+   v.scene.updateMatrixWorld(true);v.eye.updateMatrixWorld(true);
+   for(const obj of v.hits){
+    const key=obj.userData.key;
+    let pos=obj.getWorldPosition(new THREE.Vector3()).project(v.eye);
+    if(Math.abs(pos.x)>.995||Math.abs(pos.y)>.99||pos.z>1||pos.z<0)continue;
+    if(f>0&&(pos.y<-.742||pos.y>.82&&pos.x>.48))continue;
+    cmd='';v.tap(pos.x,pos.y);
+    if(cmd===key){hits.add(obj);shown.add(key)}
+    if(f===0&&['rotate','horn'].includes(key)&&cmd!==key)throw Error(key+' failed')
+   }
+  }
+  const missing=readable.filter(e=>!hits.has(e)).map(e=>e.userData.key);
+  if(missing.length)throw Error(car.key+' '+missing.join(', '));
+  console.log(car.key,aspect,hits.size,'zones 3D accessibles');
+ }
+ let tests=0;
+ for(const d of v.displays){
+  const c=s.control;
+  for(const rotated of id===0?[false]:[false,true])for(let n=0;n<11;n++){
+   c.rotated=rotated;c.tablet=n;d.art.render(s);
+   for(const t of d.art.targets){
+    const x=(t.x+t.a/2)/(d.format==='cluster'?854:rotated?698:1152),y=(t.y+t.b/2)/(d.format==='cluster'?328:rotated?1152:698);
+    const uv=rotated&&d.format!=='cluster'?{x:1-y,y:1-x}:{x,y:1-y};
+    const r=d.art.command(uv,c);
+    if(t.key!=='screen'&&r!==t.key)throw Error('Écran '+t.key+' obtenu '+r);
+    keys.add(t.key);tests++
+   }
+  }
+ }
+ for(const k of keys){
+  const session=new Session(track,car,{mode:'free',light:'day'});const msg=act(session,k);
+  if(!msg)throw Error('Missing '+k);
+ }
+ console.log('screen tests',tests,'total keys',keys.size)
+ dispose(v.scene)
+}
+`)}catch(e){console.error(e.stack.slice(0,800));process.exitCode=1}

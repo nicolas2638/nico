@@ -8,22 +8,39 @@ function accessories(interior,stage){
   for(let i=0;i<pos.count;i++)uv.setXY(i,(d<0?.02:.50)+(pos.getX(i)/.211+.5)*.48,pos.getY(i)/.106+.5);
   uv.needsUpdate=true;mirror.material.map=target.texture;mirror.material.color.setHex(0xf8fcff)
  }
+ const parking=interior.custom?new T.WebGLRenderTarget(640,350,{depthBuffer:true}):null;
+ const dashCam=parking?new T.PerspectiveCamera(73,640/350,.09,500):null;
+ if(parking)interior.custom.feed.material.map=parking.texture;
+ let lastCam=-5,oldMode=-1;
+ function cameraFeed(renderer,p,a,h,c){
+  if(!parking||!c.cam||!c.on||c.tablet!==5||c.cam===oldMode&&c.elapsed-lastCam<.067)return;
+  lastCam=c.elapsed;oldMode=c.cam;
+  const mode=c.cam,angle=a+[0,Math.PI,0,-A,A,0][mode];
+  const overhead=mode===5,dist=mode<=2?2.16:.97;
+  dashCam.position.set(p.x+(overhead?0:Math.sin(angle)*dist),p.y+(overhead?9:mode===1?.93:h-.14),p.z-(overhead?0:Math.cos(angle)*dist));
+  dashCam.rotation.set(overhead?-A:-.214,-angle,0,'YXZ');
+  dashCam.fov=overhead?46:73;dashCam.updateProjectionMatrix();if(mode===1)dashCam.projectionMatrix.elements[0]*=-1;
+  const visible=stage.driver?.visible;
+  if(stage.driver&&overhead)stage.driver.visible=true;
+  renderer.setRenderTarget(parking);renderer.clear();renderer.render(stage.scene,dashCam);renderer.setRenderTarget(null);
+  if(stage.driver)stage.driver.visible=visible
+ }
  const glass=sheet(896,428),g=glass.ctx,rand=randomStream(404);
  const drop=Array.from({length:450},()=>[rand()*896,rand()*428,.65+rand()*2.4,rand()]);
  const pane=panel(interior.scene,.17,.02,-1.27,2.38,1.05,glass.texture);
  pane.visible=false;pane.renderOrder=-2;glass.texture.generateMipmaps=false;glass.texture.minFilter=T.LinearFilter;
  let last=-1,previous=-1,lastRain=false,wipe=0;
  function rain(ctrl){
-  pane.visible=ctrl.rain||ctrl.fog>.012;
+  pane.visible=ctrl.rain||!!ctrl.spray||ctrl.fog>.012;
   if(!pane.visible){lastRain=false;return}
   if(ctrl.elapsed-last<.043&&lastRain===ctrl.rain)return;
   last=ctrl.elapsed;lastRain=ctrl.rain;g.clearRect(0,0,896,428);
-  if(ctrl.rain){
-   const sweep=ctrl.wiper===1?Math.min(1,ctrl.phase*2.7):ctrl.phase;
+  if(ctrl.rain||ctrl.spray>0){
+   const sweep=ctrl.wiper===1&&!ctrl.wipeOnce?Math.min(1,ctrl.phase*2.7):ctrl.phase;
    const theta=.15+.83*(1-Math.cos(sweep*TAU));
    for(const p of drop){
     let [x,y,r,k]=p;y=(y+last*(5+k*k*58))%428;
-    const passed=ctrl.wiper&&[287,531].some(origin=>{
+    const passed=(ctrl.wiper||ctrl.wipeOnce)&&[287,531].some(origin=>{
      const h=327-y,dx=x-origin,a=Math.atan2(h,dx);
      return Math.hypot(dx,h)<269&&a>=Math.min(wipe,theta)-.1&&a<=Math.max(wipe,theta)+.1
     });
@@ -38,15 +55,32 @@ function accessories(interior,stage){
  }
  function update(renderer,rear,p,a,eyeH,ctrl,inside){
   const fx=Math.sin(a),fz=-Math.cos(a);
-  beam.intensity=[0,370,960][ctrl.lamp];beam.angle=ctrl.lamp===2?.37:.55;
+  const level=ctrl.highFlash?2:ctrl.lamp;beam.intensity=[0,370,960][level];beam.angle=level===2?.37:.55;
   beam.position.set(p.x+fx*2,p.y+.88,p.z+fz*2);
-  const reach=ctrl.lamp===2?21:10;
+  const reach=level===2?21:10;
   beam.target.position.set(p.x+fx*reach,p.y+reach*Math.sin(p.grade),p.z+fz*reach);
   stage.scene.fog.density=ctrl.rain?.0064:.0031;
   if(!inside)return;
-  rain(ctrl);
+  rain(ctrl);cameraFeed(renderer,p,a,eyeH,ctrl);
   if(!target)return;
-  for(const item of interior.mirrors)item.mirror.visible=ctrl.mirror;
+  for(const {mirror,d} of interior.mirrors){
+   mirror.visible=ctrl.mirror;
+   if(!ctrl.model)continue;
+   if(d===0){
+    if(!mirror.userData.center){
+     const pos=mirror.geometry.attributes.position,uv=mirror.geometry.attributes.uv;
+     for(let i=0;i<pos.count;i++)uv.setXY(i,.5+pos.getX(i)/.254*.79,.5+pos.getY(i)/.073*.77);
+     uv.needsUpdate=true;mirror.userData.center=true
+    }
+    mirror.material.color.setScalar(1-.8*ctrl.rearFog);continue
+   }
+   const [mx,my]=ctrl.angles[d<0?0:1],pos=mirror.geometry.attributes.position,uv=mirror.geometry.attributes.uv;
+   if(mirror.userData.mx!==mx||mirror.userData.my!==my){
+    for(let i=0;i<pos.count;i++)uv.setXY(i,(d<0?.125:.525)+mx*.48+(pos.getX(i)/.211+.5)*.352,.158+my*.9+(pos.getY(i)/.106+.5)*.684);
+    uv.needsUpdate=true;mirror.userData.mx=mx;mirror.userData.my=my
+   }
+   mirror.material.color.setScalar(1-.8*ctrl.rearFog)
+  }
   if(!ctrl.mirror||ctrl.elapsed-previous<.079)return;
   previous=ctrl.elapsed;
   rear.aspect=target.width/target.height;rear.fov=35;rear.updateProjectionMatrix();rear.projectionMatrix.elements[0]*=-1;
@@ -54,6 +88,7 @@ function accessories(interior,stage){
   renderer.setRenderTarget(target);renderer.clear();renderer.render(stage.scene,rear);renderer.setRenderTarget(null)
  }
  function release(){
+  if(parking){interior.custom.feed.material.map=null;parking.dispose()}
   if(!target)return;
   for(const {mirror} of interior.mirrors)mirror.material.map=null;
   target.dispose()
@@ -75,6 +110,8 @@ function useControl(key){
  if(key==='camera'){cycleCamera();return}
  if(key==='controls'){controlMenu();return}
  const feedback=act(sim,key);
+ if(sim.control.focus&&['gearPage','mirrorPage','camToggle','phone','assistant','climate','settings','vehicle','energy','pit'].includes(key))zoomCabin(2);
+ if(sim.control.focus&&key==='door'&&sim.control.openDoor)zoomCabin(0);
  if(key==='horn'){audioStart();playHorn()}
  if(key==='mute'&&!pref.sound){pref.sound=true;sim.control.silent=false;save();audioStart();message('Son rétabli');return}
  if(feedback)message(feedback,1.65)
@@ -84,7 +121,7 @@ function controlMenu(tab=0){
  paused=true;mute();const c=sim.control;
  dialog('controls',sim.car.key+' · '+c.gear);
  const nav=$('filters');
- ['Conduite','Visibilité','Confort'].forEach((value,i)=>btn(value,()=>controlMenu(i),nav,tab===i?'chosen':''));
+ (c.model?['Conduite','Visibilité','Confort','Détails 2023']:['Conduite','Visibilité','Confort']).forEach((value,i)=>btn(value,()=>controlMenu(i),nav,tab===i?'chosen':''));
  btn('Reprendre',resume,nav,'go');
  $('list').className='console';
  const on=b=>b?'Actif':'Arrêt';
@@ -106,13 +143,24 @@ function controlMenu(tab=0){
   key('demist','Désembuage',on(c.demist),c.demist);key('mirror','Rétroviseurs',on(c.mirror),c.mirror);
   key('camera','Caméra',labels[view]);if(!sim.car.f1)key('cabin','Plafonnier',on(c.light),c.light);
   if(!sim.car.f1)key('hints','Repères','Boutons 3D',c.showHints);
- }else{
+ }else if(tab===2){
   key('cool','Moins chaud',c.temp+' °C');key('warm','Plus chaud',c.temp+' °C');
   key('air','Climatisation',on(c.air),c.air);key('fan','Ventilation',c.fan+' / 5');
   key('mute','Son',c.silent||!pref.sound?'Muet':c.volume+' %',c.silent);key('quieter','Volume −','−10 %');key('louder','Volume +','+10 %');
   if(sim.car.brand==='BYD')key('rotate','Pivoter',c.rotated?'Vertical':'Horizontal');
   if(interior.displays.some(v=>['tesla','nav','byd','mini','vertical'].includes(v.format)))key('screen','Affichage',['Carte','Chrono','Température'][c.tablet]);
   key('driveMode','Mode',modeNames[c.driveMode])
+ }else{
+  key('vehicle','Véhicule','Écran central');key('climate','Climatisation',c.temp+' °C');key('energy','Énergie',c.battery.toFixed(1)+' %');key('camToggle','Caméras',feeds23[c.cam],!!c.cam);
+  key('door','Porte',c.openDoor?'Ouverte':'Fermée',c.openDoor);key('lock','Verrouillage',on(c.locked),c.locked);key('windowLock','Sécu. arrière',on(c.inhibit),c.inhibit);key('windowsAll','Vitres','Toutes');
+  for(let i=0;i<4;i++)key('win'+i,'Vitre '+['AV gauche','AV droite','AR gauche','AR droite'][i],c.targetWindow[i]?'Ouverte':'Fermée',c.targetWindow[i]);
+  key('autoLights','Feux auto',on(c.autoLights),c.autoLights);key('flash','Appel de phares','0,65 s');key('wash','Lave-glace','Avant');
+  if(c.model==='D')key('rearWiper','Balai arrière',on(c.rearWiper),c.rearWiper);
+  key('mirrorPage','Rétroviseurs','Réglages');key('backHeat','Lunette',on(c.rearHeat),c.rearHeat);key('glove','Boîte à gants',c.box?'Ouverte':'Fermée',c.box);
+  key('center','Centrage',on(c.centering),c.centering);key('distanceMinus','Distance −',c.gap+' crans');key('distancePlus','Distance +',c.gap+' crans');
+  key('hold','Auto Hold',on(c.hold),c.hold);key('resumeCruise','Reprendre',c.target+' km/h');key('heatL','Siège gauche',c.seats[0]+'/3');key('heatR','Siège droit',c.seats[1]+'/3');
+  key('wheelHeat','Volant chauffant',on(c.heatedWheel),c.heatedWheel);key('settings','Réglages','Écran central');key('pit','Stands','Simulation');key('assistant','Assistant','Raccourcis');
+  if(c.model==='D'){key('snow','Neige',on(c.snow),c.snow);key('traction','Stabilité',on(c.esc),c.esc)}
  }
- note(['À l’arrêt, sélectionne R ou D et accélère. Freiner coupe le régulateur.','Active la pluie puis les essuie-glaces pour dégager le pare-brise.','L’affichage du tableau de bord se change aussi en touchant la carte.'][tab],'msg tip')
+ note(['À l’arrêt, sélectionne R ou D et accélère. Freiner coupe le régulateur.','Active la pluie puis les essuie-glaces pour dégager le pare-brise.','L’affichage du tableau de bord se change aussi en touchant la carte.','Zoom + agrandit les commandes. Les appels et le micro ouvrent des raccourcis locaux de jeu. Aucun téléphone ni micro réel n’est connecté.'][tab],'msg tip')
 }

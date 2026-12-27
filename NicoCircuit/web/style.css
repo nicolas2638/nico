@@ -53,3 +53,22 @@ h1{font-weight:770;letter-spacing:-.043em}#launch,.hot{font-weight:740}#dragHint
 .tip{grid-column:1/-1}
 @media (max-height:520px){.console button{min-height:3.88rem;font-size:.95rem}#raceTools{gap:.4rem}#raceTools #controlsBtn{padding:0 .65rem}}
 @media(max-width:700px){.console{grid-template-columns:repeat(3,minmax(0,1fr))}#filters button{padding:.55rem .65rem}#mirror{width:24%}}
+
+#focusBtn,#viewDock{background:#071420dd;box-shadow:0 4px 19px #06122355;border-radius:12px;border:1px solid #dfefff38;z-index:2}
+#focusBtn{left:var(--side);top:calc(3.4vh + 6.4rem + min(9vw,15vh));padding:.68rem .9rem;font-size:.81rem;letter-spacing:.01em;color:var(--mint)}
+#viewDock{left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;gap:.22rem;padding:.24rem;align-items:center}
+#viewDock button{background:transparent;border:0;padding:.65rem .98rem;white-space:nowrap;font-size:.87rem;font-weight:650;border-radius:9px}
+#viewDock button.chosen{color:#10212c;background:#a0fadd}#viewDock button:first-child{color:#ff8964}
+#viewDock button:hover{background:#244262;color:white}
+#hud.zoomed #info,#hud.zoomed #mini,#hud.zoomed .touch,#hud.zoomed #signals,#hud.zoomed #backLook,#hud.zoomed #reset,#hud.zoomed #camera{display:none}
+#hud.zoomed #notice{top:3.4vh}#hud.zoomed #viewDock{bottom:max(1.6vh,env(safe-area-inset-bottom))}
+#hud.zoomed #raceTools button{height:2.55rem}
+#hud.inspecting #notice{top:18%}
+#hud.inspecting #pedals button{height:min(10.2vw,15.2vh);width:min(8vw,15.5vh);opacity:.84}
+#hud.inspecting #steering button{height:min(10.2vw,15.2vh);width:min(8vw,15.5vh);opacity:.84}
+#hud.inspecting #pedals button.down,#hud.inspecting #steering button.down{opacity:1}
+@media (max-height:520px){#focusBtn{top:calc(3.4vh + 5.3rem + min(9vw,15vh))}#viewDock button{padding:.75rem .84rem}}
+@media(max-width:670px){#viewDock button{padding:.63rem .62rem;font-size:.8rem}#hud.inspecting #raceTools{gap:.23rem}#hud.inspecting #raceTools #controlsBtn{font-size:.77rem;padding:.36rem}#hud.inspecting #raceTools button{width:2.27rem}#hud.inspecting #raceTools #controlsBtn{width:auto}}
+
+@media(max-width:850px){#viewDock button{padding:.69rem .56rem;font-size:.81rem}}
+@media(max-width:620px){#viewDock{gap:0}#viewDock button{padding:.64rem .335rem;font-size:.76rem}}

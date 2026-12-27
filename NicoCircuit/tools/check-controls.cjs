@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),THREE=require('../web/three.min.js');
-const code=['tracks','cars','commands','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
+const code=['tracks','cars','systems23','commands','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 const api=new Function('THREE',code+'\nreturn {cars,ROUTES,Session,act,buildTrack,cabinType,cockpitTitles}')(THREE);
 const {cars,ROUTES,Session,act,buildTrack,cabinType,cockpitTitles}=api,track=buildTrack(ROUTES[0]);
 const tested=new Set(),styles=new Map();

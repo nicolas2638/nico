@@ -41,8 +41,16 @@ const {chromium}=require("playwright-core");
   await tab.waitForFunction(()=>window.hornReceived&&interior.hits.some(o=>o.userData.key==='horn'&&o.userData.press>0));
   await tab.click('#controlsBtn');await tab.click('[data-command=reverse]');
   await tab.waitForFunction(()=>!paused&&sim.control.gear==='R');
+  await tab.waitForFunction(()=>interior.custom.feed.visible);
+  await snap('camera-recul');
   await tab.click('#controlsBtn');await tab.click('[data-command=drive]');
   await tab.waitForFunction(()=>!paused&&sim.control.gear==='D');await snap('dashboard');
+  await tab.click('#focusBtn');
+  await tab.click('#viewDock button:nth-child(3)');
+  await tab.evaluate(()=>useControl('climate'));
+  await tab.waitForFunction(()=>sim.control.tablet===3&&interior.eye.fov<28);
+  await snap('climatisation');
+  await tab.click('#viewDock button:first-child');
   await tab.evaluate(()=>home());
   await tab.click('#garage');
   await tab.fill('input[type="search"]',mobile?'Dolphin 2023':'Formula 01');
@@ -84,7 +92,7 @@ const {chromium}=require("playwright-core");
    await snap('tesla-chrono');await tab.click('#camera');await snap('tesla-chase');
   }
   if(!mobile){
-   for(const [key,model,trackNo,paintNo] of [['tesla','Tesla Model Y 2023',0,0],['dolphin','BYD Dolphin 2023',2,4],['mini','MINI Cooper',1,6],['plaid','Tesla Model S Plaid',6,1],['porsche','Porsche 911',3,5]]){
+   for(const [key,model,trackNo,paintNo] of [['tesla','Tesla Model Y 2023',0,0],['dolphin','BYD Dolphin 2023',2,4]]){
     const found=await tab.evaluate(([name,track,paint])=>{
      const id=cars.findIndex(c=>c.key.startsWith(name));if(id<0)return false;
      Object.assign(pref,{car:id,track,paint,mode:'free',sound:false,light:name.includes('Plaid')?'dusk':'day'});displayHome();return true

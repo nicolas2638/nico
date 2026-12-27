@@ -9,7 +9,7 @@ function createControls(car){
  return {gear:'D',parking:false,on:true,ind:0,indicatorTime:0,driveMode:1,regen:1,
    lamp:0,rain:false,wiper:0,phase:0,temp:21,air:true,fan:2,fog:0,demist:false,
    cruise:false,target:80,volume:65,silent:false,tablet:0,rotated:false,rotateAngle:0,
-   elapsed:0,pulse:0,beep:0,light:false,wear:0,airTemp:21,mirror:true,showHints:false}
+   elapsed:0,pulse:0,beep:0,light:false,wear:0,airTemp:21,mirror:true,showHints:false,...setup23(car)}
 }
 function selectDrive(sim,gear){
  const s=sim.control;
@@ -22,6 +22,7 @@ function selectDrive(sim,gear){
 const modeNames=['Éco','Normal','Sport'];
 function act(sim,key){
  const s=sim.control,car=sim.car,stationary=Math.abs(sim.v)<.4;
+ if(s.model){const message=control23(sim,key);if(message!==null)return message}
  const sign=(positive)=>key===positive?1:-1;
  switch(key){
   case 'power':
@@ -84,6 +85,7 @@ function stepAccessories(sim,dt){
  c.elapsed+=dt;c.indicatorTime+=dt;c.beep=Math.max(0,c.beep-dt);
  c.pulse=c.ind!==0&&c.indicatorTime%.81<.405;
  if(Math.abs(c.ind)===1&&c.indicatorTime>7.23&&Math.abs(sim.turn)<.2)c.ind=0;
+ if(c.model){tick23(sim,dt);c.rotateAngle=ease(c.rotateAngle,c.rotated?1:0,8,dt);return}
  c.phase=mod(c.phase+dt*[0,.29,.71,1.31][c.wiper],1);
  c.rotateAngle=ease(c.rotateAngle,c.rotated?1:0,8,dt);
  c.airTemp=ease(c.airTemp,c.air?c.temp:c.rain?15:29,.03+.042*c.fan,dt);
@@ -93,9 +95,16 @@ function stepAccessories(sim,dt){
 function driveInputs(sim,input){
  const o=sim.control;
  let gas=input.gas,brake=input.brake;
+ if(o.model){
+  if(gas>.035)o.holding=false;
+  else if(o.hold&&brake>.15&&Math.abs(sim.v)<.28)o.holding=true;
+  if(o.holding||o.openDoor){brake=1;sim.v=0;gas=0}
+  if(o.snow)gas*=.58;
+  if(o.battery<=0){gas=0;o.cruise=false}
+ }
  if(brake>0||o.parking||!o.on||o.gear!=='D')o.cruise=false;
  if(o.cruise&&gas===0){
-  const delta=o.target/3.6-sim.v;
+  const delta=(o.model?cruise23(sim):o.target/3.6)-sim.v;
   gas=clamp(.05+delta*.63,0,1);brake=clamp((-delta-.16)*.28,0,.68)
  }
  if(!o.on||o.parking||o.gear==='P'){sim.v=0;gas=brake=0}

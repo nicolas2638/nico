@@ -49,6 +49,7 @@ function buildTrack(data){
 class Session{
  constructor(track,car,params){
   this.track=track;this.car=car;this.control=createControls(car);this.params={...params};this.limit=track.limits(car);
+  if(this.control.model==='Y'&&params.light==='dusk')this.control.night=true;
   this.race=params.mode==='race';this.time=0;this.completed=0;this.results=[];this.done=false;
   this.green=this.race?-3:0;this.s=this.race?-31:0;this.d=this.race?2.1:0;this.v=0;this.yaw=0;this.turn=0;
   this.decel=0;this.gas=0;this.lapStart=0;this.started=false;this.hit=0;this.badLap=false;this.trackLoss=0;
@@ -74,7 +75,7 @@ class Session{
   stepAccessories(this,h);input=driveInputs(this,input);
   this.green+=h;if(this.green<0)return;
   const {car,params,track}=this,L=track.length,w=track.width;
-  const assist=params.assist,manual=assist==='pro',guided=assist==='guide';
+  const assist=params.assist,manual=assist==='pro'&&!this.control.centering,guided=assist==='guide'||this.control.centering;
   const accel=clamp(input.gas,0,1),brake=clamp(input.brake,0,1),steer=clamp(input.steer,-1,1);
   if(!this.race&&!this.started&&!accel&&!brake&&Math.abs(this.v)<.001)return;
   this.time+=h;this.hit=Math.max(0,this.hit-h);this.turn=ease(this.turn,steer,steer?7:10,h);
@@ -90,7 +91,7 @@ class Session{
   const v=clamp(this.v+a*h,reverse||idle?-12:0,reverse?0:vmax);
   this.v=ctrl.parking||!ctrl.on?0:Math.sign(v)*Math.max(0,Math.abs(v)-(drag+car.brake*this.decel)*h);
   if(!brake&&!accel&&Math.abs(this.v)<.07)this.v=0;
-  const grip=(car.grip+(car.f1?Math.min(16,speed*speed*.006):0))*(off?.61:1);
+  const grip=(car.grip+(car.f1?Math.min(16,speed*speed*.006):0))*(off?.61:1)*(ctrl.model&&ctrl.esc===false?.87:1)*(ctrl.model&&ctrl.rain?.86:1);
   const curvature=clamp(seg.k,-.11,.11),k=curvature/clamp(1-this.d*curvature,.55,2);
   if(manual){
    const gain=clamp(grip/Math.max(1,speed*speed),.0014,.168);
