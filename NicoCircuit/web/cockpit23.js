@@ -326,9 +326,10 @@ function makeCabin23(o){
  }
  for(const d of [-1,1]){
   const a=group(scene,d*.057,-.262,-.734);
-  const l=d>0?Y?.14:.162:.213,offset=d>0?Y?-.029:.082:.002;
+  const l=d>0?Y?.14:.151:.213,offset=d>0?Y?-.029:.056:.002;
   tube(a,rubber,[[0,0,0],[d*.062,.008,0],[d*l,.018,offset]],.011,18,12);
   const stalk=group(a,d*(l-.018),.02,offset,0,0,d*.029);
+  if(d>0&&!Y)stalk.scale.x=.74;
   molded(stalk,soft,0,0,0,.106,.031,.032,.014,.003);
   for(const side of [-1,1])molded(stalk,knob,.037*side,0,0,.002,.0315,.0325,.001);
   const left=d<0;
@@ -343,8 +344,8 @@ function makeCabin23(o){
    graphic(stalk,'P',.044,0,.017,.018,.021);
    tag(stalk,'gearPage','Sélecteur P R N D',-.004,0,.02,.079,.04);tag(stalk,'park','Stationnement',.044,0,.021,.021,.04)
   }else{
-   graphic(stalk,'WASH',-.012,0,.018,.047,.021);graphic(stalk,'W',.031,0,.018,.022,.019);
-   tag(stalk,'wiper','Essuie-glace',.029,0,.021,.052,.038);tag(stalk,'wash','Lavage',-.023,0,.021,.052,.036)
+   graphic(stalk,'JET',.001,0,.018,.039,.022);graphic(stalk,'W',.034,0,.018,.022,.019);
+   tag(stalk,'wiper','Essuie-glace',.034,0,.021,.032,.038);tag(stalk,'wash','Lavage',-.002,0,.021,.04,.036)
   }
   callbacks.push(c=>a.rotation.z=left?(Math.abs(c.ind)===1?c.ind*.14:0):Y?(c.gear==='R'?.12:c.gear==='D'?-.115:0):c.wipeOnce?.08:0)
  }

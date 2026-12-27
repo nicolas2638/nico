@@ -52,6 +52,28 @@ for(const id of [0,27]){
   if(!msg)throw Error('Missing '+k);
  }
  console.log('screen tests',tests,'total keys',keys.size)
+ const c=s.control,d=v.displays[0];c.focus=2;
+ for(const aspect of [874/402,1366/768]){
+ const cam=new T.PerspectiveCamera(62,aspect,.075,1000);
+ for(const rotated of id===0?[false]:[false,true]){
+ let misses={},tests=0; c.rotated=rotated;c.rotateAngle=+rotated;
+ for(let n=0;n<11;n++){
+  c.tablet=n;
+  for(let f=0;f<7;f++){c.elapsed+=.12;v.update(s,cam,0,0)}
+  v.scene.updateMatrixWorld(true);v.eye.updateMatrixWorld(true);
+  for(const t of d.art.targets){
+    const x=(t.x+t.a/2)/(rotated?698:1152),y=(t.y+t.b/2)/(rotated?1152:698);
+    const uv=rotated?{x:1-y,y:1-x}:{x,y:1-y};
+    const g=d.screen.geometry.parameters;
+    const pos=d.screen.localToWorld(new T.Vector3((uv.x-.5)*g.width,(uv.y-.5)*g.height,0)).project(v.eye);
+    cmd='';v.tap(pos.x,pos.y); tests++;
+    if(cmd!==t.key||Math.abs(pos.x)>.995||Math.abs(pos.y)>.99||pos.y<-.742)misses[t.key]=[cmd,pos.x.toFixed(2),pos.y.toFixed(2)]
+   }
+ }
+ if(Object.keys(misses).length)throw Error('Tablette inaccessible '+JSON.stringify(misses));
+ console.log(car.key,aspect,rotated?'portrait':'paysage',tests,'touches de la tablette vérifiées en 3D')
+ }
+ }
  dispose(v.scene)
 }
 `)}catch(e){console.error(e.stack.slice(0,800));process.exitCode=1}
