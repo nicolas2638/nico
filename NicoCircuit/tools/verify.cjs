@@ -13,7 +13,7 @@ const {chromium}=require("playwright-core");
    await tab.waitForTimeout(330);
    await tab.screenshot({path:dir+'/'+(mobile?'mobile-':'desktop-')+key+'.png',timeout:45000})
   };
-  tab.setDefaultTimeout(40000);
+  tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
   await tab.waitForFunction(()=>typeof room!=='undefined'&&room?.car);
   await snap('garage');
@@ -28,7 +28,17 @@ const {chromium}=require("playwright-core");
   };
   await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
   await tapDash('screen');await tab.waitForFunction(()=>sim.control.tablet===1);
-  await tapDash('horn');await tab.waitForFunction(()=>document.querySelector('#notice').textContent==='Klaxon');
+  // Sur un GPU logiciel le message peut disparaître entre deux rafraîchissements.
+  await tab.evaluate(()=>{
+   const el=document.querySelector('#notice');
+   window.hornReceived=false;
+   const observed=new MutationObserver(()=>{
+    if(el.textContent==='Klaxon'){window.hornReceived=true;observed.disconnect()}
+   });
+   observed.observe(el,{childList:true})
+  });
+  await tapDash('horn');
+  await tab.waitForFunction(()=>window.hornReceived&&interior.hits.some(o=>o.userData.key==='horn'&&o.userData.press>0));
   await tab.click('#controlsBtn');await tab.click('[data-command=reverse]');
   await tab.waitForFunction(()=>!paused&&sim.control.gear==='R');
   await tab.click('#controlsBtn');await tab.click('[data-command=drive]');
