@@ -68,8 +68,8 @@ function surface(c,glass=false){
  if(typeof photo06!=='undefined'&&photo06.ready){
   // Physically-based color/clearcoat, reflections from measured panoramic light.
   return new T.MeshPhysicalMaterial({color:c,side:T.DoubleSide,
-   metalness:glass?.15:.32,roughness:glass?.092:.24,clearcoat:glass?.8:1,
-   clearcoatRoughness:glass?.09:.125,envMapIntensity:glass?.61:.82,
+   metalness:glass?.05:.32,roughness:glass?.15:.24,clearcoat:glass?.40:1,
+   clearcoatRoughness:glass?.15:.125,envMapIntensity:glass?.38:.82,
    ior:glass?1.50:1.47,reflectivity:glass?.72:.5})
  }
 
@@ -151,7 +151,7 @@ function detailedCar(car,paint){
  const shell=surface(paint),glassMat=surface(Y23?0x18202a:0x132331,true),rubber=coat(0x10141b,0x11141b,16),trimMat=coat(0x242930),chrome=coat(0xbbc5d0,0xffffff,110),joint=coat(0x151822);
  const lamp=solid(0xe4f6ff),brakes=solid(0xd81021),rev=solid(0x363440),indicators=[solid(0x462317),solid(0x462317)];
  const baseY=truck?.222:sport?.108:.153;
- const shoulder=polyCurve(mini?[.518,.627,.64,.641,.644,.649,.658,.652,.592]:dolphin?[.52,.62,.637,.646,.661,.673,.691,.708,.65]:aero?[.474,.587,.629,.63,.643,.668,.708,.713,.595]:truck?[.619,.659,.67,.67,.68,.682,.68,.68,.65]:sport?[.424,.561,.65,.66,.68,.713,.755,.71,.623]:[.522,.633,.652,.638,.644,.659,.682,.678,.619]);
+ const shoulder=polyCurve(mini?[.518,.627,.64,.641,.644,.649,.658,.652,.592]:dolphin?[.52,.62,.637,.646,.661,.673,.691,.708,.65]:aero?(Y23?[.433,.571,.625,.628,.643,.668,.708,.713,.595]:[.474,.587,.629,.63,.643,.668,.708,.713,.595]):truck?[.619,.659,.67,.67,.68,.682,.68,.68,.65]:sport?[.424,.561,.65,.66,.68,.713,.755,.71,.623]:[.522,.633,.652,.638,.644,.659,.682,.678,.619]);
  const widthAt=polyCurve(truck?[.94,.994,1,.998,.992,.999,1,.991,.95]:[.82,.978,1,.974,.964,.974,1,.988,.845]);
  const centers=axles.map(x=>(x-.5)*L);
  const arch=z=>{let dist=Math.min(...centers.map(c=>Math.abs(c-z))),rt=r+.034;

@@ -1,17 +1,22 @@
 const fs=require("node:fs"),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require("playwright-core");
 (async()=>{
- const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'}),headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']});
  const dir='captures';fs.mkdirSync(dir,{recursive:true});
- try {
  for(const mobile of [true,false]){
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'}),headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']});
+ try{
   const errors=[];
   const tab=await browser.newPage({viewport:mobile?{width:874,height:402}:{width:1366,height:768},hasTouch:mobile,isMobile:mobile});
   tab.on('pageerror',err=>{errors.push(err.message);console.error(err)});
   tab.on('console',msg=>{if(msg.type()==='error'){errors.push(msg.text());console.error(msg.text())}});
   const snap=async key=>{
    await tab.waitForTimeout(330);
-   await tab.screenshot({path:dir+'/'+(mobile?'mobile-':'desktop-')+key+'.png',timeout:45000})
+   // Freeze only the render loop during extraction, preserving simulation state.
+   // SwiftShader otherwise queues multiple 1366x768 HDR frames before a screenshot.
+   const wasPaused=await tab.evaluate(()=>{const old=paused;paused=true;return old});
+   try{await tab.waitForTimeout(200);await tab.screenshot({path:dir+'/'+(mobile?'mobile-':'desktop-')+key+'.png',timeout:90000})}
+   finally{await tab.evaluate(old=>{paused=old;lastFrame=performance.now()},wasPaused)}
+   console.log('Capture réelle',mobile?'mobile':'PC',key);
   };
   tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
@@ -129,6 +134,6 @@ const {chromium}=require("playwright-core");
   assert.deepEqual(errors,[]);
   console.log('Validation WebGL, garage, piste, conduite, pause et arrivée OK. Format',mobile?'paysage mobile':'PC');
   await tab.close()
- }
  }finally{await browser.close()}
+ }
 })().catch(err=>{console.error(err);process.exitCode=1});

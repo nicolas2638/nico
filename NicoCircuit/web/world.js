@@ -129,10 +129,10 @@ function woodlot(scene,trees,tex,photo=false,quality='auto'){
  const xyz=[],uv=[],colors=[];
  for(const [x,y,z,h,phase,shade] of trees){
   for(let k=0;k<2;k++){
-   const spread=photo?.54:.36;const dx=Math.cos(phase+A*k)*h*spread,dz=Math.sin(phase+A*k)*h*spread;
+   const spread=photo?.68:.36;const dx=Math.cos(phase+A*k)*h*spread,dz=Math.sin(phase+A*k)*h*spread;
    const a=[x-dx,y,z-dz],b=[x+dx,y,z+dz],c=[x+dx,y+h,z+dz],d=[x-dx,y+h,z-dz];
    xyz.push(...a,...b,...c,...a,...c,...d);
-   const from=photo?(Math.sin(phase*23.37+k*7.7)*.5+.5)*.81:0,to=photo?from+.19:1;
+   const tile=mod(Math.floor(phase*31.7)+k,6);const from=photo?(tile+.006)/6:0,to=photo?(tile+.994)/6:1;
    uv.push(from,0,to,0,to,1,from,0,to,1,from,1);
    for(let n=0;n<6;n++)colors.push(shade,shade,shade)
   }
@@ -141,7 +141,7 @@ function woodlot(scene,trees,tex,photo=false,quality='auto'){
  for(const [attr,arr,size] of [['position',xyz,3],['uv',uv,2],['color',colors,3]])geom.setAttribute(attr,new T.Float32BufferAttribute(arr,size));
  // Foliage cards use the authored leaf shading; their crossed planes are not
  // continuous geometry and should not receive Lambert shading without normals.
- const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:photo?.60:.40,toneMapped:false}));
+ const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:photo?.46:.40,toneMapped:false}));
  mesh.userData.foliage05=true;mesh.userData.photo06=photo;mesh.castShadow=quality==='high';scene.add(mesh)
 }
 function world(track,dusk,quality="auto"){
@@ -166,7 +166,7 @@ function world(track,dusk,quality="auto"){
    const a=grid.get(c+i*10000+j);if(a&&a.some(v=>(v.x-p.x)**2+(v.z-p.z)**2<min*min))return false
   }return true
  }
- const asphalt=photoMaterial06('asphalt',{color:0xb2b2b1,roughness:.98,normal:quality==='eco'?.12:.35,env:.18});
+ const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.17,env:.055,physical:true});asphalt.specularIntensity=.24;
  landscape(scene,track,grass,quality);
  const roadXYZ=[],roadUV=[];
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
@@ -243,7 +243,7 @@ function world(track,dusk,quality="auto"){
      }
     }
     if(!startZone&&i%5===(a>0?0:2)&&!bridge){
-     const d=board+(city?13:7)+rnd()*(city?26:24),o=atS(s,a*d,-.38);
+     const d=board+(city?13:spa?12:7)+rnd()*(city?26:24),o=atS(s,a*d,-.38);
      if(!clear(o,city?23:15))continue;
      if(city){
       const h=10+rnd()*(monaco?22:47),col=[0x747c8a,0xe6c6a4,0xa9bbc1,0xded3bf,0x7592a2][Math.floor(rnd()*5)];

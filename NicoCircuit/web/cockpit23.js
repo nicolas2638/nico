@@ -194,7 +194,7 @@ function makeCabin23(o){
  const level=x=>-.192+.016*Math.cos(x*3.67);
  const top=(u,v)=>{const x=-.553+1.929*u;return [x,level(x)-.038*v+.008*Math.sin(v*3.14),mix(-1.438,sz(x),v)]};
  gridSkin(scene,grain,66,21,top);
- const bridge=box(noir,.389,-.5,-1.008,1.9,.406,.379,.078);
+ const bridge=box(noir,.389,-.5,Y?-1.12:-1.008,1.9,.406,Y?.35:.379,.078);
  const bladeLine=Array.from({length:41},(_,i)=>top(i/40,1));
  tube(scene,soft,bladeLine,.009,42);
  const gDash=group(scene,.399,0,0);

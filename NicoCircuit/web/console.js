@@ -11,10 +11,11 @@ function accessories(interior,stage){
  const parking=interior.custom?new T.WebGLRenderTarget(640,350,{depthBuffer:true}):null;
  const dashCam=parking?new T.PerspectiveCamera(73,640/350,.09,500):null;
  if(parking)interior.custom.feed.material.map=parking.texture;
- let lastCam=-5,oldMode=-1;
+ let lastCam=-5,oldMode=-1,lastCamPosition=null;
  function cameraFeed(renderer,p,a,h,c){
-  if(!parking||!c.cam||!c.on||c.tablet!==5||c.cam===oldMode&&c.elapsed-lastCam<.067)return;
-  lastCam=c.elapsed;oldMode=c.cam;
+  const stopped=lastCamPosition&&Math.hypot(p.x-lastCamPosition[0],p.z-lastCamPosition[1])<.018&&Math.abs(a-lastCamPosition[2])<.003;
+  if(!parking||!c.cam||!c.on||c.tablet!==5||c.cam===oldMode&&c.elapsed-lastCam<(stopped?.45:.083))return;
+  lastCamPosition=[p.x,p.z,a];lastCam=c.elapsed;oldMode=c.cam;
   const mode=c.cam,angle=a+[0,Math.PI,0,-A,A,0][mode];
   const overhead=mode===5,dist=mode<=2?2.16:.97;
   dashCam.position.set(p.x+(overhead?0:Math.sin(angle)*dist),p.y+(overhead?9:mode===1?.93:h-.14),p.z-(overhead?0:Math.cos(angle)*dist));
@@ -22,14 +23,14 @@ function accessories(interior,stage){
   dashCam.fov=overhead?46:73;dashCam.updateProjectionMatrix();if(mode===1)dashCam.projectionMatrix.elements[0]*=-1;
   const visible=stage.driver?.visible;
   if(stage.driver&&overhead)stage.driver.visible=true;
-  renderer.setRenderTarget(parking);renderer.clear();renderer.render(stage.scene,dashCam);renderer.setRenderTarget(null);
+  const shadowUpdate=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(parking);renderer.clear();renderer.render(stage.scene,dashCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=shadowUpdate;
   if(stage.driver)stage.driver.visible=visible
  }
  const glass=sheet(896,428),g=glass.ctx,rand=randomStream(404);
  const drop=Array.from({length:450},()=>[rand()*896,rand()*428,.65+rand()*2.4,rand()]);
  const pane=panel(interior.scene,.17,.02,-1.27,2.38,1.05,glass.texture);
  pane.visible=false;pane.renderOrder=-2;glass.texture.generateMipmaps=false;glass.texture.minFilter=T.LinearFilter;
- let last=-1,previous=-1,lastRain=false,wipe=0;
+ let last=-1,previous=-1,lastRain=false,wipe=0,previousPosition=null;
  function rain(ctrl){
   pane.visible=ctrl.rain||!!ctrl.spray||ctrl.fog>.012;
   if(!pane.visible){lastRain=false;return}
@@ -81,11 +82,12 @@ function accessories(interior,stage){
    }
    mirror.material.color.setScalar(1-.8*ctrl.rearFog)
   }
-  if(!ctrl.mirror||ctrl.elapsed-previous<.079)return;
-  previous=ctrl.elapsed;
+  const stopped=previousPosition&&Math.hypot(p.x-previousPosition[0],p.z-previousPosition[1])<.018&&Math.abs(a-previousPosition[2])<.003;
+  if(!ctrl.mirror||ctrl.elapsed-previous<(stopped?.45:.095))return;
+  previousPosition=[p.x,p.z,a];previous=ctrl.elapsed;
   rear.aspect=target.width/target.height;rear.fov=35;rear.updateProjectionMatrix();rear.projectionMatrix.elements[0]*=-1;
   rear.position.set(p.x-fx*.69,p.y+eyeH+.14,p.z-fz*.69);rear.rotation.set(-p.grade-.041,-a+Math.PI,0,'YXZ');
-  renderer.setRenderTarget(target);renderer.clear();renderer.render(stage.scene,rear);renderer.setRenderTarget(null)
+  const shadowUpdate=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(target);renderer.clear();renderer.render(stage.scene,rear);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=shadowUpdate
  }
  function release(){
   if(parking){interior.custom.feed.material.map=null;parking.dispose()}

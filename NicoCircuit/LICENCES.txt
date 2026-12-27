@@ -54,4 +54,4 @@ https://ambientcg.com/view?id=Wood090A
 https://ambientcg.com/view?id=Backdrop009
 https://ambientcg.com/view?id=DaySkyHDRI069A
 https://ambientcg.com/view?id=DayEnvironmentHDRI091
-Conversions : JPEG redimensionnés, WebP avec alpha du Backdrop009, panoramas EXR convertis en RGBE linéaire 512×256 et photo de ciel en JPEG. Les panoramas et arbres ne correspondent pas à une prise de vue réelle à Spa.
+Conversions : JPEG redimensionnés, WebP avec alpha du Backdrop009 (six silhouettes découpées, bords décontaminés), panoramas EXR convertis en RGBE linéaire 512×256 et photo de ciel en JPEG. Les panoramas et arbres ne correspondent pas à une prise de vue réelle à Spa.

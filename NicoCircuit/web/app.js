@@ -326,6 +326,7 @@ function renderRace(h){
   camera.zoom=sim.control.focus?Math.tan(camera.fov*Math.PI/360)/Math.tan(interior.eye.fov*Math.PI/360):1;
   camera.updateProjectionMatrix()
  }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
+ stage.sun.castShadow=pref.quality!=='eco'&&(follow||pref.quality==='high');
  stage.sky.position.copy(camera.position);positionSun06(stage.sun,p.x,p.y,p.z,pref.light==='dusk');
  kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside);
  renderer.setViewport(0,0,width,height);renderer.setScissorTest(false);renderer.clear();renderer.render(stage.scene,camera);
