@@ -137,8 +137,10 @@ function woodlot(scene,trees,tex){
  }
  const geom=new T.BufferGeometry();
  for(const [attr,arr,size] of [['position',xyz,3],['uv',uv,2],['color',colors,3]])geom.setAttribute(attr,new T.Float32BufferAttribute(arr,size));
- const mesh=new T.Mesh(geom,new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:.40}));
- scene.add(mesh)
+ // Foliage cards use the authored leaf shading; their crossed planes are not
+ // continuous geometry and should not receive Lambert shading without normals.
+ const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:.40,toneMapped:false}));
+ mesh.userData.foliage05=true;scene.add(mesh)
 }
 function world(track,dusk,quality="auto"){
  const scene=new T.Scene(),sky=skyDome(scene,dusk);lighting(scene,dusk);
@@ -264,7 +266,7 @@ function world(track,dusk,quality="auto"){
   const shadeMesh=ambientShade.mesh(scene,'flat');if(shadeMesh){shadeMesh.material.transparent=true;shadeMesh.material.opacity=.16;shadeMesh.material.depthWrite=false;shadeMesh.renderOrder=1}woodlot(scene,trees,foliageTex)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(roadXYZ,3));g.setAttribute('uv',new T.Float32BufferAttribute(roadUV,2));g.computeVertexNormals();
- scene.add(new T.Mesh(g,new T.MeshStandardMaterial({map:tex,normalMap:asphalt.normal,normalScale:new T.Vector2(.29,.29),roughness:.92,metalness:0,side:T.DoubleSide})));
+ scene.add(new T.Mesh(g,new T.MeshStandardMaterial({color:0xc9c9c9,map:tex,normalMap:asphalt.normal,normalScale:new T.Vector2(.29,.29),roughness:.92,metalness:0,side:T.DoubleSide})));
  const start=new Batch();
  for(let j=0;j<28;j++)for(let i=0;i<3;i++){
   const p=atS((i-1)*.52,(j-13.5)*(2*w/28),.04);

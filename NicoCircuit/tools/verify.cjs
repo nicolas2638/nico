@@ -27,6 +27,7 @@ const {chromium}=require("playwright-core");
    if(mobile)await tab.touchscreen.tap(pt.x,pt.y);else await tab.mouse.click(pt.x,pt.y)
   };
   await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+  assert(await tab.evaluate(()=>stage.scene.children.some(m=>m.userData.foliage05&&m.material.isMeshBasicMaterial&&m.material.map&&m.material.alphaTest>.3)), 'Végétation non éclairée comme prévu');
   await tapDash('screen');await tab.waitForFunction(()=>sim.control.tablet===1);
   // Sur un GPU logiciel le message peut disparaître entre deux rafraîchissements.
   await tab.evaluate(()=>{
