@@ -120,7 +120,7 @@ const {chromium}=require("playwright-core");
     });
     if(key==='dolphin')await snap('vue-'+key);
     if(key==='tesla'){
-     await tab.evaluate(()=>{sim.s=1055;sim.v=0;sim.control.focus=0;angleX=0;angleY=0;renderRace(0)});
+     await tab.evaluate(()=>{sim.s=1055;sim.v=0;sim.control.focus=0;angleX=0;angleY=0;graphics08.enabled=false;graphics08.scale=1;resize();renderRace(0)});
      await snap('spa-photo-cockpit');
      await tab.evaluate(()=>{view='chase';renderRace(0)});
      await snap('spa-photo-exterieur');
@@ -135,7 +135,7 @@ const {chromium}=require("playwright-core");
      await tab.evaluate(()=>{sim.control.rotated=true;sim.control.rotateAngle=1;sim.control.elapsed+=1;renderRace(0)});
      /* écran vertical validé */
     }
-    await tab.evaluate(()=>home())
+    await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()})
    }
   }
   assert.deepEqual(errors,[]);

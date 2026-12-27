@@ -103,7 +103,7 @@ function landscape(scene,track,grass,quality){
  const samples=track.list.filter((p,i)=>i%6===0),xs=samples.map(p=>p.x),zs=samples.map(p=>p.z),mesh=new Batch(),step=quality==='eco'?36:24;
  const x0=Math.floor((Math.min(...xs)-320)/step)*step,z0=Math.floor((Math.min(...zs)-320)/step)*step;
  const nx=Math.ceil((Math.max(...xs)+320-x0)/step),nz=Math.ceil((Math.max(...zs)+320-z0)/step);
- const cache=[];
+ const cache=[],floorY=Math.min(...track.list.map(q=>q.y))-.36;
  for(let iz=0;iz<=nz;iz++)for(let ix=0;ix<=nx;ix++){
   const x=x0+ix*step,z=z0+iz*step;
   let min=Infinity,near=null,sum=0,weights=0;
@@ -113,16 +113,28 @@ function landscape(scene,track,grass,quality){
   }
   const distance=Math.sqrt(min),base=near.y,blend=clamp((distance-40)/120,0,1);
   const relief=Math.sin(x*.021)*Math.cos(z*.018)*8+Math.sin(x*.009+z*.014)*9;
-  const y=mix(base,weights?sum/weights:base,blend)-3.4+relief*blend;
+  const y=mix(base,weights?sum/weights:base,blend)-mix(5.1,3.4,clamp((distance-12)/32,0,1))+relief*blend;
   cache.push({p:[x,y,z],distance})
  }
  const at=(x,z)=>cache[z*(nx+1)+x];
  for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){
   const a=at(x,z),b=at(x+1,z),c=at(x+1,z+1),d=at(x,z+1);
-  if(Math.min(a.distance,b.distance,c.distance,d.distance)<25)continue;
   mesh.quad(a.p,b.p,c.p,d.p,grass)
  }
- grassGeometry06(mesh.mesh(scene,'solid'),quality)
+ grassGeometry06(mesh.mesh(scene,'solid'),quality);
+ // Sample the exact two triangles of each terrain quad to anchor 3D vegetation.
+ return function terrainHeight08(x,z,fallback){
+  const u=(x-x0)/step,v=(z-z0)/step,ix=Math.floor(u),iz=Math.floor(v);
+  if(ix<0||iz<0||ix>=nx||iz>=nz)return fallback;
+  const f=u-ix,g=v-iz,a=at(ix,iz).p[1],b=at(ix+1,iz).p[1],c=at(ix+1,iz+1).p[1],d=at(ix,iz+1).p[1];
+  let h=f>=g?a+(b-a)*f+(c-b)*g:a+(d-a)*g+(c-d)*f;
+  // The racing-side verge overlaps the terrain and can be higher than its underlying mesh.
+  let nearest=Infinity,near=null;
+  for(const q of track.list){const dd=(q.x-x)**2+(q.z-z)**2;if(dd<nearest){nearest=dd;near=q}}
+  const r=Math.sqrt(nearest);
+  if(r<33&&near){const skirt=near.y-(r<20?.26:mix(.28,7,clamp((r-20)/13,0,1)));h=Math.max(h,skirt)}
+  return Math.max(h,floorY)-.20;
+ }
 }
 function woodlot(scene,trees,tex,photo=false,quality='auto'){
  if(!trees.length)return;
@@ -174,7 +186,7 @@ function world(track,dusk,quality="auto"){
   }return true
  }
  const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.25,env:.055,physical:true});asphalt.specularIntensity=.32;
- landscape(scene,track,grass,quality);
+ const terrainHeight=landscape(scene,track,grass,quality);
  const roadXYZ=[],roadUV=[],forestPoints=[];
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
  const roadPoint=(p,d,i)=>{roadXYZ.push(...pt(p,d));roadUV.push(d/2.5,i*step/2.5)};
@@ -306,6 +318,7 @@ function world(track,dusk,quality="auto"){
  const pitSign=sheet(512,128);pitSign.ctx.fillStyle='#174d77';pitSign.ctx.fillRect(0,0,512,128);pitSign.ctx.fillStyle='#ffffff';pitSign.ctx.font='bold 54px Arial';pitSign.ctx.textAlign='center';pitSign.ctx.fillText('PIT  60',256,83);
  panel(scene,pBay.x,pBay.y,pBay.z,2.8,.7,pitSign.texture).rotation.y=-pBay.a;
  bay.mesh(scene,'flat');
+ if(terrainHeight)for(const t of forestPoints)t[1]=terrainHeight(t[0],t[2],t[1]);
  const forest=createForest08(scene,forestPoints,quality);
  return {scene,sky,sun,asphalt,forest,dayBackground:scene.background,dayEnvironment:scene.environment,daySky:sky.visible,hemi:scene.children.find(o=>o.isHemisphereLight),night:false}
 }

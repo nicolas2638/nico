@@ -73,7 +73,7 @@ function createForest08(scene,trees,quality='auto'){
    for(const mesh of lods[i].parts)mesh.count=items.length;
    items.forEach(([x,y,z,h,phase,shade],k)=>{
     const sy=h/4.55,sx=sy*(.83+.24*Math.cos(phase*3.1)),sz=sy*(.83+.19*Math.sin(phase*4.3));
-    obj.position.set(x,y+.35,z);obj.rotation.set(0,phase,0);obj.scale.set(sx,sy,sz);obj.updateMatrix();
+    obj.position.set(x,y-.05,z);obj.rotation.set(0,phase,0);obj.scale.set(sx,sy,sz);obj.updateMatrix();
     color.setRGB(clamp(shade*.95,.53,1.10),clamp(shade,.61,1.14),clamp(shade*.86,.49,1.03));
     for(const mesh of lods[i].parts){mesh.setMatrixAt(k,obj.matrix);mesh.setColorAt(k,color)}
    });
