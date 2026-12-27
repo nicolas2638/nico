@@ -72,7 +72,7 @@ function displayHome(reset=true){
  if(reset){galleryAngle=.78;spin=0}
  const c=current(),r=route();$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
- $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(model23(c)?'Habitacle 2023 détaillé':cockpitTitles[cabinType(c)]);
+ $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
  $('garage').textContent='Garage  ·  '+cars.length;$('trackName').textContent=r.name;
  $('dist').textContent=(r.length/1000).toFixed(3).replace('.',',')+' km   ·   '+labels[pref.light];
@@ -285,7 +285,7 @@ function pauseGame(){
  note('Le guidage et la caméra de départ se choisissent au garage. Les tours coupés ou avec remise en piste ne comptent pas pour le record.');
  btn(pref.sound?'Couper le son':'Activer le son',()=>{$('sound').click();resume()},$('list'))
 }
-function bestKey(){return [current().id,route().id,pref.assist].join('.')}
+function bestKey(){return ['physics04',current().id,route().id,pref.assist].join('.')}
 function finish(){
  paused=true;mute();dialog('finish',sim.race?'Arrivée à '+route().name:'Session terminée');
  note(sim.race?(sim.place===1?'Victoire !':sim.place+'ᵉ sur 6'):'Chrono · '+clock(sim.time),'result');
@@ -296,7 +296,7 @@ function finish(){
 function moveCar(m,obj,h){
  const p=sim.track.atS(obj.s,obj.d),yaw=obj.yaw||0;
  m.position.set(p.x,p.y+.024,p.z);
- m.rotation.order='YXZ';m.rotation.set(p.grade,-p.a-yaw,-clamp((obj.v**2)*p.k*.002,-.046,.046),'YXZ');
+ m.rotation.order='YXZ';m.rotation.set(p.grade+(obj.bodyPitch||0),-p.a-yaw,obj.bodyRoll??-clamp((obj.v**2)*p.k*.002,-.046,.046),'YXZ');
  m.userData.update(clamp((obj.turn||0)*.59+p.k*20,-1,1),obj.v,h,obj.decel||0,obj.control)
 }
 function renderRace(h){
@@ -318,10 +318,11 @@ function renderRace(h){
   camera.position.set(p.x+side*Math.cos(a),p.y+(inside?eyeH:car.size[2]*.862),p.z+side*Math.sin(a));
   camera.rotation.set(dir*p.grade+(inside?-.079:-.098)+angleY,-a-angleX+(rearView?Math.PI:0),0,'YXZ')
  }
+ if(!sim.control.focus&&Math.abs(v)>.2){camera.rotation.x+=sim.bodyPitch*.75;camera.rotation.z=sim.bodyRoll*.66;camera.position.y+=sim.roadVibration||0}
  if(sim.hit>0)camera.position.y+=Math.sin(sim.time*74)*.031;
  if(inside&&sim.control.model){
   interior.update(sim,camera,angleX,angleY);
-  camera.rotation.y=-a+interior.eye.rotation.y;camera.rotation.x=p.grade+interior.eye.rotation.x+.074;
+  camera.rotation.y=-a+interior.eye.rotation.y;camera.rotation.x=p.grade+interior.eye.rotation.x+.074+(sim.control.focus?0:sim.bodyPitch*.75);
   camera.zoom=sim.control.focus?Math.tan(camera.fov*Math.PI/360)/Math.tan(interior.eye.fov*Math.PI/360):1;
   camera.updateProjectionMatrix()
  }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
@@ -345,7 +346,7 @@ function renderRace(h){
  const lap=sim.completed+1;
  $('raceLap').textContent='Tour '+lap+(sim.params.mode==='free'?'':' / '+pref.laps)+(sim.badLap?'  ×':'');
  $('time').textContent=clock(sim.lapTime);
- $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name;
+ $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name+' · '+Math.round(sim.tireLoad*100)+'% pneus';
  $('speed').textContent=Math.round(Math.abs(v)*3.6);$('gear').textContent=gearLabel(sim);$('rpm').style.width=100*sim.rpm+'%';
  $('flash').textContent=sim.green<0?Math.ceil(-sim.green):sim.race&&sim.green<.69?'GO !':'';
  if(sim.completed>prevLap){

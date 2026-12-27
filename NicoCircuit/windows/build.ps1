@@ -11,7 +11,7 @@ $lib = "sdk\Microsoft.Web.WebView2.$ver\build\native"
 New-Item -ItemType Directory -Force ..\out | Out-Null
 rc.exe /nologo app.rc
 if ($LASTEXITCODE) {throw 'Ressources'}
-$exe='..\out\Nico-Circuit-0.3.0-Windows-x64.exe'
+$exe='..\out\Nico-Circuit-0.4.0-Windows-x64.exe'
 cl.exe /nologo /std:c++17 /EHsc /O2 /MT /utf-8 /DUNICODE /D_UNICODE /I "$lib\include" app.cpp app.res /link /SUBSYSTEM:WINDOWS /MACHINE:X64 /OUT:$exe "$lib\x64\WebView2LoaderStatic.lib" user32.lib shell32.lib shlwapi.lib gdi32.lib ole32.lib oleaut32.lib advapi32.lib version.lib uuid.lib
 if ($LASTEXITCODE) {throw 'Compilation Windows'}
 dumpbin /dependents $exe

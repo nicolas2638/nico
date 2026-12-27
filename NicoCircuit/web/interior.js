@@ -78,8 +78,9 @@ function formulaInterior(car,paint,track,execute){
  }
  return {scene,eye,update,tap}
 }
+function isMini24(car){return car.brand==="MINI"&&["Cooper E","Cooper SE","Cooper S"].includes(car.name)}
 function cockpit(car,paint,track,execute){
- const type=cabinType(car);
+ const type=cabinType(car),mini24=isMini24(car);
  if(car.f1){
   const base=formulaInterior(car,paint,track,execute);
   base.displays=[];base.hits=[];return base
@@ -164,7 +165,15 @@ function cockpit(car,paint,track,execute){
   const y=noise()*112,x=noise()*1536;
   ctx.fillStyle=noise()>.53?'#02071326':'#ffffff21';ctx.fillRect(x,y,wood?noise()*300:1.75,wood?.8:2.1)
  }
- const skinMat=coat(white,0x1b2533,29);skinMat.map=fascia.texture;
+ const skinMat=coat(white,0x1b2533,mini24?8:29);skinMat.map=fascia.texture;
+ if(mini24){
+  // Woven dashboard, the fifth-generation MINI's textile trim, rendered without borrowed assets.
+  for(let y=0;y<112;y+=3)for(let x=0;x<1536;x+=5){
+   ctx.fillStyle=(x/5+y/3)%2?'#9fa9aa45':'#202b324d';
+   ctx.fillRect(x+(y%6?2:0),y,3,2)
+  }
+  fascia.texture.needsUpdate=true
+ }
  const dashY=(x)=>-.212-(dolphin?.068*Math.cos(x*7-1.6)+.024:mini?.019*Math.cos(4*x-1):wide?.025:type==='touring'?.042-.036*Math.exp(-20*x*x):type==='sport'?.025-.069*Math.exp(-28*x*x):type==='super'?.016+.034*Math.sin(7*x):.007);
  const dashZ=(x)=>-.846+.125*(x-.41)**2;
  function belt(t,v){const x=-.567+1.975*t;return [x,dashY(x)-.038-v*(mini?.133:dolphin?.079:.056),dashZ(x)+.041*v]}
@@ -208,8 +217,20 @@ function cockpit(car,paint,track,execute){
   molded(g,knob,0,0,0,.288,.199,.025,.02);
   for(const d of [-1,1])molded(g,leather,d*.067,0,.016,.119,.174,.011,.017,.002);
  }else if(mini){
-  display(.375,-.211,-.704,.245,.245,'mini');
+  display(.375,-.211,-.704,mini24?.240:.245,mini24?.240:.245,'mini');
   box(metal,.373,-.375,-.673,.268,.062,.038,.028);
+  if(mini24){
+   // Slim horizontal heater outlets, dark oval housings and textile strap on the console.
+   for(const x of [-.30,.98]){
+    box(charcoal,x,-.277,-.78,.177,.045,.026,.015);
+    for(let i=0;i<5;i++)box(metal,x,-.294+i*.008,-.762,.142,.002,.006,.001);
+   }
+   box(charcoal,.377,-.479,-.61,.245,.069,.218,.019).rotation.x=-.24;
+   box(leather,.377,-.517,-.476,.217,.024,.18,.011).rotation.x=-.22;
+   for(let i=0;i<11;i++)box(metal,.281+i*.019,-.505,-.481,.0015,.004,.152,.0005).rotation.x=-.22;
+   wire(accent,[[-.54,-.267,-.8],[-.18,-.279,-.77],[.103,-.279,-.76]],.003);
+   wire(accent,[[.645,-.28,-.77],[1.03,-.28,-.79],[1.29,-.278,-.78]],.003)
+  }
   ['parking','selector','power','driveMode','mute'].forEach((key,i)=>push(scene,.272+.0505*i,-.375,-.646,.044,.035,['(P)','D/R','I/O','MODE','VOL'][i],key,['Frein','Sélecteur','Contact','Expérience','Son'][i],i===2?chromeCabin:knob))
  }else if(byd){
   display(.418,-.207,-.725,dolphin?.303:.324,dolphin?.186:.198,'byd',-.098,-.088);
@@ -263,6 +284,11 @@ function cockpit(car,paint,track,execute){
   for(const s of [-1,1])pathTube(wheel,leatherGrip,[[s*.113,.088,.006],[s*.165,.081,.013],[s*.173,.016,.012],[s*.136,-.092,0],[s*.071,-.116,0],[0,-.116,0]],.022,34,11)
  }
  const spoke=tesla?base:mini?metal:steel;
+ if(mini24){
+  // Fabric lower spoke of the new steering wheel, distinct from older MINI profiles.
+  const brace=molded(wheel,leatherGrip,0,-.116,.007,.062,.082,.017,.007);
+  for(let n=0;n<11;n++)molded(wheel,metal,-.025+n*.005,-.116,.017,.0018,.071,.002,.0005)
+ }
  for(const s of [-1,1]){
   const panelPts=[[.047,.031],[.161,.026],[.174,-.017],[.11,-.045],[.059,-.074]].map(([x,y])=>[x*s,y]);
   roundedWedge(spoke,panelPts,.011);

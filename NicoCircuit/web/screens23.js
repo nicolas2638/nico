@@ -52,7 +52,7 @@ function cockpitDisplay23(car,track,paint,cluster=false){
   const path=points.map(([u,v])=>[offsetX+u*scale,offsetY+v*scale]);path.push(path[0]);
   stroke(path,light?'#ffffff':'#091c27',20);stroke(path,light?'#367bea':'#36e8f4',9);
   for(const bot of sim.bots){
-   const p=track.atS(bot.s);circle(offsetX+p.x*10*scale,offsetY+p.z*10*scale,7,'#ff7b32')
+   const p=track.atS(bot.s);circle(offsetX+p.x*10*scale/(track.scale||1),offsetY+p.z*10*scale/(track.scale||1),7,'#ff7b32')
   }
   const pos=track.atS(sim.s);
   g.save();g.translate(offsetX+10*pos.x*scale,offsetY+10*pos.z*scale);g.rotate(pos.a);

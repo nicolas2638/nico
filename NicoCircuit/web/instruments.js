@@ -48,7 +48,7 @@ function instrumentArtwork(style,car,track,paint){
   const data=track.data.xy,xx=data.map(p=>p[0]),yy=data.map(p=>p[1]),a=Math.min(...xx),b=Math.min(...yy),dx=Math.max(...xx)-a,dy=Math.max(...yy)-b,
         scale=Math.min(w*.81/dx,h*.72/dy),ox=x+(w-dx*scale)/2-a*scale,oy=y+(h-dy*scale)/2-b*scale+15;
   g.beginPath();for(const [u,v] of data)g.lineTo(ox+u*scale,oy+v*scale);g.closePath();g.lineWidth=17;g.strokeStyle=day?'#fff':'#102035';g.stroke();g.lineWidth=9;g.strokeStyle=day?'#2679ec':'#42daf7';g.stroke();
-  const p=track.atS(sim.s),px=ox+p.x*10*scale,py=oy+p.z*10*scale;
+  const p=track.atS(sim.s),px=ox+p.x*10*scale/(track.scale||1),py=oy+p.z*10*scale/(track.scale||1);
   circ(px,py,15,'#fff');circ(px,py,10,day?'#1460df':'#008db2');
   rect(x+18,y+14,w-36,53,day?'#fcfdff':'#0b2031',13);txt(track.data.name,x+38,y+49,25,day?'#283543':'#e8fbff',600,'left',w-156);
   txt((track.length/1000).toFixed(1)+' km',x+w-34,y+48,22,day?'#4574a0':'#97dce7',550,'right');

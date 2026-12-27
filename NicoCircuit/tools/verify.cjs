@@ -1,7 +1,7 @@
 const fs=require("node:fs"),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require("playwright-core");
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']});
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'}),headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']});
  const dir='captures';fs.mkdirSync(dir,{recursive:true});
  try {
  for(const mobile of [true,false]){
@@ -92,7 +92,7 @@ const {chromium}=require("playwright-core");
    await snap('tesla-chrono');await tab.click('#camera');await snap('tesla-chase');
   }
   if(!mobile){
-   for(const [key,model,trackNo,paintNo] of [['tesla','Tesla Model Y 2023',0,0],['dolphin','BYD Dolphin 2023',2,4]]){
+   for(const [key,model,trackNo,paintNo] of [['tesla','Tesla Model Y 2023',0,0],['dolphin','BYD Dolphin 2023',2,4],['mini','MINI Cooper SE',1,2]]){
     const found=await tab.evaluate(([name,track,paint])=>{
      const id=cars.findIndex(c=>c.key.startsWith(name));if(id<0)return false;
      Object.assign(pref,{car:id,track,paint,mode:'free',sound:false,light:name.includes('Plaid')?'dusk':'day'});displayHome();return true

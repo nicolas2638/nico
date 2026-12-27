@@ -31,7 +31,7 @@ function drawMap(ctx,track,sim,x,y,w,h,thickness=4){
  function dot(u,v,r,c){ctx.beginPath();ctx.arc(u,v,r,0,TAU);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#081727';ctx.lineWidth=1.6;ctx.stroke()}
  dot(0,0,thickness+1,'#ff815e');
  if(sim)for(const obj of [...sim.bots,sim]){
-   const p=track.atS(obj.s);dot(p.x*k*10,p.z*k*10,obj===sim?thickness+3:thickness*.84,obj===sim?'#94ffba':'#ff764d')
+   const p=track.atS(obj.s);dot(p.x*k*10/(track.scale||1),p.z*k*10/(track.scale||1),obj===sim?thickness+3:thickness*.84,obj===sim?'#94ffba':'#ff764d')
  }
  ctx.restore()
 }
@@ -103,6 +103,7 @@ function world(track,dusk){
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
  const roadPoint=(p,d,i)=>{roadXYZ.push(...pt(p,d));roadUV.push(d<0?0:1,i/n*Math.round(length/13))};
  const board=city?w+1.6:w+4.05;
+ const curbRed=id==='it-1922'?0x218b54:id==='nl-1948'?0xc84624:0xd32739;
  const foliageTex=foliage(spa||id==='at-1969'||id==='de-1927');
  for(let block=0;block<n;block+=68){
   const b=new Batch(),l=new Batch(),crowd=new Batch(),trees=[];
@@ -116,8 +117,9 @@ function world(track,dusk){
    roadPoint(q,w,i+1);roadPoint(p,w,i);roadPoint(p,-w,i);
    for(const a of [-1,1]){
     band(a*(w-.315),a*(w-.128),.022,.022,white,l);
-    band(a*w,a*(w+.98),0,.063,i%2?0xf9f4e7:0xd32739);
-    band(a*(w+.98),a*(board+.45),.048,-.061,city?0x8e929b:p.sharp>.003?0x368879:grass);
+    const bending=Math.max(p.sharp,at(i+3).sharp,at(i-3).sharp)>.0017;
+    band(a*w,a*(w+.98),0,bending?.063:.018,bending?(i%2?0xf9f4e7:curbRed):0x55575c);
+    band(a*(w+.98),a*(board+.45),.048,-.061,city?0x8e929b:p.sharp>.003?(id==='fr-1969'?(i%4<2?0x35578e:0xa94445):id==='it-1922'||id==='gb-1948'?0xb3a38b:0x368879):grass);
     const bridge=isSuzuka&&s>4550&&s<4850;
     if(!bridge){
      band(a*(board+.15),a*21,-.076,-.26,grass);

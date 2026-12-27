@@ -1,6 +1,19 @@
-# Nico Circuit 0.3.0
+# Nico Circuit 0.4.0 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 19 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 0.4 – physique et tracés
+Les 789 entrées du garage et les 40 tracés existants sont conservés. Les lignes centrales restent dérivées des données géographiques MIT; l'échantillonnage plus dense et un lissage réduit préservent mieux les virages. Les longueurs de Spa (7,004 km), Monza (5,793 km), Monaco (3,337 km), Suzuka (5,807 km) et Silverstone (5,891 km) sont celles affichées dans la référence de circuit. Les vibreurs et le décor sont des reconstructions, pas un relevé laser. Les largeurs, inclinaisons, secteurs, reliefs et installations restent approximatifs.
+Le modèle force/masse intègre puissance limitée, aérodynamique, résistance au roulement, traction avant/arrière/intégrale estimée, cercle d'adhérence, transfert de charge, récupération électrique, mouillé, vibreurs et oscillations de caisse. Les adversaires utilisent leurs propres caractéristiques. Les paramètres de la plupart des voitures restent estimés; il ne s'agit pas d'une simulation constructeur validée. Pour la Dolphin 60 kWh, masse 1658 kg, puissance 150 kW, empattement 2,7 m et transmission avant viennent de la documentation BYD. Pour la MINI Cooper SE 2024, puissance 160 kW documentée. Les chronos du nouveau moteur sont séparés des anciens records.
+Nouveaux détails de la MINI Cooper E/SE/S génération 2024 : écran rond, grille textile, ventilation fine et commandes centrales inspirées des références MINI. Les intérieurs Tesla Model Y 2023 et BYD Dolphin 2023 de la 0.3 restent interactifs. Les autres ne sont pas tous spécifiques à leur millésime : la plupart utilisent encore des familles de modèles stylisées. Les images et fonctions sont créées pour le jeu, sans ressources 3D propriétaires.
+
+Sources :
+- BYD caractéristiques : https://www.byd.com/eu/news-list/BYD_DOLPHIN_Agile_and_Versatile ; https://www.byd.com/content/dam/byd-site/de/product/dolphin/BYD%20DOLPHIN%20DE-V6.pdf
+- MINI génération 2024 : https://www.press.bmwgroup.com/ireland/article/detail/T0436899EN/the-reinvention-of-an-icon%3A-the-new-all-electric-mini-cooper
+- Formula1 Monza : https://www.formula1.com/en/information/italy-autodromo-nazionale-monza.FiJN1jnQlRLeHqOxIt13m
+- Formula1 Monaco : https://www.formula1.com/en/information/monaco-circuit-de-monaco-monte-carlo.2ZWRtIcSI6ZzVGX1uGRpkJ
+- Formula1 Suzuka : https://www.formula1.com/en/information/japan-suzuka-international-racing-course.2XjOiKgIHRRBVVpp5N3S5t
+- Formula1 Silverstone : https://www.formula1.com/en/information/great-britain-silverstone-circuit.2DtFVI1FjkYgLVdGhbAIv0
 
 ## Jouer
 
