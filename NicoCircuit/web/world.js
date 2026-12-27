@@ -173,9 +173,9 @@ function world(track,dusk,quality="auto"){
    const a=grid.get(c+i*10000+j);if(a&&a.some(v=>(v.x-p.x)**2+(v.z-p.z)**2<min*min))return false
   }return true
  }
- const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.17,env:.055,physical:true});asphalt.specularIntensity=.24;
+ const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.25,env:.055,physical:true});asphalt.specularIntensity=.32;
  landscape(scene,track,grass,quality);
- const roadXYZ=[],roadUV=[];
+ const roadXYZ=[],roadUV=[],forestPoints=[];
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
  const roadPoint=(p,d,i)=>{roadXYZ.push(...pt(p,d));roadUV.push(d/2.5,i*step/2.5)};
  const board=city?w+1.6:w+4.05;
@@ -279,8 +279,8 @@ function world(track,dusk,quality="auto"){
    }
    if(monaco&&s>1300&&s<1680){box(s,0,5.14,2*board+.8,.55,step*1.28,trim);for(const d of [-1,1])box(s,d*board,2.7,.42,5.31,step*.49,edgeStone)}
   }
-  const trackMesh=b.mesh(scene,quality==='eco'?'solid':'scenery');if(trackMesh){trackMesh.receiveShadow=true;trackMesh.castShadow=quality==='high'};l.mesh(scene,'flat');crowd.mesh(scene,quality==='eco'?'solid':'scenery');const grassMesh=green.mesh(scene);if(grassMesh)grassGeometry06(grassMesh,quality);
-  const shadeMesh=ambientShade.mesh(scene,'flat');if(shadeMesh){shadeMesh.material.transparent=true;shadeMesh.material.opacity=.16;shadeMesh.material.depthWrite=false;shadeMesh.renderOrder=1}woodlot(scene,trees,foliageTex,spa,quality)
+  const trackMesh=b.mesh(scene,quality==='eco'?'solid':'scenery');if(trackMesh){trackMesh.receiveShadow=true;trackMesh.castShadow=['high','ultra'].includes(quality)};l.mesh(scene,'flat');crowd.mesh(scene,quality==='eco'?'solid':'scenery');const grassMesh=green.mesh(scene);if(grassMesh)grassGeometry06(grassMesh,quality);
+  const shadeMesh=ambientShade.mesh(scene,'flat');if(shadeMesh){shadeMesh.material.transparent=true;shadeMesh.material.opacity=.16;shadeMesh.material.depthWrite=false;shadeMesh.renderOrder=1}if(quality==='eco')woodlot(scene,trees,foliageTex,spa,quality);else forestPoints.push(...trees)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(roadXYZ,3));g.setAttribute('uv',new T.Float32BufferAttribute(roadUV,2));g.computeVertexNormals();
  const road=new T.Mesh(g,asphalt);road.receiveShadow=true;scene.add(road);
@@ -306,6 +306,7 @@ function world(track,dusk,quality="auto"){
  const pitSign=sheet(512,128);pitSign.ctx.fillStyle='#174d77';pitSign.ctx.fillRect(0,0,512,128);pitSign.ctx.fillStyle='#ffffff';pitSign.ctx.font='bold 54px Arial';pitSign.ctx.textAlign='center';pitSign.ctx.fillText('PIT  60',256,83);
  panel(scene,pBay.x,pBay.y,pBay.z,2.8,.7,pitSign.texture).rotation.y=-pBay.a;
  bay.mesh(scene,'flat');
- return {scene,sky,sun,asphalt,dayBackground:scene.background,dayEnvironment:scene.environment,daySky:sky.visible,hemi:scene.children.find(o=>o.isHemisphereLight),night:false}
+ const forest=createForest08(scene,forestPoints,quality);
+ return {scene,sky,sun,asphalt,forest,dayBackground:scene.background,dayEnvironment:scene.environment,daySky:sky.visible,hemi:scene.children.find(o=>o.isHemisphereLight),night:false}
 }
 const edgeStone=0x5e6572;

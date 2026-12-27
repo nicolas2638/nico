@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),canvas=$('world');
-const labels={race:'Course',time:'Contre-la-montre',free:'Essais libres',guide:'Guidé',normal:'Sport',pro:'Manuel',cockpit:'Habitacle',chase:'Poursuite',hood:'Capot',day:'Journée',dusk:'Crépuscule',night:'Nuit',dry:'Sec',rain:'Pluie',dynamic:'Dynamique',auto:'Auto',high:'Élevée',eco:'Éco'};
+const labels={race:'Course',time:'Contre-la-montre',free:'Essais libres',guide:'Guidé',normal:'Sport',pro:'Manuel',cockpit:'Habitacle',chase:'Poursuite',hood:'Capot',day:'Journée',dusk:'Crépuscule',night:'Nuit',dry:'Sec',rain:'Pluie',dynamic:'Dynamique',auto:'Auto',high:'Élevée',ultra:'Ultra (iPhone 16 Pro / PC)',eco:'Éco'};
 const icons={
  camera:'<rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M7 6l2-3h6l2 3"/>',
  backLook:'<path d="M3 9l5-5M3 9l5 5M3 9h12a6 6 0 010 12H9"/>',
@@ -8,7 +8,7 @@ const icons={
 };
 function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'}
 const paints=['#af2029','#e7effa','#18202c','#1d69ff','#84babc','#e6b024','#26947b','#a456ff'];
-const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpit',light:'day',weather:'dynamic',sound:true,quality:'auto',touch:'auto',mirror:true};
+const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpit',light:'day',weather:'dynamic',sound:true,quality:'auto',fpsTarget:60,showPerf:false,touch:'auto',mirror:true};
 function getData(k){try{return JSON.parse(localStorage.getItem('nc01.'+k))}catch{return null}}
 function putData(k,v){try{localStorage.setItem('nc01.'+k,JSON.stringify(v))}catch{}}
 let wheelMap07=getData('wheel07');Object.assign(pref,getData('pref')||{});const save=()=>putData('pref',pref);
@@ -16,15 +16,14 @@ const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>paints[p
 let renderer;
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
- renderer.autoClear=false;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.autoClear=false;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;photo06.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
 }catch(e){$('loading').hidden=false;$('loading').textContent='La 3D WebGL est indisponible. Vérifie l’accélération graphique et relance le jeu.';throw e}
 let width,height,sim=null,stage,room,player,rivals=[],paused=false,view=pref.view,interior,angleX=0,angleY=0,rearView=false,prevLap=0,msgUntil=0,modalType='',lastFrame=0,carry=0,gamepadActive=false;
 let kit=null,visiting=false;
 let galleryAngle=.58,drag=null,spin=0;
 const camera=new T.PerspectiveCamera(61,1,.075,1000),rearCamera=new T.PerspectiveCamera(40,3,.18,600);
 function resize(){
- width=innerWidth;height=innerHeight;const budget=pref.quality==='eco'?940000:pref.quality==='high'?3550000:2260000;
- const ratio=Math.min(devicePixelRatio||1,Math.sqrt(budget/(width*height)),2.3);
+ width=innerWidth;height=innerHeight;const ratio=resolution08(width,height,devicePixelRatio||1,pref.quality,graphics08.scale,graphics08.thermal);graphics08.ratio=ratio;
  renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);
  camera.aspect=width/height;camera.fov=clamp(68-(camera.aspect-1.6)*11,53,70);camera.updateProjectionMatrix();
  if(room)setRoomCamera()
@@ -119,7 +118,7 @@ function picker(isCar){
 $('garage').onclick=()=>picker(true);$('chooseTrack').onclick=()=>picker(false);
 function group(title,key,values){
  const row=note('','row'),h=document.createElement('h3');h.textContent=title;row.append(h);
- values.forEach(([val,label])=>btn(label,()=>{pref[key]=val;save();for(const b of row.querySelectorAll('button'))b.classList.remove('chosen');row.children[values.findIndex(v=>v[0]===val)+1].classList.add('chosen');if(key==='quality')resize();if(!sim)displayHome(false)},row,pref[key]===val?'chosen':''))
+ values.forEach(([val,label])=>btn(label,()=>{pref[key]=val;save();for(const b of row.querySelectorAll('button'))b.classList.remove('chosen');row.children[values.findIndex(v=>v[0]===val)+1].classList.add('chosen');if(key==='quality'||key==='fpsTarget'){graphics08.scale=1;graphics08.avg=1000/(Number(pref.fpsTarget)||60);resize();}if(!sim)displayHome(false)},row,pref[key]===val?'chosen':''))
 }
 const menu=(title,key,values)=>group(title,key,values.split(' ').map(k=>[k,labels[k]]));
 function settings(event){
@@ -131,7 +130,7 @@ function settings(event){
   note('Guidé centre la voiture et freine avant les virages. Utilise les flèches pour dépasser. Sport suit les courbes et te laisse gérer le freinage et la trajectoire. Manuel te laisse tout piloter.');
   btn('Valider',dismiss,$('list'),'hot')
  }else{
-  menu('Caméra de départ','view','cockpit chase hood');btn('Volant PXN V99 · calibration Windows',wheelMenu07,$('list'),'hot');menu('Qualité 3D','quality','auto eco high');
+  menu('Caméra de départ','view','cockpit chase hood');btn('Volant PXN V99 · calibration Windows',wheelMenu07,$('list'),'hot');menu('Qualité 3D','quality','auto eco high ultra');group('Fluidité cible','fpsTarget',[[30,'30 i/s'],[60,'60 i/s'],[120,'120 i/s (si possible)']]);group('Affichage performances','showPerf',[[true,'Oui'],[false,'Non']]);note('Ultra utilise la définition native jusqu’à la limite du GPU. La résolution et la densité de végétation s’adaptent à la fluidité et à la température iPhone; 120 i/s est une cible, pas une garantie.');
   group('Touches à l’écran','touch',[['auto','Auto'],['yes','Oui'],['no','Non']]);
   group('Rétroviseurs','mirror',[[true,'Oui'],[false,'Non']]);
   note('Flèches, ZQSD ou WASD pour piloter. O ouvre les commandes. À l’arrêt, sélectionne R puis accélère pour reculer. Les touches 1 à 4 sélectionnent P, R, N et D. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
@@ -278,7 +277,7 @@ function startGame(visit=false){
   try{
    freeWorld();if(room){dispose(room.scene);room=null}
    const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk',pref.quality);
-   interior=cockpit(car,color(),track,useControl);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;markCarShadow06(player);
+   interior=cockpit(car,color(),track,useControl);cabinShadows08(interior,pref.quality);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;markCarShadow06(player);
    rivals=sim.bots.map((bot,i)=>{const m=buildCar(bot.car,paints[(pref.paint+1+i)%paints.length],true);stage.scene.add(m);return m});
    view=visiting?'cockpit':pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
    $('hud').hidden=false;$('home').hidden=true;$('loading').hidden=true;
@@ -341,13 +340,13 @@ function renderRace(h){
   camera.zoom=sim.control.focus?Math.tan(camera.fov*Math.PI/360)/Math.tan(interior.eye.fov*Math.PI/360):1;
   camera.updateProjectionMatrix()
  }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
- stage.sun.castShadow=sim.params.light!=='night'&&pref.quality!=='eco'&&(follow||pref.quality==='high');
+ stage.sun.castShadow=sim.params.light!=='night'&&pref.quality!=='eco'&&(follow||['high','ultra'].includes(pref.quality)||graphics08.scale>.72);
  stage.sky.position.copy(camera.position);positionSun06(stage.sun,p.x,p.y,p.z,sim.params.light==='dusk');
- updateWorld07(stage,sim,camera,inside);
+ updateWorld07(stage,sim,camera,inside);stage.forest?.update(camera,graphics08.scale);
  kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside);
  renderer.setViewport(0,0,width,height);renderer.setScissorTest(false);renderer.clear();renderer.render(stage.scene,camera);
  if(inside){
-  cockpitLight07(interior,sim);renderer.clearDepth();if(!sim.control.model)interior.update(sim,camera,angleX,angleY);renderer.render(interior.scene,interior.eye)
+  cockpitLight07(interior,sim);if(interior.light08)interior.light08.castShadow=sim.params.light!=='night'&&graphics08.scale>.58;renderer.clearDepth();if(!sim.control.model)interior.update(sim,camera,angleX,angleY);renderer.render(interior.scene,interior.eye)
  }
  $('mirror').hidden=!mirror;$('speedo').hidden=inside;
  if(mirror){
@@ -359,6 +358,7 @@ function renderRace(h){
   renderer.render(stage.scene,rearCamera);renderer.setScissorTest(false);renderer.setViewport(0,0,width,height)
  }
  const ctrl=sim.control;
+ $('perf08').hidden=!pref.showPerf;$('perf08').textContent=Math.round(graphics08.fps)+' i/s · '+Math.round(renderer.domElement.width)+'×'+Math.round(renderer.domElement.height)+' · '+(stage.forest?.counts.reduce((a,b)=>a+b,0)||0)+' arbres 3D'+(graphics08.thermal>=2?' · chaleur':'');
  $('raceStatus').textContent=sportHUD07(sim).join('  ·  ');
  $('raceStatus').classList.toggle('danger',sim.sport.hydro>.12||sim.sport.damage>.4);
  $('pitBtn').textContent=sim.sport.pitRequested?'Annuler stands':'Stands';$('pitBtn').disabled=sim.sport.pitPhase==='service';
@@ -380,7 +380,8 @@ function renderRace(h){
  if(sim.done)finish()
 }
 function frame(now){
- const h=clamp((now-lastFrame)/1000,0,.1);lastFrame=now;
+ const rawMs=now-lastFrame,h=clamp(rawMs/1000,0,.1);lastFrame=now;
+ if(!paused&&sim&&tune08(now,rawMs)){resize();stage?.forest?.update(camera,graphics08.scale,true)}
  if(!paused){
   if(sim){
    const input=inputs();if(sim.control.focus&&input.gas)zoomCabin(0);carry+=h;while(carry>=1/120){sim.tick(1/120,input);carry-=1/120}

@@ -1,7 +1,7 @@
 // Photographic assets are embedded in the offline HTML; see LICENCES.txt.
 const photo06={images:new Map(),environments:new Map(),ready:false};
 async function loadPhoto06(){
- const images=Object.entries(PHOTO06_ASSETS).filter(([key])=>!key.endsWith('.rgbe'));
+ const images=Object.entries(PHOTO06_ASSETS).filter(([key])=>/\.(jpg|webp)$/.test(key));
  await Promise.all(images.map(([key,data])=>new Promise((resolve,reject)=>{
   const im=new Image();
   im.onload=()=>{photo06.images.set(key,im);resolve()};
@@ -16,19 +16,19 @@ function photoTexture06(name,linear=false,rx=1,ry=rx,repeat=true){
  const t=new T.Texture(image);
  t.colorSpace=linear?T.NoColorSpace:T.SRGBColorSpace;
  t.wrapS=t.wrapT=repeat?T.RepeatWrapping:T.ClampToEdgeWrapping;
- t.repeat.set(rx,ry);t.anisotropy=8;t.needsUpdate=true;
+ t.repeat.set(rx,ry);t.anisotropy=photo06.anisotropy||8;t.needsUpdate=true;
  return t
 }
 function environment06(key){
  if(photo06.environments.has(key))return photo06.environments.get(key);
- const raw=atob(PHOTO06_ASSETS[key+'.rgbe']),arr=new Uint16Array(512*256*4);
+ const raw=atob(PHOTO06_ASSETS[key+'.rgbe']),dim=raw.length===1024*512*4?1024:512,arr=new Uint16Array(dim*dim/2*4);
  // Standard RGBE mantissa and shared exponent; avoid browser color conversion.
  for(let i=0;i<raw.length;i+=4){
   const exp=raw.charCodeAt(i+3),f=exp?Math.pow(2,exp-136):0;
   for(let k=0;k<3;k++)arr[i+k]=T.DataUtils.toHalfFloat(Math.min(64,(raw.charCodeAt(i+k)+.5)*f));
   arr[i+3]=T.DataUtils.toHalfFloat(1)
  }
- const tex=new T.DataTexture(arr,512,256,T.RGBAFormat,T.HalfFloatType);
+ const tex=new T.DataTexture(arr,dim,dim/2,T.RGBAFormat,T.HalfFloatType);
  tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.LinearSRGBColorSpace;
  tex.flipY=true;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
  photo06.environments.set(key,tex);return tex
@@ -50,9 +50,9 @@ function grassGeometry06(mesh,quality){
  mesh.receiveShadow=true;return mesh;
 }
 function dynamicShadow06(sun,quality){
- sun.castShadow=quality!=='eco';sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;
+ sun.castShadow=quality!=='eco';const size=['high','ultra'].includes(quality)?2048:1024;sun.shadow.mapSize.set(size,size);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;
  sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.camera.near=.7;sun.shadow.camera.far=115;sun.shadow.camera.updateProjectionMatrix();
- sun.shadow.normalBias=.018;sun.shadow.bias=-.00015;sun.shadow.radius=2
+ sun.shadow.normalBias=.012;sun.shadow.bias=-.00015;sun.shadow.radius=2
 }
 function positionSun06(sun,x,y,z,dusk){
  if(!sun?.castShadow)return;

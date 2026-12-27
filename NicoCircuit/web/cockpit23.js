@@ -420,7 +420,7 @@ function makeCabin23(o){
   const c=sim.control;
   const dt=previous<0?1:clamp(c.elapsed-previous,0,.12);previous=c.elapsed;
   const item=fixedViews[c.focus]||fixedViews[0];
-  const pose=c.focus?[item[0],item[1],c.focus===2&&c.rotated?32:item[2]]:[lookX,-.155-Math.max(0,65-view.fov)*.005+lookY,view.fov];
+  const pose=c.focus?[item[0],item[1],c.focus===2&&c.rotated?32:item[2]]:[lookX,-.108-Math.max(0,65-view.fov)*.004+lookY,view.fov];
   for(let i=0;i<3;i++)blend[i]=ease(blend[i],pose[i],dt===1?100:12,dt);
   eye.rotation.set(blend[1],-blend[0],0,'YXZ');eye.fov=blend[2];eye.updateProjectionMatrix();
   frame.position.y=-.307+c.headHeight;

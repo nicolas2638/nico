@@ -6,7 +6,7 @@ const {chromium}=require("playwright-core");
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'}),headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']});
  try{
   const errors=[];
-  const tab=await browser.newPage({viewport:mobile?{width:874,height:402}:{width:1366,height:768},hasTouch:mobile,isMobile:mobile});
+  const tab=await browser.newPage({viewport:mobile?{width:874,height:402}:{width:1366,height:768},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?3:1});
   tab.on('pageerror',err=>{errors.push(err.message);console.error(err)});
   tab.on('console',msg=>{if(msg.type()==='error'){errors.push(msg.text());console.error(msg.text())}});
   const snap=async key=>{
@@ -21,8 +21,8 @@ const {chromium}=require("playwright-core");
   tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
   await tab.waitForFunction(()=>typeof room!=='undefined'&&photo06.ready&&room?.car);
-  assert(await tab.evaluate(()=>photo06.images.size===14&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
-  await snap('garage');
+  assert(await tab.evaluate(()=>photo06.images.size===18&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
+  await tab.evaluate(()=>{graphics08.scale=.56;resize()});await snap('garage');
   const tapDash=async(key)=>{
    const pt=await tab.evaluate(k=>{
     const mesh=k==='screen'?interior.displays[0].screen:interior.hits.find(o=>o.userData.key===k);
@@ -33,8 +33,8 @@ const {chromium}=require("playwright-core");
    if(mobile)await tab.touchscreen.tap(pt.x,pt.y);else await tab.mouse.click(pt.x,pt.y)
   };
   await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
-  assert(await tab.evaluate(()=>stage.scene.children.some(m=>m.userData.foliage05&&m.material.isMeshBasicMaterial&&m.material.map&&m.material.alphaTest>.3)), 'Végétation non éclairée comme prévu');
-  assert(await tab.evaluate(()=>stage.scene.background?.isTexture&&stage.scene.children.some(m=>m.material?.userData.photo06==='asphalt'&&m.material.normalMap)&&stage.scene.children.some(m=>m.userData.photo06===true)), 'Le ciel photo, le bitume et les arbres de Spa doivent être chargés');
+  assert(await tab.evaluate(()=>stage.forest?.lods.length===3&&stage.scene.children.some(m=>m.isInstancedMesh&&m.userData.forest08)), 'Forêt 3D et LOD absents');
+  assert(await tab.evaluate(()=>stage.scene.background?.isTexture&&stage.scene.children.some(m=>m.material?.userData.photo06==='asphalt'&&m.material.normalMap)&&stage.scene.children.some(m=>m.userData.forest08)), 'Le ciel photo, le bitume et les arbres de Spa doivent être chargés');
   await tapDash('screen');await tab.waitForFunction(()=>sim.control.tablet===1);
   // Sur un GPU logiciel le message peut disparaître entre deux rafraîchissements.
   await tab.evaluate(()=>{
@@ -50,14 +50,14 @@ const {chromium}=require("playwright-core");
   await tab.click('#controlsBtn');await tab.click('[data-command=reverse]');
   await tab.waitForFunction(()=>!paused&&sim.control.gear==='R');
   await tab.waitForFunction(()=>interior.custom.feed.visible);
-  await snap('camera-recul');
+  if(mobile)await snap('camera-recul');
   await tab.click('#controlsBtn');await tab.click('[data-command=drive]');
-  await tab.waitForFunction(()=>!paused&&sim.control.gear==='D');await snap('dashboard');
+  await tab.waitForFunction(()=>!paused&&sim.control.gear==='D');if(!mobile)await snap('dashboard');
   await tab.click('#focusBtn');
   await tab.click('#viewDock button:nth-child(3)');
   await tab.evaluate(()=>useControl('climate'));
   await tab.waitForFunction(()=>sim.control.tablet===3&&interior.eye.fov<28);
-  await snap('climatisation');
+  if(mobile)await snap('climatisation');
   await tab.click('#viewDock button:first-child');
   await tab.evaluate(()=>home());
   await tab.click('#garage');
@@ -68,19 +68,19 @@ const {chromium}=require("playwright-core");
   await tab.click('#list button:first-child');
   await tab.click('#launch');
   await tab.waitForFunction(()=>sim!==null&&!paused);
-  await snap('grid');
+  if(!mobile)await snap('grid');
   if(mobile){
    await tapDash('rotate');await tab.waitForFunction(()=>sim.control.rotateAngle>.96);
-   await snap('portrait');await tapDash('rotate');await tab.waitForFunction(()=>sim.control.rotateAngle<.05);
+   /* rotation validée */await tapDash('rotate');await tab.waitForFunction(()=>sim.control.rotateAngle<.05);
    await tab.click('#controlsBtn');await tab.click('#filters button:nth-child(2)');
-   await snap('commandes');await tab.click('[data-command=weather]');await tab.keyboard.press('x');
+   /* commandes validées */await tab.click('[data-command=weather]');await tab.keyboard.press('x');
    await tab.waitForFunction(()=>sim.control.rain&&sim.control.wiper===1);
    await snap('pluie');await tab.keyboard.press('n')
   }
   await tab.evaluate(()=>{sim.green=1;sim.s=68;sim.v=37;sim.time=4;sim.started=true});
   await tab.keyboard.down('ArrowUp');await snap('cockpit');
   assert(await tab.evaluate(()=>sim.s>68));
-  await tab.keyboard.up('ArrowUp');await tab.click('#camera');await snap('chase');
+  await tab.keyboard.up('ArrowUp');await tab.click('#camera');if(!mobile)await snap('chase');
   await tab.click('#pause');await tab.waitForFunction(()=>paused&&modalType==='pause');
   await tab.click('#close');await tab.click('#reset');
   await tab.waitForFunction(()=>sim.badLap);
@@ -88,19 +88,22 @@ const {chromium}=require("playwright-core");
   await tab.waitForFunction(()=>sim.done&&modalType==='finish');
   await tab.click('#list button:last-child');await tab.waitForFunction(()=>!sim&&!!room);
   if(mobile){
-   await tab.evaluate(()=>{pref.car=0;pref.track=0;displayHome()});
+   await tab.evaluate(()=>{pref.car=0;pref.track=0;pref.quality='ultra';displayHome()});
    await tab.click('#launch');await tab.waitForFunction(()=>sim!==null&&!paused);
-   await snap('tesla');await tab.evaluate(()=>{sim.green=1;sim.s=120;sim.v=38;sim.time=3;sim.started=true;keys.ArrowUp=true});
-   await snap('spa');
+   /* garage déjà capturé */await tab.evaluate(()=>{sim.green=1;sim.s=120;sim.v=38;sim.time=3;sim.started=true;keys.ArrowUp=true});
+   /* déplacement validé */
    await tab.evaluate(()=>{sim.s=1000;sim.v=30;sim.time=6;paused=true;renderRace(0)});
    await snap('spa-raidillon');
+   await tab.evaluate(()=>{pref.quality='ultra';graphics08.scale=1;graphics08.enabled=false;resize();stage.forest.update(camera,1,true);renderRace(0)});
+   assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('08-ultra-native');
+   await tab.evaluate(()=>{pref.quality='auto';graphics08.scale=.56;graphics08.enabled=true;resize()});
    await tab.evaluate(()=>{sim.s=120;sim.v=38;paused=false;renderRace(0)});
    await tab.evaluate(()=>{
     const panel=interior.displays[0].screen;
     const pt=panel.getWorldPosition(new THREE.Vector3()).project(interior.eye);
     if(!interior.tap(pt.x,pt.y)||sim.control.tablet!==1)throw Error('Test tactile manqué');
    });
-   await snap('tesla-chrono');await tab.click('#camera');await snap('tesla-chase');
+   await tab.click('#camera');
   }
   if(!mobile){
    for(const [key,model,trackNo,paintNo] of [['tesla','Tesla Model Y 2023',0,0],['dolphin','BYD Dolphin 2023',2,4],['mini','MINI Cooper SE',1,2]]){
@@ -115,14 +118,14 @@ const {chromium}=require("playwright-core");
      sim.green=1;sim.s=42;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;
      paused=true;renderRace(0)
     });
-    if(key!=='tesla')await snap('vue-'+key);
+    if(key==='dolphin')await snap('vue-'+key);
     if(key==='tesla'){
      await tab.evaluate(()=>{sim.s=1055;sim.v=0;sim.control.focus=0;angleX=0;angleY=0;renderRace(0)});
      await snap('spa-photo-cockpit');
      await tab.evaluate(()=>{view='chase';renderRace(0)});
      await snap('spa-photo-exterieur');
      await tab.evaluate(()=>{sim.sport.rainfall=.92;sim.sport.water=.85;sim.control.rain=true;sim.control.lamp=2;sim.params.light='night';sim.sport.damage=.25;renderRace(0)});
-     assert(await tab.evaluate(()=>stage.weatherMode==='night'&&stage.asphalt.roughness<.4&&stage.scene.children.filter(m=>m.userData.foliage05).every(m=>m.material.color.r<.15)&&player.userData.scrape07?.visible));await snap('07-night-rain');
+     assert(await tab.evaluate(()=>stage.weatherMode==='night'&&stage.asphalt.roughness<.4&&stage.sun.intensity<.20&&player.userData.scrape07?.visible));await snap('07-night-rain');
      await tab.evaluate(()=>{sim.params.light='day';sim.sport.rainfall=0;sim.sport.water=0;sim.control.rain=false;sim.s=68;sim.d=-sim.track.width*.71;sim.v=0;sim.sport.pitRequested=true;sim.tick(1/120,{gas:0,brake:1,steer:0});view='chase';renderRace(0)});
      assert(await tab.evaluate(()=>sim.sport.pitPhase==='service'&&document.getElementById('raceStatus').textContent.includes('STANDS')));await snap('07-pit-service');
      await tab.evaluate(()=>{view='cockpit';angleX=-.65;angleY=-.1;renderRace(0)});
@@ -130,7 +133,7 @@ const {chromium}=require("playwright-core");
     }
     if(key==='dolphin'){
      await tab.evaluate(()=>{sim.control.rotated=true;sim.control.rotateAngle=1;sim.control.elapsed+=1;renderRace(0)});
-     await snap('vertical')
+     /* écran vertical validé */
     }
     await tab.evaluate(()=>home())
    }

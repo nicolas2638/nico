@@ -55,3 +55,9 @@ https://ambientcg.com/view?id=Backdrop009
 https://ambientcg.com/view?id=DaySkyHDRI069A
 https://ambientcg.com/view?id=DayEnvironmentHDRI091
 Conversions : JPEG redimensionnés, WebP avec alpha du Backdrop009 (six silhouettes découpées, bords décontaminés), panoramas EXR convertis en RGBE linéaire 512×256 et photo de ciel en JPEG. Les panoramas et arbres ne correspondent pas à une prise de vue réelle à Spa.
+
+Version 0.8 — modèle 3D de végétation et textures dérivées :
+Tree Small 02 — Poly Haven, CC0 : https://polyhaven.com/a/tree_small_02
+3D assets from Poly Haven (https://polyhaven.com), free and CC0 thanks to donations: https://polyhaven.com/support-us
+Licence https://polyhaven.com/license . Géométrie du tronc et des branches simplifiée en trois LOD ; volumes de feuilles reconstitués à partir des positions des feuilles du maillage original, textures photoréalistes du modèle source, préparation pour jeu hors ligne. Arbres génériques, pas scan du circuit.
+Textures ambientCG déjà créditées : Asphalt003, Grass001, Leather026, Wood090A, couleurs et normales 1K issues des originaux ; environnements HDRI existants 1024×512.

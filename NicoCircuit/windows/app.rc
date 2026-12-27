@@ -2,8 +2,8 @@
 1 ICON "icon.ico"
 101 RCDATA "../build/index.html"
 1 VERSIONINFO
-FILEVERSION 0,7,0,0
-PRODUCTVERSION 0,7,0,0
+FILEVERSION 0,8,0,0
+PRODUCTVERSION 0,8,0,0
 FILETYPE 1
 BEGIN
  BLOCK "StringFileInfo"
@@ -12,8 +12,8 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "Nico Circuit - Test"
    VALUE "ProductName", "Nico Circuit"
-   VALUE "ProductVersion", "0.7.0"
-   VALUE "FileVersion", "0.7.0"
+   VALUE "ProductVersion", "0.8.0"
+   VALUE "FileVersion", "0.8.0"
   END
  END
 END

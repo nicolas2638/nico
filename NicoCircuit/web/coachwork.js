@@ -68,8 +68,8 @@ function surface(c,glass=false){
  if(typeof photo06!=='undefined'&&photo06.ready){
   // Physically-based color/clearcoat, reflections from measured panoramic light.
   return new T.MeshPhysicalMaterial({color:c,side:T.DoubleSide,
-   metalness:glass?.05:.32,roughness:glass?.15:.24,clearcoat:glass?.40:1,
-   clearcoatRoughness:glass?.15:.125,envMapIntensity:glass?.38:.82,
+   metalness:glass?.05:.32,roughness:glass?.15:.25,clearcoat:glass?.40:1,
+   clearcoatRoughness:glass?.15:.16,envMapIntensity:glass?.38:.82,
    ior:glass?1.50:1.47,reflectivity:glass?.72:.5})
  }
 

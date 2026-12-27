@@ -1,7 +1,12 @@
-# Nico Circuit 0.7.0 TEST
+# Nico Circuit 0.8.0 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 19 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
+## Version 0.8 – rendu Ultra et vrai volume de végétation
+- Arbres génériques reconstruits à partir du modèle CC0 Tree Small 02 de Poly Haven : maillages simplifiés de tronc et branches, touffes de feuilles 3D positionnées sur la distribution d'origine, cartes de couleur/alpha issues des photos du modèle. Trois LOD et rendu instancié, pas de plans rectangulaires près de la piste en Auto/Élevée/Ultra. Mode Éco conserve les cartes légères.
+- Textures bitume/herbe/cuir/bois 1024² réelles, HDRI linéaires 1024×512, anisotropie au maximum GPU jusqu'à 16, ombres jusqu'à 2048² en Élevée/Ultra, vue cabine affinée. Toutes les ressources restent hors connexion.
+- iPhone 16 Pro : écran 2622×1206 ProMotion jusqu'à 120 Hz, A18 Pro ([fiche Apple](https://support.apple.com/fr-fr/121031)). Réglages > Qualité 3D > Ultra ; cibles 30/60/120 i/s, indicateur optionnel FPS/résolution/arbres 3D. Résolution adaptative selon temps d'image et état thermique iOS, limite native jusqu'au DPR 3 lorsque disponible. 120 i/s et résolution native simultanée ne sont pas garanties : WebKit, GPU et température les déterminent ; aucune mesure sur appareil physique. Windows garde tous les réglages et contrôles précédents.
+- Le rendu est encore un jeu stylisé, géométrie des voitures et décors non scannée.
 ## Version 0.7 – simulation de course et volant
 - Météo sèche, pluie ou dynamique, accumulation et séchage de l'eau, adhérence variable, aquaplanage estimé, pneus tendres/moyens/durs/pluie, usure et température. Nuit sélectionnable, phares, essuie-glaces, pluie visible et reflets du bitume.
 - Dégâts cumulés lors des contacts, perte de puissance/adhérence et marque visuelle et enfoncement local simplifié de la carrosserie; pas de fracture ni de déformation physique complète ni de modèle de dégâts constructeur. Indicateurs carburant/énergie et pneus. Les valeurs sont des estimations pour le jeu.
