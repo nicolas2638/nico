@@ -16,7 +16,7 @@ Choisir une voiture et une teinte dans le garage. Faire glisser le véhicule pou
 
 ## Plateformes
 
-Windows x64 utilise Microsoft Edge WebView2 Runtime. Le jeu est extrait dans le dossier utilisateur LocalAppData/NicoCircuit. L’exécutable de test ne possède pas de signature d’éditeur. L’IPA arm64 cible iOS 16 ou supérieur en paysage et doit être signée avant installation sur appareil.
+Windows x64 utilise Microsoft Edge WebView2 Runtime. Si le moteur ne se lance pas, le jeu tente de s’ouvrir dans le navigateur par défaut. Le jeu est extrait dans le dossier utilisateur LocalAppData/NicoCircuit. L’exécutable de test ne possède pas de signature d’éditeur. L’IPA arm64 cible iOS 16 ou supérieur en paysage et doit être signée avant installation sur appareil.
 
 ## Construction
 
