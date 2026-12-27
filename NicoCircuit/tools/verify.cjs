@@ -84,6 +84,9 @@ const {chromium}=require("playwright-core");
    await tab.click('#launch');await tab.waitForFunction(()=>sim!==null&&!paused);
    await snap('tesla');await tab.evaluate(()=>{sim.green=1;sim.s=120;sim.v=38;sim.time=3;sim.started=true;keys.ArrowUp=true});
    await snap('spa');
+   await tab.evaluate(()=>{sim.s=1000;sim.v=30;sim.time=6;paused=true;renderRace(0)});
+   await snap('spa-raidillon');
+   await tab.evaluate(()=>{sim.s=120;sim.v=38;paused=false;renderRace(0)});
    await tab.evaluate(()=>{
     const panel=interior.displays[0].screen;
     const pt=panel.getWorldPosition(new THREE.Vector3()).project(interior.eye);

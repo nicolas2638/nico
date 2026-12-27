@@ -16,7 +16,7 @@ const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>paints[p
 let renderer;
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
- renderer.autoClear=false;
+ renderer.autoClear=false;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;
 }catch(e){$('loading').hidden=false;$('loading').textContent='La 3D WebGL est indisponible. Vérifie l’accélération graphique et relance le jeu.';throw e}
 let width,height,sim=null,stage,room,player,rivals=[],paused=false,view=pref.view,interior,angleX=0,angleY=0,rearView=false,prevLap=0,msgUntil=0,modalType='',lastFrame=0,carry=0,gamepadActive=false;
 let kit=null,visiting=false;
@@ -262,7 +262,7 @@ function startGame(visit=false){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   try{
    freeWorld();if(room){dispose(room.scene);room=null}
-   const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk');
+   const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk',pref.quality);
    interior=cockpit(car,color(),track,useControl);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;
    rivals=sim.bots.map((bot,i)=>{const m=buildCar(bot.car,paints[(pref.paint+1+i)%paints.length],true);stage.scene.add(m);return m});
    view=visiting?'cockpit':pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
@@ -285,7 +285,7 @@ function pauseGame(){
  note('Le guidage et la caméra de départ se choisissent au garage. Les tours coupés ou avec remise en piste ne comptent pas pour le record.');
  btn(pref.sound?'Couper le son':'Activer le son',()=>{$('sound').click();resume()},$('list'))
 }
-function bestKey(){return ['physics04',current().id,route().id,pref.assist].join('.')}
+function bestKey(){return ['physics05',current().id,route().id,pref.assist].join('.')}
 function finish(){
  paused=true;mute();dialog('finish',sim.race?'Arrivée à '+route().name:'Session terminée');
  note(sim.race?(sim.place===1?'Victoire !':sim.place+'ᵉ sur 6'):'Chrono · '+clock(sim.time),'result');
@@ -346,7 +346,7 @@ function renderRace(h){
  const lap=sim.completed+1;
  $('raceLap').textContent='Tour '+lap+(sim.params.mode==='free'?'':' / '+pref.laps)+(sim.badLap?'  ×':'');
  $('time').textContent=clock(sim.lapTime);
- $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name+' · '+Math.round(sim.tireLoad*100)+'% pneus';
+ $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name+' · '+Math.round(sim.tireLoad*100)+'% adhérence';
  $('speed').textContent=Math.round(Math.abs(v)*3.6);$('gear').textContent=gearLabel(sim);$('rpm').style.width=100*sim.rpm+'%';
  $('flash').textContent=sim.green<0?Math.ceil(-sim.green):sim.race&&sim.green<.69?'GO !':'';
  if(sim.completed>prevLap){

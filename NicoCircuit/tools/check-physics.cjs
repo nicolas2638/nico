@@ -1,7 +1,17 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),THREE=require('../web/three.min.js');
 const code=['tracks','cars','systems23','commands','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
-const {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip}=new Function('THREE',code+'\nreturn {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip}')(THREE);
+const {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}=new Function('THREE',code+'\nreturn {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}')(THREE);
 assert.equal(cars.length,789);assert.equal(ROUTES.length,40);
+assert.equal(SPA_ELEVATION.length,88);
+const raw=fs.readFileSync('data/spa-elevation-spw.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(';').slice(0,2).map(Number));
+assert.deepEqual(SPA_ELEVATION,raw);
+for(const [s,h] of raw)assert.ok(Math.abs(spaGroundElevation(s)-h)<.001);
+assert.ok(Math.abs(spaGroundElevation(7004)-spaGroundElevation(0))<.001);
+let min=Infinity,max=-Infinity;
+for(let s=0;s<7004;s+=1){const h=spaGroundElevation(s);min=Math.min(min,h);max=Math.max(max,h);assert.ok(Math.abs(spaGroundElevation(s+1)-h)<.22)}
+assert.ok(max-min>100&&max-min<103);
+assert.ok(spaGroundElevation(1500)-spaGroundElevation(910)>36);
+console.log('Spa: 88 mesures SPW, relief continu et amplitude', (max-min).toFixed(2),'m');
 const ctrl={gear:'D',driveMode:1,regen:1};
 for(const car of cars){
  const p=chassis(car);for(const k of ['mass','wheelbase','power','mu','cda','cg','launch'])assert.ok(Number.isFinite(p[k])&&p[k]>0,car.key+' '+k);

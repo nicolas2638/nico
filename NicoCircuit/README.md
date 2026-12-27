@@ -1,6 +1,12 @@
-# Nico Circuit 0.4.0 TEST
+# Nico Circuit 0.5.0 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 19 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 0.5 – relief réel échantillonné et rendu 3D retravaillé
+- Spa-Francorchamps : 88 altitudes MNT 2021–2022, issues des acquisitions LiDAR SPW et consultées via le service officiel d'identification. 366,943 à 468,873 m (102 m d'amplitude), chemin interpolé continu avec distances normalisées au tracé de 7 004 m. Fichier brut data/spa-elevation-spw.csv. Mesures du sol, pas d'un scan laser de toute la piste : les ponts, le carrossage et les bordures ne sont pas validés. Terrain éloigné reconstitué de manière procédurale.
+- Asphalte à texture et carte de normales procédurales, végétation aux silhouettes et feuilles détaillées, reflets plus doux, ambiance naturelle, décor moins saturé, rails métalliques et tribunes retravaillées, matériaux d'habitacles et monocoque de monoplace plus travaillés. Les textures sont originales et générées hors ligne. Pas de photographies incorporées. Le rendu reste un jeu stylisé, pas une copie photoréaliste.
+- Mode Éco : résolution plus basse pour la texture de piste et le terrain. Les anciens chronos sont conservés dans un espace distinct.
+- Source altitudes : SPW, Relief de la Wallonie MNT 2021–2022, https://geoservices.wallonie.be/arcgis/rest/services/RELIEF/WALLONIE_MNT_2021_2022/MapServer ; https://geoportail.wallonie.be/catalogue/a004e570-99d6-4fe5-b83d-49b774409278.html, CC BY 4.0. Les données géographiques du tracé restent attribuées à Tomislav Bacinger (MIT).
 
 ## Version 0.4 – physique et tracés
 Les 789 entrées du garage et les 40 tracés existants sont conservés. Les lignes centrales restent dérivées des données géographiques MIT; l'échantillonnage plus dense et un lissage réduit préservent mieux les virages. Les longueurs de Spa (7,004 km), Monza (5,793 km), Monaco (3,337 km), Suzuka (5,807 km) et Silverstone (5,891 km) sont celles affichées dans la référence de circuit. Les vibreurs et le décor sont des reconstructions, pas un relevé laser. Les largeurs, inclinaisons, secteurs, reliefs et installations restent approximatifs.

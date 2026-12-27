@@ -18,10 +18,23 @@ function formulaInterior(car,paint,track,execute){
   elem.texture.minFilter=T.LinearFilter;elem.texture.generateMipmaps=false;
   screens.push({...elem,format,p})
  }
-  dash.box(0,-.375,-1.73,.41,.226,2.13,paint,0,.07);
+  const carbon=coat(0x171b20,0x52575d,72),nose=surface(paint),fiber=sheet(128,128);
+  fiber.ctx.fillStyle='#15191d';fiber.ctx.fillRect(0,0,128,128);
+  for(let y=0;y<128;y+=8)for(let x=0;x<128;x+=8){
+   fiber.ctx.fillStyle=((x+y)%16===0?'#39404a':'#242a30');fiber.ctx.fillRect(x,y,7,3)
+  }
+  fiber.texture.wrapS=fiber.texture.wrapT=T.RepeatWrapping;fiber.texture.repeat.set(7,7);
+  carbon.map=fiber.texture;
+  // Curved front monocoque and rounded side walls.
+  gridSkin(scene,nose,40,22,(u,v)=>{const a=(u-.5)*Math.PI,z=mix(-.66,-2.8,v),r=mix(.26,.12,v);return [Math.sin(a)*r,-.43+Math.cos(a)*r*.66+v*.025,z]});
+  for(const d of [-1,1]){
+    gridSkin(scene,nose,30,16,(u,v)=>{const a=(u-.5)*Math.PI;return [d*(.32+.09*Math.sin(Math.PI*v)+.065*Math.sin(a)),-.34+.09*Math.cos(a),mix(.29,-1.28,v)]});
+    pathTube(scene,carbon,[[d*.30,-.27,.3],[d*.30,-.24,-.25],[d*.32,-.22,-.83],[d*.36,-.23,-1.19]],.024,30,12)
+  }
+  pathTube(scene,carbon,[[-.48,.13,-.43],[-.35,.20,-.77],[-.18,.18,-1.05],[0,.164,-1.12],[.18,.18,-1.05],[.35,.20,-.77],[.48,.13,-.43]],.024,46,12);
   for(const s of [-1,1]){
    dash.rod([s*.325,-.331,.255],[s*.362,-.269,-1.33],.103,paint,12,.089);
-   dash.rod([0,.164,-1.092],[s*.403,.128,-.52],.029,black,8);
+
    dash.rod([s*.58,-.35,-1.88],[s*.897,-.35,-1.88],.332,black,36);
    dash.rod([s*.28,-.35,-1.108],[s*.652,-.375,-1.832],.048,dark)
   }
@@ -35,14 +48,15 @@ function formulaInterior(car,paint,track,execute){
   rim.box(0,-.097,0,.173,.027,.039,dark)
  }
  if(f1){
-  rim.box(0,0,0,.255,.191,.051,black);
-  screen(wheel,0,.006,.03,.19,.116,'formula');
+  molded(wheel,carbon,0,0,0,.263,.2,.05,.024,.004);
+  molded(wheel,coat(0x0a0c10,0x353c44,40),0,.005,.021,.205,.135,.021,.009,.002);
+  screen(wheel,0,.006,.035,.19,.116,'formula');
   for(const d of [-1,1])for(let i=0;i<4;i++){
    const touch=quadMesh(wheel,new T.PlaneGeometry(.032,.029),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}),d*.111,.032-i*.03,.039);
    touch.userData.key=(d<0?['driveMode','lamps','screen','mute']:['cruise','faster','slower','controls'])[i];buttons.push(touch)
   }
   for(let i=0;i<8;i++)rim.rod([(i-3.5)*.026,.08,.024],[(i-3.5)*.026,.08,.033],.007,i<4?0x44ff93:red,8);
-  for(const s of [-1,1])for(let i=0;i<4;i++)rim.rod([s*.111,.032-i*.03,.022],[s*.111,.032-i*.03,.034],.011,[0x39e3fd,red,0x6bfd91,0xfacd49][i],8)
+  for(const s of [-1,1])for(let i=0;i<4;i++)rim.rod([s*.111,.032-i*.03,.022],[s*.111,.032-i*.03,.039],.011,[0x39e3fd,red,0x6bfd91,0xfacd49][i],8)
  }
  dash.mesh(scene);rim.mesh(wheel);lamps.mesh(scene,'flat');
  let last=-1;
@@ -98,6 +112,10 @@ function cockpit(car,paint,track,execute){
  const accent=solid(dolphin?0x4eedeb:mini?0xffbf4f:type==='curved'?0x5289f4:byd?0x2ed5ba:car.ev?0x9caaff:0xff7241);
  const noise=randomStream(car.id),hits=[],displays=[],ray=new T.Raycaster(),mirrors=[];
  const blade=new T.Group();scene.add(blade);
+ const wind=sheet(256,128),windGrad=wind.ctx.createLinearGradient(0,0,0,128);
+ windGrad.addColorStop(0,'rgba(105,144,177,.17)');windGrad.addColorStop(.24,'rgba(156,181,199,.05)');windGrad.addColorStop(.8,'rgba(205,219,223,.012)');windGrad.addColorStop(1,'rgba(212,222,228,.025)');
+ wind.ctx.fillStyle=windGrad;wind.ctx.fillRect(0,0,256,128);
+ panel(scene,.27,.25,-2.12,3.8,2.05,wind.texture).renderOrder=-3;
  const box=(...args)=>molded(scene,...args);
  const wire=(mat,pts,r=.005,n=24)=>pathTube(scene,mat,pts,r,n,7);
  function pin(obj,label,key,x,y,z,w,h,parent=scene){

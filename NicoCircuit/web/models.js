@@ -55,6 +55,22 @@ class Batch{
      #include <opaque_fragment>`)
    }
   }
+  if(style==='scenery'){
+   m.customProgramCacheKey=()=> 'nico-scenery05';
+   m.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNicoPos;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNicoPos=position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+     varying vec3 vNicoPos;
+     float nHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+     float nSmooth(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(nHash(i),nHash(i+vec3(1,0,0)),f.x),mix(nHash(i+vec3(0,1,0)),nHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(nHash(i+vec3(0,0,1)),nHash(i+vec3(1,0,1)),f.x),mix(nHash(i+vec3(0,1,1)),nHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    `).replace('#include <color_fragment>',`#include <color_fragment>
+     float broad=nSmooth(vNicoPos*.19)*.6+nSmooth(vNicoPos*1.8)*.4;
+     float fine=nSmooth(vNicoPos*15.);
+     float fade=1.-smoothstep(45.,160.,length(vViewPosition));
+     diffuseColor.rgb*=.78+.34*broad+.10*(fine-.5)*fade;
+    `)
+   }
+  }
   const mesh=new T.Mesh(g,m);parent.add(mesh);return mesh
  }
 }
@@ -67,7 +83,7 @@ function sheet(w,h){
  return {c,ctx,texture}
 }
 function panel(parent,x,y,z,w,h,texture){
- const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,transparent:true,side:T.DoubleSide,depthWrite:false}));
+ const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,transparent:true,side:T.DoubleSide,depthWrite:false,toneMapped:false}));
  p.position.set(x,y,z);parent.add(p);return p
 }
 function shadow(parent,w,l){

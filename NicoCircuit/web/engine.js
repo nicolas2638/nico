@@ -45,6 +45,20 @@ function roadForces(p,car,speed,gas,brake,steerAccel,wet,off,grade,ctrl){
  const stop=Math.min(car.brake,grip*circle)*brake;
  return {drive:mechanical*gas,drag,roll,regen,stop,grip,grade:G*Math.sin(grade)};
 }
+// MNT Wallonie 2021–2022, SPW, CC BY 4.0: ground samples along the MIT centerline.
+// Distances normalized to the published 7004 m; ground is not a laser survey of racing surface/banking.
+const SPA_ELEVATION=[[0.0,417.004],[50.0,417.921],[100.0,418.853],[107.75,419.037],[150.0,420.282],[200.0,422.364],[215.51,422.926],[250.0,423.254],[300.0,420.835],[323.26,419.442],[350.0,417.839],[400.0,414.7],[431.01,412.636],[450.0,411.492],[500.0,408.372],[538.77,406.218],[550.0,405.651],[600.0,403.279],[646.52,400.967],[650.0,400.794],[700.0,398.188],[750.0,395.589],[754.28,395.383],[800.0,393.319],[850.0,391.271],[862.03,390.765],[900.0,389.719],[950.0,390.626],[969.78,392.397],[1000.0,396.425],[1050.0,403.959],[1077.54,407.496],[1100.0,409.851],[1150.0,413.792],[1185.29,415.482],[1293.05,420.342],[1400.8,425.259],[1508.55,430.176],[1616.31,435.045],[1724.06,439.92],[1831.82,444.811],[1939.57,449.745],[2047.32,454.624],[2155.08,459.584],[2262.83,464.408],[2370.58,467.475],[2478.34,468.873],[2586.09,467.706],[2693.85,464.402],[2801.6,458.971],[2909.35,451.52],[3017.11,443.824],[3124.86,436.301],[3232.62,428.914],[3340.37,421.338],[3448.12,413.836],[3555.88,406.302],[3663.63,398.914],[3771.39,391.29],[3879.14,383.998],[3986.89,378.764],[4094.65,376.039],[4202.4,375.634],[4310.15,376.631],[4417.91,377.443],[4525.66,377.338],[4633.42,376.099],[4741.17,373.722],[4848.92,369.932],[4956.68,366.943],[5064.43,367.092],[5172.18,370.057],[5279.94,373.429],[5387.69,376.854],[5495.45,379.703],[5603.2,381.956],[5710.95,384.267],[5818.71,386.739],[5926.46,389.723],[6034.22,392.68],[6141.97,394.804],[6249.72,396.172],[6357.48,398.734],[6465.23,402.469],[6572.98,406.28],[6680.74,410.077],[6788.49,412.878],[6896.25,414.933]];
+function spaGroundElevation(s){
+ const a=SPA_ELEVATION,n=a.length,L=7004;
+ s=mod(s,L);let i=0;
+ while(i<n-1&&a[i+1][0]<=s)i++;
+ const p=a[i],q=i===n-1?[L,a[0][1]]:a[i+1],before=i===0?[a[n-1][0]-L,a[n-1][1]]:a[i-1],
+ next=i>=n-2?[L+a[(i+2)%n][0],a[(i+2)%n][1]]:a[i+2];
+ const d=(q[1]-p[1])/(q[0]-p[0]),d0=(p[1]-before[1])/(p[0]-before[0]),d1=(next[1]-q[1])/(next[0]-q[0]);
+ const harmonic=(u,v)=>u*v<=0?0:2*u*v/(u+v);
+ const h=q[0]-p[0],t=(s-p[0])/h,m0=harmonic(d,d0),m1=harmonic(d,d1);
+ return (2*t*t*t-3*t*t+1)*p[1]+(t*t*t-2*t*t+t)*h*m0+(-2*t*t*t+3*t*t)*q[1]+(t*t*t-t*t)*h*m1
+}
 function buildTrack(data){
  const length=data.length,id=data.id,n=Math.ceil(length/3.3),step=length/n,city=['mc-1929','sg-2008','us-2023','az-2016','sa-2021','us-2022'].includes(id),
  sand=['bh-2002','qa-2004','ae-2009','sa-2021','us-2023'].includes(id);
@@ -61,11 +75,7 @@ function buildTrack(data){
   if(id==='jp-1962')return Math.abs(s-4695)<190?5.4*(1+Math.cos((s-4695)*Math.PI/190)):0;
   if(id==='mc-1929')return 10*(1-Math.cos(TAU*clamp((s-340)/1150,0,1)));
   if(city||sand||['it-1922','gb-1948','ca-1978','fr-1969','mx-1962','au-1953','us-1909'].includes(id))return 0;
-  if(id==='be-1925'){
-    const p=[[0,0],[250,2],[780,-28],[890,-24],[1210,15],[2180,42],[2700,35],[3610,-8],[4420,-35],[4970,-28],[5880,-1],[6470,7],[7004,0]];
-    const k=p.findIndex(x=>x[0]>s);if(k<=0)return 0;
-    return mix(p[k-1][1],p[k][1],.5-.5*Math.cos(Math.PI*(s-p[k-1][0])/(p[k][0]-p[k-1][0])));
-  }
+  if(id==='be-1925')return spaGroundElevation(s)-SPA_ELEVATION[0][1];
   return (Math.sin(u*2)*.74+Math.sin(u*4)*.26)*(['at-1969','br-1940','pt-2008','us-2012','it-1914'].includes(id)?17:6);
  };
  list.forEach((p,i)=>{p.multiplyScalar(scale);p.y=height(i*step)});
@@ -135,7 +145,7 @@ class Session{
   const loss=(f.drag+f.roll+f.regen+f.stop)*h;
   propelled=Math.sign(propelled)*Math.max(0,Math.abs(propelled)-loss);
   this.v=ctrl.parking||!ctrl.on?0:clamp(propelled,reverse||idle?-12:0,reverse?0:vmax);
-  if(!brake&&!accel&&Math.abs(this.v)<.07)this.v=0;
+  if(this.v===0||(!accel&&Math.abs(this.v)<(brake>.01?.06:.07)))this.v=0;
   this.accelLong=(this.v-oldV)/h;
   const grip=f.grip*(ctrl.model&&ctrl.esc===false?.94:1);
   const used=clamp(Math.abs(this.accelLong)/Math.max(grip,.1),0,.99);

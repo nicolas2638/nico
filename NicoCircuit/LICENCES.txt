@@ -43,3 +43,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+Altitudes Spa (88 points interpolés, distances normalisées) : Service public de Wallonie, MNT 2021–2022 (0,5 m), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Source https://geoservices.wallonie.be/arcgis/rest/services/RELIEF/WALLONIE_MNT_2021_2022/MapServer/identify . Échantillonné le 27 décembre 2026. Profil du sol seulement, non validé pour ponts et bordures. La forme du tracé vient des données MIT indiquées précédemment.
