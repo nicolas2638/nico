@@ -320,7 +320,19 @@ function cockpit(car,paint,track,execute){
   const ring=quadMesh(point,new T.RingGeometry(r*.56,r,14),glint,0,0,.002);
   ring.renderOrder=10;markers.push(ring)
  }
- box(base,0,-.789,-.43,.934,.131,.953,.054);
+ box(base,.391,-.788,-.247,1.98,.14,1.99,.052);
+ box(base,.397,-.611,-.918,1.986,.387,.236,.042);
+ for(const d of [-1,1]){
+  const x=d<0?-.521:1.291;
+  box(leather,x,-.566,-.124,.137,.42,1.858,.056);
+  const seatX=d<0?0:.804;
+  box(charcoal,seatX,-.712,-.465,.639,.018,.7,.007);
+  box(leather,seatX,-.51,.138,.534,.186,.556,.08).rotation.x=.099
+ }
+ for(const x of [.344,.47]){
+  round(x,-.426,-.413,.054,metal,scene,.009).rotation.x=0;
+  round(x,-.42,-.413,.05,charcoal,scene,.008).rotation.x=0
+ }
  const pedals=[-.083,.147].map((x,i)=>{
   const pg=new T.Group();scene.add(pg);pg.position.set(x,-.604,-.754);
   const w=i?.069:.124,h=i?.161:.079;
@@ -328,6 +340,7 @@ function cockpit(car,paint,track,execute){
   for(let j=0;j<5;j++)molded(pg,charcoal,0,-.032+(j-2)*h/6,.011,w*.815,.007,.006,.003);
   return pg
  });
+ box(base,.38,-.322,-1.092,1.92,.201,.423,.059);
  const rimLength=1.98;
  gridSkin(scene,bodyColor,24,7,(u,v)=>[.36+(u-.5)*rimLength,-.274+.047*(1-v)-.042*((u-.5)**2),-1.32-.55*v]);
  // Balais 3D visibles sur le pare-brise
