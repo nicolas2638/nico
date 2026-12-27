@@ -48,7 +48,7 @@ function buildTrack(data){
 }
 class Session{
  constructor(track,car,params){
-  this.track=track;this.car=car;this.params={...params};this.limit=track.limits(car);
+  this.track=track;this.car=car;this.control=createControls(car);this.params={...params};this.limit=track.limits(car);
   this.race=params.mode==='race';this.time=0;this.completed=0;this.results=[];this.done=false;
   this.green=this.race?-3:0;this.s=this.race?-31:0;this.d=this.race?2.1:0;this.v=0;this.yaw=0;this.turn=0;
   this.decel=0;this.gas=0;this.lapStart=0;this.started=false;this.hit=0;this.badLap=false;this.trackLoss=0;
@@ -71,22 +71,24 @@ class Session{
  }
  tick(h,input){
   if(this.done)return;
+  stepAccessories(this,h);input=driveInputs(this,input);
   this.green+=h;if(this.green<0)return;
   const {car,params,track}=this,L=track.length,w=track.width;
   const assist=params.assist,manual=assist==='pro',guided=assist==='guide';
   const accel=clamp(input.gas,0,1),brake=clamp(input.brake,0,1),steer=clamp(input.steer,-1,1);
-  if(!this.race&&!this.started&&!accel&&!brake)return;
+  if(!this.race&&!this.started&&!accel&&!brake&&Math.abs(this.v)<.001)return;
   this.time+=h;this.hit=Math.max(0,this.hit-h);this.turn=ease(this.turn,steer,steer?7:10,h);
   const old=this.s,seg=track.atS(old),speed=Math.abs(this.v),off=Math.abs(this.d)>w+.55;
   const vmax=car.vmax/3.6,ratio=speed/vmax;
   const safe=this.limit(old+2+speed*.065),aided=guided&&this.v>safe&&this.v>0;
   this.decel=Math.max(brake,aided?clamp((this.v-safe)*.65,0,1):0);
   this.gas=this.decel?0:accel;
-  const force=30.5/car.zero*(1-Math.pow(Math.min(1,ratio),1.85));
-  let a=this.gas*(this.v<0?car.brake:force)-this.decel*(this.v>.25?car.brake:4*(1-speed/12))-Math.sin(seg.grade)*9.81;
-  const drag=(off?2+speed*.24:!this.gas&&!this.decel?(car.ev?1.8:1.04)+speed*.017:0);
-  const v=clamp(this.v+a*h,-12,vmax);
-  this.v=Math.sign(v)*Math.max(0,Math.abs(v)-drag*h);
+  const ctrl=this.control;const force=[.71,1,1.13][ctrl.driveMode]*30.5/car.zero*(1-Math.pow(Math.min(1,ratio),1.85));
+  const reverse=ctrl.gear==='R',idle=ctrl.gear==='N',dir=reverse?-1:1;
+  let a=dir*this.gas*(reverse?4*Math.max(0,1-speed/12):force)-Math.sin(seg.grade)*9.81;
+  const drag=(off?2+speed*.24:!this.gas&&!this.decel?(idle?.35:car.ev?[.65,1.8,3.8][ctrl.regen]:1.04)+speed*.017:0);
+  const v=clamp(this.v+a*h,reverse||idle?-12:0,reverse?0:vmax);
+  this.v=ctrl.parking||!ctrl.on?0:Math.sign(v)*Math.max(0,Math.abs(v)-(drag+car.brake*this.decel)*h);
   if(!brake&&!accel&&Math.abs(this.v)<.07)this.v=0;
   const grip=(car.grip+(car.f1?Math.min(16,speed*speed*.006):0))*(off?.61:1);
   const curvature=clamp(seg.k,-.11,.11),k=curvature/clamp(1-this.d*curvature,.55,2);

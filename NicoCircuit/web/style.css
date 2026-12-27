@@ -41,3 +41,15 @@ h1{font-weight:770;letter-spacing:-.043em}#launch,.hot{font-weight:740}#dragHint
 #speedo{bottom:auto;left:auto;top:calc(3.4vh + 3.45rem);right:var(--side);transform:none}
 @media(min-aspect-ratio:23/10){#dragHint{display:none}}
 @media(max-height:520px){#dragHint{font-size:.72rem;top:14.5vh}#speedo{top:calc(3.4vh + 3.12rem)}}
+#visit{background:#d7e8f91a;border-color:#dbe5ed61}
+#raceTools #controlsBtn{width:auto;padding:0 .9rem;font-size:.81rem;font-weight:700}
+#signals{top:calc(3.4vh + 3.32rem);right:var(--side);font-size:.77rem;padding:.44rem .75rem;white-space:pre;color:var(--mint);font-weight:750}
+#signals:empty{display:none}#hud:has(#speedo:not([hidden])) #signals{top:calc(3.4vh + 8.25rem)}
+#filters button{padding:.67rem 1.06rem;font-size:.93rem}#filters .chosen{background:#374a60;border-color:#87adcc}#filters .go{margin-left:auto;color:var(--mint)}
+.console{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.console button{font-size:1.04rem;line-height:1.2;font-weight:670;min-height:4.34rem;touch-action:pan-y;padding:.53rem .76rem;text-align:left;background:#1a293b}
+.console span{display:block;color:#a6bad1;font-size:.8rem;margin-top:.24em;font-weight:500}
+.console button.chosen{border-color:#68cad3;background:#183c46}.console .chosen span{color:#8bf3e5}.console button:hover{background:#27405b}
+.tip{grid-column:1/-1}
+@media (max-height:520px){.console button{min-height:3.88rem;font-size:.95rem}#raceTools{gap:.4rem}#raceTools #controlsBtn{padding:0 .65rem}}
+@media(max-width:700px){.console{grid-template-columns:repeat(3,minmax(0,1fr))}#filters button{padding:.55rem .65rem}#mirror{width:24%}}

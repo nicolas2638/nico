@@ -17,6 +17,23 @@ const {chromium}=require("playwright-core");
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
   await tab.waitForFunction(()=>typeof room!=='undefined'&&room?.car);
   await snap('garage');
+  const tapDash=async(key)=>{
+   const pt=await tab.evaluate(k=>{
+    const mesh=k==='screen'?interior.displays[0].screen:interior.hits.find(o=>o.userData.key===k);
+    if(!mesh)throw Error('Commande absente '+k);
+    const v=mesh.getWorldPosition(new THREE.Vector3()).project(interior.eye);
+    return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2}
+   },key);
+   if(mobile)await tab.touchscreen.tap(pt.x,pt.y);else await tab.mouse.click(pt.x,pt.y)
+  };
+  await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+  await tapDash('screen');await tab.waitForFunction(()=>sim.control.tablet===1);
+  await tapDash('horn');await tab.waitForFunction(()=>document.querySelector('#notice').textContent==='Klaxon');
+  await tab.click('#controlsBtn');await tab.click('[data-command=reverse]');
+  await tab.waitForFunction(()=>!paused&&sim.control.gear==='R');
+  await tab.click('#controlsBtn');await tab.click('[data-command=drive]');
+  await tab.waitForFunction(()=>!paused&&sim.control.gear==='D');await snap('dashboard');
+  await tab.evaluate(()=>home());
   await tab.click('#garage');
   await tab.fill('input[type="search"]',mobile?'Dolphin 2023':'Formula 01');
   await tab.click('#list button:first-child');
@@ -26,6 +43,14 @@ const {chromium}=require("playwright-core");
   await tab.click('#launch');
   await tab.waitForFunction(()=>sim!==null&&!paused);
   await snap('grid');
+  if(mobile){
+   await tapDash('rotate');await tab.waitForFunction(()=>sim.control.rotateAngle>.96);
+   await snap('portrait');await tapDash('rotate');await tab.waitForFunction(()=>sim.control.rotateAngle<.05);
+   await tab.click('#controlsBtn');await tab.click('#filters button:nth-child(2)');
+   await snap('commandes');await tab.click('[data-command=weather]');await tab.keyboard.press('x');
+   await tab.waitForFunction(()=>sim.control.rain&&sim.control.wiper===1);
+   await snap('pluie');await tab.keyboard.press('n')
+  }
   await tab.evaluate(()=>{sim.green=1;sim.s=68;sim.v=37;sim.time=4;sim.started=true});
   await tab.keyboard.down('ArrowUp');await snap('cockpit');
   assert(await tab.evaluate(()=>sim.s>68));
@@ -42,12 +67,32 @@ const {chromium}=require("playwright-core");
    await snap('tesla');await tab.evaluate(()=>{sim.green=1;sim.s=120;sim.v=38;sim.time=3;sim.started=true;keys.ArrowUp=true});
    await snap('spa');
    await tab.evaluate(()=>{
-    let panel;interior.scene.traverse(o=>{if(o.material?.map?.image?.width===512)panel=o});
-    if(!panel)throw Error('Écran Tesla absent');
-    const pt=panel.position.clone().project(interior.eye);
-    if(!interior.tap(pt.x,pt.y))throw Error('Test tactile manqué');
+    const panel=interior.displays[0].screen;
+    const pt=panel.getWorldPosition(new THREE.Vector3()).project(interior.eye);
+    if(!interior.tap(pt.x,pt.y)||sim.control.tablet!==1)throw Error('Test tactile manqué');
    });
    await snap('tesla-chrono');await tab.click('#camera');await snap('tesla-chase');
+  }
+  if(!mobile){
+   for(const [key,model,trackNo,paintNo] of [['tesla','Tesla Model Y 2023',0,0],['dolphin','BYD Dolphin 2023',2,4],['mini','MINI Cooper',1,6],['plaid','Tesla Model S Plaid',6,1],['porsche','Porsche 911',3,5]]){
+    const found=await tab.evaluate(([name,track,paint])=>{
+     const id=cars.findIndex(c=>c.key.startsWith(name));if(id<0)return false;
+     Object.assign(pref,{car:id,track,paint,mode:'free',sound:false,light:name.includes('Plaid')?'dusk':'day'});displayHome();return true
+    },[model,trackNo,paintNo]);
+    if(!found)continue;
+    await snap('garage-'+key);
+    await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+    await tab.evaluate(()=>{
+     sim.green=1;sim.s=42;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;
+     paused=true;renderRace(0)
+    });
+    await snap('vue-'+key);
+    if(key==='dolphin'){
+     await tab.evaluate(()=>{sim.control.rotated=true;sim.control.rotateAngle=1;sim.control.elapsed+=1;renderRace(0)});
+     await snap('vertical')
+    }
+    await tab.evaluate(()=>home())
+   }
   }
   assert.deepEqual(errors,[]);
   console.log('Validation WebGL, garage, piste, conduite, pause et arrivée OK. Format',mobile?'paysage mobile':'PC');

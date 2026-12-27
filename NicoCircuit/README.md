@@ -1,18 +1,29 @@
-# Nico Circuit 0.1.0
+# Nico Circuit 0.2.0
 
-Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. Neuf familles de silhouettes paramétriques et des habitacles stylisés sont partagés entre les modèles. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 789 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 19 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
 ## Jouer
 
 Choisir une voiture et une teinte dans le garage. Faire glisser le véhicule pour le voir sous plusieurs angles. Choisir le circuit puis l’épreuve, le nombre de tours, le niveau d’assistance et la lumière. La caméra habitacle est sélectionnée par défaut.
 
-- Sur écran tactile, maintenir GAZ pour accélérer. Les flèches servent à tourner ou à dépasser en mode guidé. Maintenir FREIN à l’arrêt pour reculer.
+- Sur écran tactile, maintenir GAZ pour accélérer. Les flèches servent à tourner ou à dépasser en mode guidé. À l’arrêt, choisir Commandes puis R et accélérer pour reculer. D permet de repartir en avant.
 - Sur clavier, utiliser les flèches, ZQSD ou WASD, Espace pour freiner, C pour changer la caméra, V pour regarder en arrière, R pour se remettre sur la piste, Échap pour la pause.
 - Sur manette à disposition standard, utiliser le stick gauche et les gâchettes. Les volants sans correspondance standard peuvent nécessiter une configuration sous Windows.
 - Faire glisser la route pour regarder autour de soi. Toucher un affichage du tableau de bord pour basculer entre le chrono et les instruments. L’icône caméra fait alterner habitacle, poursuite et capot.
 - En mode guidé, la voiture freine en courbe et recentre la trajectoire. En sport, gérer le freinage et les écarts. En manuel, gérer la direction et le freinage. Une remise en piste ou une sortie prolongée invalide le tour pour le record.
 - En course, cinq adversaires ajustent leur rythme à la classe du joueur. Chrono en solo ou essais libres sans limite de tours. Les réglages et records sont enregistrés localement quand le moteur web autorise le stockage.
 - Si l’appareil chauffe, choisir Éco et désactiver le rétroviseur dans Réglages.
+
+## Habitacle interactif en 0.2
+
+Dans le garage, Habitacle lance une visite en essais libres. Faire glisser la vue à l’arrêt pour regarder les commandes. Accélérer pour partir. Le bouton Commandes ouvre un panneau de raccourcis et met temporairement la simulation en pause. L’onglet Visibilité permet d’afficher les repères tactiles sur les voitures de route. Certaines touches des petits écrans sont plus faciles à atteindre avec le panneau.
+
+- En vue intérieure, toucher le centre du volant pour klaxonner. Toucher la carte pour passer au chrono puis à la température. Sur les BYD à écran rotatif, toucher le bouton de rotation ou choisir Confort puis Pivoter.
+- Au clavier, O ouvre les commandes. Les touches 1, 2, 3 et 4 sélectionnent P, R, N et D. I coupe ou remet le contact à l’arrêt. G change le mode de conduite. K mémorise la vitesse dès 20 km/h. Un appui sur le frein désactive le régulateur.
+- Essayer H pour le klaxon, B pour les feux de détresse, L pour les phares et N pour la pluie. X règle les essuie-glaces, F le désembuage, T l’affichage et U l’orientation sur BYD. Les réglages de confort et de visibilité sont simulés localement.
+- Les commandes disponibles, leur position, l’éclairage, les écrans, la météo et la dynamique de conduite sont simplifiés pour le jeu. Certains contrôles génériques peuvent ne pas exister sur le modèle d’origine. Des éléments décoratifs restent inactifs. Aucun service constructeur ni véhicule réel n’est connecté.
+
+Les proportions et commandes de référence ont été étudiées en priorité sur la Tesla Model Y 2023, la BYD Dolphin européenne et la MINI Cooper à écran circulaire. Les autres variantes et millésimes reprennent des éléments communs. Les tableaux de bord et interfaces ont été dessinés pour le jeu.
 
 ## Plateformes
 

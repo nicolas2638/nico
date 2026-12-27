@@ -1,4 +1,4 @@
-name: Nico Circuit 0.1 TEST
+name: Nico Circuit 0.2 TEST
 on:
   push:
     branches: [nico-circuit-0-1-test]
@@ -44,6 +44,8 @@ jobs:
         if: always()
         run: |
           npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
+          node tools/check-controls.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/verify.cjs
       - name: Ouvrir le jeu dans le moteur WebView2 de Windows
         if: always()

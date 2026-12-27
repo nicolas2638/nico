@@ -19,6 +19,7 @@ try{
  renderer.autoClear=false;
 }catch(e){$('loading').hidden=false;$('loading').textContent='La 3D WebGL est indisponible. Vérifie l’accélération graphique et relance le jeu.';throw e}
 let width,height,sim=null,stage,room,player,rivals=[],paused=false,view=pref.view,interior,angleX=0,angleY=0,rearView=false,prevLap=0,msgUntil=0,modalType='',lastFrame=0,carry=0,gamepadActive=false;
+let kit=null,visiting=false;
 let galleryAngle=.58,drag=null,spin=0;
 const camera=new T.PerspectiveCamera(61,1,.075,1000),rearCamera=new T.PerspectiveCamera(40,3,.18,600);
 function resize(){
@@ -71,7 +72,7 @@ function displayHome(reset=true){
  if(reset){galleryAngle=.78;spin=0}
  const c=current(),r=route();$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
- $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Moteur thermique / hybride');
+ $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+cockpitTitles[cabinType(c)];
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
  $('garage').textContent='Garage  ·  '+cars.length;$('trackName').textContent=r.name;
  $('dist').textContent=(r.length/1000).toFixed(3).replace('.',',')+' km   ·   '+labels[pref.light];
@@ -110,7 +111,7 @@ function picker(isCar){
    if(!isCar){let m=document.createElement('canvas');m.width=348;m.height=138;b.append(m);drawMap(m.getContext('2d'),{data:it},null,0,0,348,138,5)}
    const caption=document.createElement('small'),title=document.createElement('b'),ex=document.createElement('em');
    caption.textContent=isCar?it.brand:it.id.slice(0,2).toUpperCase()+'  ·  '+(it.length/1000).toFixed(3).replace('.',',')+' km';
-   title.textContent=it.name;ex.textContent=isCar?types[it.shape]+'  ·  '+it.vmax+' km/h':it.full;b.append(caption,title,ex)
+   title.textContent=it.name;ex.textContent=isCar?types[it.shape]+'  ·  '+it.vmax+' km/h  ·  '+cockpitTitles[cabinType(it)]:it.full;b.append(caption,title,ex)
   });if(!list.childElementCount)note('Aucun résultat pour cette recherche.')
  }
  search.oninput=fill;brands.onchange=fill;fill()
@@ -132,8 +133,8 @@ function settings(event){
  }else{
   menu('Caméra de départ','view','cockpit chase hood');menu('Qualité 3D','quality','auto eco high');
   group('Touches à l’écran','touch',[['auto','Auto'],['yes','Oui'],['no','Non']]);
-  group('Rétroviseur central','mirror',[[true,'Oui'],[false,'Non']]);
-  note('Flèches, ZQSD ou WASD pour piloter. Maintiens le frein à l’arrêt pour reculer. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
+  group('Rétroviseurs','mirror',[[true,'Oui'],[false,'Non']]);
+  note('Flèches, ZQSD ou WASD pour piloter. O ouvre les commandes. À l’arrêt, sélectionne R puis accélère pour reculer. Les touches 1 à 4 sélectionnent P, R, N et D. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
   note('Les véhicules, les habitacles et les performances sont des interprétations de jeu. Les tracés suivent des coordonnées géographiques. La largeur, le relief, les obstacles et les décors sont simplifiés. Jeu indépendant sans affiliation aux marques ou aux championnats.');
   const d=document.createElement('details');d.innerHTML='<summary>Crédits et licences</summary><pre></pre>';d.lastChild.textContent=CREDITS;$('list').append(d)
  }
@@ -158,7 +159,7 @@ function soundFX(){
  hz=car.ev?80+Math.abs(sim.v)*7.4:(car.f1?98:39)+sim.rpm*(car.f1?360:136);
  os.forEach((o,j)=>{o.type=car.ev?'sine':j?'triangle':'sawtooth';o.frequency.setTargetAtTime(hz*(j?1.506:1),t,.037)});
  filter.frequency.setTargetAtTime(hz*(car.ev?2:3+sim.gas*1.5),t,.03);
- gain.gain.setTargetAtTime((car.ev?.025:.043)*(.18+sim.gas*.55+sim.rpm*.22)*(sim.green<0?.45:1),t,.04)
+ gain.gain.setTargetAtTime((car.ev?.025:.043)*(.18+sim.gas*.55+sim.rpm*.22)*(sim.green<0?.45:1)*(!sim.control.on||sim.control.silent?0:sim.control.volume/65),t,.04)
 }
 const keys={},touches=new Map();
 function clearInput(){for(const k in keys)keys[k]=false;touches.clear();for(const e of document.querySelectorAll('.down'))e.classList.remove('down');rearView=false;drag=null;angleX=angleY=0}
@@ -170,7 +171,7 @@ for(const e of document.querySelectorAll('[data-key],#backLook')){
 canvas.onpointerdown=e=>{if(modalType)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,px:e.clientX,py:e.clientY};canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;
  const dx=(e.clientX-drag.x)/width,dy=(e.clientY-drag.y)/height;drag.x=e.clientX;drag.y=e.clientY;
- if(sim){angleX=clamp(angleX-dx*3.1,-1.23,1.23);angleY=clamp(angleY+dy*1.7,-.63,.32)}
+ if(sim){angleX=clamp(angleX-dx*3.1,-.77,1.01);angleY=clamp(angleY+dy*1.7,-.48,.19)}
  else{galleryAngle+=dx*5;spin=dx*1.54}
 };
 canvas.onpointerup=e=>{
@@ -181,15 +182,15 @@ canvas.onpointerup=e=>{
 };
 canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
 function cycleCamera(){if(!sim||paused)return;view={cockpit:'chase',chase:'hood',hood:'cockpit'}[view];angleX=angleY=0;message(labels[view])}
-function resetCar(){if(sim&&!paused){sim.resetLine();message('Replacé sur la piste · tour invalidé',2)}}
+function resetCar(){if(sim&&!paused){sim.resetLine();sim.control.cruise=false;message('Replacé sur la piste · tour invalidé',2)}}
 function message(s,t=1.5){$('notice').textContent=s;msgUntil=performance.now()+t*1000}
 $('camera').innerHTML=icon('camera');$('backLook').innerHTML=icon('backLook');
-$('camera').onclick=cycleCamera;$('reset').onclick=resetCar;$('pause').onclick=pauseGame;
+$('controlsBtn').onclick=()=>controlMenu();$('camera').onclick=cycleCamera;$('reset').onclick=resetCar;$('pause').onclick=pauseGame;
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(e.repeat)return;if(modalType)dismiss();else pauseGame();return}
  if(modalType)return;
  if(!sim){if(e.code==='ArrowRight')cycle(1);if(e.code==='ArrowLeft')cycle(-1);return}
- if(!e.repeat){if(e.code==='KeyC')cycleCamera();if(e.code==='KeyR')resetCar();if(e.code==='KeyP')pauseGame()}
+ if(!e.repeat){if(commandKeys[e.code]){useControl(commandKeys[e.code]);e.preventDefault();return}if(e.code==='KeyC')cycleCamera();if(e.code==='KeyR')resetCar();if(e.code==='KeyP')pauseGame()}
  keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -212,37 +213,38 @@ function inputs(){
 }
 function freeWorld(){
  if(!stage)return;
- dispose(stage.scene);dispose(interior.scene);stage=interior=null;player=null;rivals=[];sim=null
+ kit?.release();kit=null;dispose(stage.scene);dispose(interior.scene);stage=interior=null;player=null;rivals=[];sim=null
 }
 function home(){
  mute();freeWorld();paused=false;clearInput();modalType='';$('modal').hidden=true;$('hud').hidden=true;$('home').hidden=false;
  displayHome()
 }
-function startGame(){
+function startGame(visit=false){
+ visiting=visit===true;
  audioStart();mute();save();clearInput();$('loading').hidden=false;$('modal').hidden=true;modalType='';paused=true;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   try{
    freeWorld();if(room){dispose(room.scene);room=null}
-   const track=buildTrack(route()),car=current();sim=new Session(track,car,pref);stage=world(track,pref.light==='dusk');
-   interior=cockpit(car,color(),track);player=buildCar(car,color());stage.scene.add(player);
+   const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk');
+   interior=cockpit(car,color(),track,useControl);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);
    rivals=sim.bots.map((bot,i)=>{const m=buildCar(bot.car,paints[(pref.paint+1+i)%paints.length],true);stage.scene.add(m);return m});
-   view=pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
+   view=visiting?'cockpit':pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
    $('hud').hidden=false;$('home').hidden=true;$('loading').hidden=true;
    const buttons=pref.touch==='yes'||pref.touch==='auto'&&navigator.maxTouchPoints>0;
    $('steering').hidden=$('pedals').hidden=!buttons;
-   message(sim.race?'':buttons?'Maintiens GAZ pour démarrer':'Accélère avec ↑, Z ou W',2.4);
+   message(visiting?'Touche le volant, les boutons ou l’écran':sim.race?'':buttons?'Maintiens GAZ pour démarrer':'Accélère avec ↑, Z ou W',2.4);
    renderRace(0)
   }catch(e){console.error(e);$('loading').textContent='Démarrage impossible. '+e.message;$('loading').hidden=false}
  }))
 }
-$('launch').onclick=startGame;
+$('launch').onclick=()=>startGame();$('visit').onclick=()=>startGame(true);
 function resume(){if(!sim||sim.done)return;clearInput();paused=false;modalType='';$('modal').hidden=true;lastFrame=performance.now();audioStart()}
 function pauseGame(){
  if(!sim||paused||sim.done)return;paused=true;mute();dialog('pause','Pause');
- note(current().key+'   ·   '+route().name+'   ·   '+labels[pref.mode]);
+ note(current().key+'   ·   '+route().name+'   ·   '+labels[sim.params.mode]);
  const actions=note('','row');
- btn('Reprendre',resume,actions,'hot');btn('Recommencer',startGame,actions);btn('Retour au garage',home,actions);
- note('Freine jusqu’à l’arrêt pour passer en marche arrière. Glisse le doigt ou la souris sur la piste pour regarder autour de toi. C change la vue, V regarde derrière, R replace la voiture.');
+ btn('Reprendre',resume,actions,'hot');btn('Recommencer',()=>startGame(visiting),actions);btn('Commandes',()=>controlMenu(),actions);btn('Retour au garage',home,actions);
+ note('À l’arrêt, ouvre Commandes et sélectionne R pour reculer ou D pour avancer. Glisse le doigt ou la souris sur la piste pour regarder autour de toi. C change la vue, V regarde derrière, R replace la voiture.');
  note('Le guidage et la caméra de départ se choisissent au garage. Les tours coupés ou avec remise en piste ne comptent pas pour le record.');
  btn(pref.sound?'Couper le son':'Activer le son',()=>{$('sound').click();resume()},$('list'))
 }
@@ -258,15 +260,15 @@ function moveCar(m,obj,h){
  const p=sim.track.atS(obj.s,obj.d),yaw=obj.yaw||0;
  m.position.set(p.x,p.y+.024,p.z);
  m.rotation.order='YXZ';m.rotation.set(p.grade,-p.a-yaw,-clamp((obj.v**2)*p.k*.002,-.046,.046),'YXZ');
- m.userData.update(clamp((obj.turn||0)*.59+p.k*20,-1,1),obj.v,h,obj.decel||0)
+ m.userData.update(clamp((obj.turn||0)*.59+p.k*20,-1,1),obj.v,h,obj.decel||0,obj.control)
 }
 function renderRace(h){
  const {track:t,s,d,v,car}=sim,p=t.atS(s,d),a=p.a+sim.yaw,fx=Math.sin(a),fz=-Math.cos(a),
  driver=car.f1?0:-car.size[1]*.207,eyeH=car.f1?.87:car.size[2]*.795;
- const inside=view==='cockpit'&&!rearView,follow=view==='chase'&&!rearView,mirror=inside&&pref.mirror;
+ const inside=view==='cockpit'&&!rearView,follow=view==='chase'&&!rearView,mirror=inside&&sim.control.mirror;
  player.visible=follow;moveCar(player,sim,h);
  rivals.forEach((m,i)=>{const b=sim.bots[i];m.visible=Math.abs(mod(b.s-s+t.length/2,t.length)-t.length/2)<440;if(m.visible)moveCar(m,b,h)});
- if(!drag){angleX=ease(angleX,0,8,h);angleY=ease(angleY,0,7,h)}
+ if(!drag&&!(visiting&&Math.abs(v)<.2&&inside)){angleX=ease(angleX,0,8,h);angleY=ease(angleY,0,7,h)}
  if(follow){
   const z=car.size[0]*.61+3.45;
   camera.position.set(p.x-fx*z,p.y+car.size[2]+2.14-z*Math.sin(p.grade),p.z-fz*z);
@@ -278,6 +280,7 @@ function renderRace(h){
  }
  if(sim.hit>0)camera.position.y+=Math.sin(sim.time*74)*.031;
  stage.sky.position.copy(camera.position);
+ kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside);
  renderer.setViewport(0,0,width,height);renderer.setScissorTest(false);renderer.clear();renderer.render(stage.scene,camera);
  if(inside){
   renderer.clearDepth();interior.update(sim,camera,angleX,angleY);renderer.render(interior.scene,interior.eye)
@@ -285,17 +288,19 @@ function renderRace(h){
  $('mirror').hidden=!mirror;$('speedo').hidden=inside;
  if(mirror){
   const w=Math.round(width*.24),h=Math.round(height*.12),x=Math.round(width*.38),y=Math.round(height*.85);
-  rearCamera.aspect=w/h;rearCamera.updateProjectionMatrix();rearCamera.projectionMatrix.elements[0]*=-1;
+  rearCamera.fov=40;rearCamera.aspect=w/h;rearCamera.updateProjectionMatrix();rearCamera.projectionMatrix.elements[0]*=-1;
   rearCamera.position.set(p.x-fx*.69,p.y+eyeH+.14,p.z-fz*.69);
   rearCamera.rotation.set(-p.grade-.041,-a+Math.PI,0,'YXZ');
   renderer.setScissor(x,y,w,h);renderer.setViewport(x,y,w,h);renderer.setScissorTest(true);renderer.clear();
   renderer.render(stage.scene,rearCamera);renderer.setScissorTest(false);renderer.setViewport(0,0,width,height)
  }
+ const ctrl=sim.control;
+ $('signals').textContent=[!ctrl.on?'Contact coupé':'',ctrl.gear!=='D'?ctrl.gear:ctrl.parking?'(P)':'',ctrl.pulse?ctrl.ind===2?'◀  ▶':ctrl.ind===1?'▶':'◀':'',ctrl.lamp===2?'Pleins phares':ctrl.lamp?'Feux':'',ctrl.cruise?ctrl.target+' km/h':''].filter(Boolean).join('   ·   ');
  const lap=sim.completed+1;
- $('raceLap').textContent='Tour '+lap+(pref.mode==='free'?'':' / '+pref.laps)+(sim.badLap?'  ×':'');
+ $('raceLap').textContent='Tour '+lap+(sim.params.mode==='free'?'':' / '+pref.laps)+(sim.badLap?'  ×':'');
  $('time').textContent=clock(sim.lapTime);
  $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name;
- $('speed').textContent=Math.round(Math.abs(v)*3.6);$('gear').textContent=sim.gear;$('rpm').style.width=100*sim.rpm+'%';
+ $('speed').textContent=Math.round(Math.abs(v)*3.6);$('gear').textContent=gearLabel(sim);$('rpm').style.width=100*sim.rpm+'%';
  $('flash').textContent=sim.green<0?Math.ceil(-sim.green):sim.race&&sim.green<.69?'GO !':'';
  if(sim.completed>prevLap){
   prevLap=sim.completed;const lapInfo=sim.results.at(-1),record=getData(bestKey())||Infinity;

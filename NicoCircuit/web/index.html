@@ -6,7 +6,7 @@
 <body>
 <canvas id="world"></canvas>
 <main id="home">
- <header><div class="brand"><i></i><b>NICO</b> CIRCUIT</div><div class="tools"><button id="options" class="outline">Réglages</button><button id="sound" class="icon" aria-label="Son"></button></div></header>
+ <header><div class="brand"><i></i><b>NICO</b> CIRCUIT</div><div class="tools"><button id="visit" class="outline">Habitacle</button><button id="options" class="outline">Réglages</button><button id="sound" class="icon" aria-label="Son"></button></div></header>
  <section id="spec">
   <small id="brandName"></small><h1 id="carName"></h1>
   <div id="className"></div>
@@ -23,10 +23,10 @@
 </main>
 <section id="hud" hidden>
  <div id="info" class="glass"><small id="raceLap"></small><b id="time">0:00.000</b><em id="pos"></em></div>
- <div id="raceTools"><button id="camera" aria-label="Changer de vue"></button><button id="backLook" aria-label="Regarder derrière"></button><button id="reset" aria-label="Replacer sur la piste">↻</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
+ <div id="raceTools"><button id="controlsBtn" aria-label="Commandes du véhicule">Commandes</button><button id="camera" aria-label="Changer de vue"></button><button id="backLook" aria-label="Regarder derrière"></button><button id="reset" aria-label="Replacer sur la piste">↻</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
  <canvas id="mini" width="350" height="216"></canvas><div id="mirror"></div>
  <div id="speedo" class="glass"><div><b id="speed">0</b> <span>km/h</span> <strong id="gear">D</strong></div><div class="bar"><i id="rpm"></i></div></div>
- <div id="flash"></div><div id="notice"></div>
+ <div id="signals" class="glass"></div><div id="flash"></div><div id="notice"></div>
  <div id="steering" class="touch"><button data-key="left">◀</button><button data-key="right">▶</button></div>
  <div id="pedals" class="touch"><button data-key="brake">FREIN</button><button data-key="gas">GAZ</button></div>
 </section>

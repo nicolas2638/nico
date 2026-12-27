@@ -75,6 +75,7 @@ function shadow(parent,w,l){
  panel(parent,0,.026,0,w*1.72,l*1.52,texture).rotation.x=-A
 }
 function buildCar(car,paint,cheap=false){
+ if(!cheap&&!car.f1&&!car.name.includes('Cybertruck'))return detailedCar(car,paint)
  const root=new T.Group(),body=new Batch(),win=new Batch(),parts=new Batch(),lit=new Batch(),rear=new Batch(),wheels=[];
  const [L,W,H]=car.size,z=L/2,x=W/2,h=H,kind=car.shape,tesla=car.brand==='Tesla',byd=car.brand==='BYD',mini=car.brand==='MINI',cyber=car.name.includes('Cybertruck'),sport=kind==='R',truck=kind==='T',tall='CWUMTY'.includes(kind);
  const radius=car.f1?.36:Math.min(.425,h*.129+.164+(sport?.026:0)),axle=L*(sport?.326:truck?.334:.329);
