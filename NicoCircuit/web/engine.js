@@ -98,7 +98,7 @@ function buildTrack(data){
 }
 class Session{
  constructor(track,car,params){
-  this.track=track;this.car=car;this.dynamics=chassis(car);this.accelLong=0;this.accelLat=0;this.bodyPitch=0;this.bodyRoll=0;this.tireLoad=0;this.roadVibration=0;this.control=createControls(car);this.params={...params};this.sport=raceState07(car,params);this.limit=track.limits(car);
+  this.track=track;this.car=car;this.dynamics=chassis(car);this.accelLong=0;this.accelLat=0;this.bodyPitch=0;this.bodyRoll=0;this.tireLoad=0;this.roadVibration=0;this.control=createControls(car);this.params={...params};this.sport=raceState07(car,params);this.control.rain=this.sport.rainfall>.15;this.limit=track.limits(car);
   if(this.control.model==='Y'&&['dusk','night'].includes(params.light))this.control.night=true;
   this.race=params.mode==='race';this.time=0;this.completed=0;this.results=[];this.done=false;
   this.green=this.race?-3:0;this.s=this.race?-31:0;this.d=this.race?2.1:0;this.v=0;this.yaw=0;this.turn=0;

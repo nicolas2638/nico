@@ -1,7 +1,7 @@
 // Accessoires du véhicule, rendus dans le même espace que le circuit.
 function accessories(interior,stage){
- const beam=new T.SpotLight(0xfff4db,0,45,.48,.76,1.32);
- stage.scene.add(beam,beam.target);
+ const beams=[-1,1].map(side=>({side,beam:new T.SpotLight(0xfff4db,0,55,.48,.76,1.25)}));
+ for(const {beam} of beams)stage.scene.add(beam,beam.target);
  const target=interior.mirrors?.length?new T.WebGLRenderTarget(544,164,{depthBuffer:true}):null;
  if(target)for(const {mirror,d} of interior.mirrors){
   const pos=mirror.geometry.attributes.position,uv=mirror.geometry.attributes.uv;
@@ -56,10 +56,7 @@ function accessories(interior,stage){
  }
  function update(renderer,rear,p,a,eyeH,ctrl,inside){
   const fx=Math.sin(a),fz=-Math.cos(a);
-  const level=ctrl.highFlash?2:ctrl.lamp;beam.intensity=[0,560,1440][level];beam.angle=level===2?.37:.55;
-  beam.position.set(p.x+fx*2,p.y+.88,p.z+fz*2);
-  const reach=level===2?21:10;
-  beam.target.position.set(p.x+fx*reach,p.y+reach*Math.sin(p.grade),p.z+fz*reach);
+  const level=ctrl.highFlash?2:ctrl.lamp;for(const {side,beam} of beams){beam.intensity=[0,290,740][level];beam.angle=level===2?.34:.53;const dx=Math.cos(a)*side*.66,dz=Math.sin(a)*side*.66;beam.position.set(p.x+fx*2+dx,p.y+.76,p.z+fz*2+dz);const reach=level===2?27:13;beam.target.position.set(p.x+fx*reach+dx,p.y+reach*Math.sin(p.grade),p.z+fz*reach+dz)}
   stage.scene.fog.density=ctrl.rain?.0064:.0031;
   if(!inside)return;
   rain(ctrl);cameraFeed(renderer,p,a,eyeH,ctrl);

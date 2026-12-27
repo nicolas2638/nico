@@ -367,7 +367,7 @@ function renderRace(h){
  const lap=sim.completed+1;
  $('raceLap').textContent='Tour '+lap+(sim.params.mode==='free'?'':' / '+pref.laps)+(sim.badLap?'  ×':'');
  $('time').textContent=clock(sim.lapTime);
- $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name+' · '+Math.round(sim.tireLoad*100)+'% adhérence';
+ $('pos').textContent=sim.race?'Position '+sim.place+' / 6':t.data.name+' · '+Math.round(sim.tireLoad*100)+'% charge pneus';
  $('speed').textContent=Math.round(Math.abs(v)*3.6);$('gear').textContent=gearLabel(sim);$('rpm').style.width=100*sim.rpm+'%';
  $('flash').textContent=sim.green<0?Math.ceil(-sim.green):sim.race&&sim.green<.69?'GO !':'';
  if(sim.completed>prevLap){

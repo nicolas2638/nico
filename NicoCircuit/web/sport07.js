@@ -2,7 +2,7 @@
 const tyre07={soft:{grip:1.07,wear:1.6,wet:.54},medium:{grip:1,wear:1,wet:.63},hard:{grip:.96,wear:.65,wet:.69},wet:{grip:.91,wear:1.1,wet:1.12}};
 function raceState07(car,params={}){
  return {weather:params.weather||'dry',weatherClock:0,override:null,rainfall:params.weather==='rain'?1:0,water:params.weather==='rain'?.86:0,
-  tyre:'medium',tread:1,temp:70,damage:0,impact:0,hydro:0,energy:1,used:0,regen:0,
+  tyre:'medium',tread:1,temp:70,damage:0,impact:0,hydro:0,energy:model23(car)?.82:1,used:0,regen:0,
   fuelCapacity:car.ev?Math.max(32,car.shape==='Y'?75:60):car.f1?110:52,
   lapDistance:0,pitRequested:false,pitPhase:'none',pitElapsed:0,pitCount:0,nextTyre:'medium',pitMessage:'',manualGear:0,clutch:0};
 }
@@ -63,7 +63,7 @@ function command07(sim,key){
  const r=sim.sport;
  if(!r)return null;
  if(key==='dynamicWeather'){r.weather='dynamic';r.override=null;return 'Météo dynamique réactivée'}
- if(key==='weather'){r.override=sim.control.rain?0:1;sim.control.rain=!!r.override;return r.override?'Pluie forcée':'Temps sec forcé · piste encore humide'}
+ if(key==='weather'){r.override=sim.control.rain?0:1;sim.control.rain=!!r.override;if(r.override)r.rainfall=Math.max(.24,r.rainfall);return r.override?'Pluie forcée':'Temps sec forcé · piste encore humide'}
  if(key==='pitReset'){if(r.pitPhase==='service')return 'Recharge en cours';if(!r.pitRequested){r.pitRequested=true;r.pitPhase='none'}return 'Recharge demandée · baie des stands'}
  if(key==='requestPit'){
   if(r.pitPhase==='service')return 'Service en cours';
@@ -94,7 +94,7 @@ function botSport07(b,sim,h){
 const tyreLabels07={soft:'Tendres',medium:'Moyens',hard:'Durs',wet:'Pluie'};
 function sportHUD07(sim){
  const r=sim.sport;return [
-  (r.rainfall>.15?'PLUIE':r.water>.15?'HUMIDE':'SEC')+' · '+Math.round(r.water*100)+'% eau',
+  (sim.control.rain||r.rainfall>.15?'PLUIE':r.water>.15?'HUMIDE':'SEC')+' · '+Math.round(r.water*100)+'% eau',
   tyreLabels07[r.tyre]+' '+Math.round(r.tread*100)+'% · '+Math.round(r.temp)+'°C',
   (sim.car.ev?'Énergie':'Carburant')+' '+Math.round(r.energy*100)+'% · dégâts '+Math.round(r.damage*100)+'%',
   r.hydro>.12?'AQUAPLANAGE '+Math.round(r.hydro*100)+'%':r.pitPhase==='service'?'STANDS '+Math.max(0,5-r.pitElapsed).toFixed(1)+' s':r.pitMessage
@@ -107,14 +107,15 @@ function updateWorld07(stage,sim,camera,inside){
   stage.weatherMode=mode;
   stage.scene.background=night?new T.Color(0x071323):overcast?new T.Color(0x687987):stage.dayBackground;stage.sky.visible=!night&&!overcast&&stage.daySky;
   stage.scene.environment=night?null:stage.dayEnvironment;
+  for(const tree of stage.scene.children)if(tree.userData.foliage05)tree.material.color.setScalar(night?.095:overcast?.61:1);
  }
  // Wet tarmac: lower roughness and stronger environment reflection, not ray-traced puddles.
  stage.asphalt.roughness=mix(1,.27,r.water);stage.asphalt.envMapIntensity=mix(.055,.68,r.water);
  stage.asphalt.color.setScalar(mix(.76,.38,r.water));
  const horizon=night?0x101c32:dusk?0xc6a292:0xc1cfda;
  stage.scene.fog.color.setHex(horizon);stage.sun.color.setHex(night?0x929cc0:dusk?0xffc28e:0xfff4e3);
- stage.sun.intensity=(night?.035:dusk?1.72:2.27)*(1-.66*r.rainfall);
- if(stage.hemi)stage.hemi.intensity=(night?.13:dusk?.80:1.04)*(1-.55*r.rainfall);
+ stage.sun.intensity=(night?.20:dusk?1.72:2.27)*(1-.66*r.rainfall);
+ if(stage.hemi)stage.hemi.intensity=(night?.42:dusk?.80:1.04)*(1-.55*r.rainfall);
  if(typeof document==='undefined')return;
  const c=document.getElementById('rain07');
  if(!c)return;

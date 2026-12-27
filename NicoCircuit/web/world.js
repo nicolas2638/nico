@@ -126,22 +126,29 @@ function landscape(scene,track,grass,quality){
 }
 function woodlot(scene,trees,tex,photo=false,quality='auto'){
  if(!trees.length)return;
- const xyz=[],uv=[],colors=[];
+ const xyz=[],uv=[],colors=[],sideUV=[];
  for(const [x,y,z,h,phase,shade] of trees){
   for(let k=0;k<2;k++){
    const spread=photo?.68:.36;const dx=Math.cos(phase+A*k)*h*spread,dz=Math.sin(phase+A*k)*h*spread;
    const a=[x-dx,y,z-dz],b=[x+dx,y,z+dz],c=[x+dx,y+h,z+dz],d=[x-dx,y+h,z-dz];
    xyz.push(...a,...b,...c,...a,...c,...d);
    const tile=mod(Math.floor(phase*31.7)+k,6);const from=photo?(tile+.006)/6:0,to=photo?(tile+.994)/6:1;
-   uv.push(from,0,to,0,to,1,from,0,to,1,from,1);
+   uv.push(from,0,to,0,to,1,from,0,to,1,from,1);sideUV.push(0,0,1,0,1,1,0,0,1,1,0,1);
    for(let n=0;n<6;n++)colors.push(shade,shade,shade)
   }
  }
  const geom=new T.BufferGeometry();
- for(const [attr,arr,size] of [['position',xyz,3],['uv',uv,2],['color',colors,3]])geom.setAttribute(attr,new T.Float32BufferAttribute(arr,size));
+ for(const [attr,arr,size] of [['position',xyz,3],['uv',uv,2],['color',colors,3],['sideUV',sideUV,2]])geom.setAttribute(attr,new T.Float32BufferAttribute(arr,size));
  // Foliage cards use the authored leaf shading; their crossed planes are not
  // continuous geometry and should not receive Lambert shading without normals.
  const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide,alphaTest:photo?.46:.40,toneMapped:false}));
+ if(photo){
+  mesh.material.onBeforeCompile=shader=>{
+   shader.vertexShader='attribute vec2 sideUV; varying vec2 vTreeEdge;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvTreeEdge=sideUV;');
+   shader.fragmentShader='varying vec2 vTreeEdge;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`float edgeW=mix(.11,.20,smoothstep(.35,1.,vTreeEdge.y));float edge=smoothstep(0.,edgeW,min(vTreeEdge.x,1.-vTreeEdge.x));diffuseColor.a*=edge;\n#include <alphatest_fragment>`);
+  };
+  mesh.material.customProgramCacheKey=()=> 'treeEdge07';
+ }
  mesh.userData.foliage05=true;mesh.userData.photo06=photo;mesh.castShadow=quality==='high';scene.add(mesh)
 }
 function world(track,dusk,quality="auto"){
@@ -295,7 +302,7 @@ function world(track,dusk,quality="auto"){
  const bay=new Batch(),d=-w*.71;
  for(let s=54;s<82;s+=2){const p=atS(s,d,.042);bay.box(p.x,p.y,p.z,3.8,.019,2.1,0x235f91,-p.a,p.grade)}
  for(const s of [54,82]){const p=atS(s,d,.061);bay.box(p.x,p.y,p.z,3.8,.021,.22,0xc0e1ff,-p.a,p.grade)}
- const pBay=atS(68,-w-.1,1.3);
+ const pBay=atS(68,-w-1.6,2.1);bay.box(pBay.x,pBay.y-1.04,pBay.z,.11,2.1,.11,0x596568);
  const pitSign=sheet(512,128);pitSign.ctx.fillStyle='#174d77';pitSign.ctx.fillRect(0,0,512,128);pitSign.ctx.fillStyle='#ffffff';pitSign.ctx.font='bold 54px Arial';pitSign.ctx.textAlign='center';pitSign.ctx.fillText('PIT  60',256,83);
  panel(scene,pBay.x,pBay.y,pBay.z,2.8,.7,pitSign.texture).rotation.y=-pBay.a;
  bay.mesh(scene,'flat');
