@@ -21,7 +21,7 @@ const {chromium}=require("playwright-core");
   tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
   await tab.waitForFunction(()=>typeof room!=='undefined'&&photo06.ready&&room?.car);
-  assert(await tab.evaluate(()=>photo06.images.size===19&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
+  assert(await tab.evaluate(()=>photo06.images.size===68&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
   await tab.evaluate(()=>{graphics08.scale=.56;resize()});await snap('garage');
   const tapDash=async(key)=>{
    const pt=await tab.evaluate(k=>{
@@ -148,16 +148,35 @@ const {chromium}=require("playwright-core");
    for(const [key,name] of [['charger','Dodge Charger R/T 1970 · Dom'],['skyline','Nissan Skyline GT-R R34 · 2 Fast 2 Furious']]){
     await tab.click('#garage');await tab.fill('input[type="search"]',name);
     await tab.click('#list button:first-child');
-    assert(await tab.evaluate(k=>current().film===k&&room.car.userData.film10===k,key));
+    assert(await tab.evaluate(k=>current().film===k&&room.car.userData.film10===k&&room.car.userData.asset11===k,key));
     await tab.evaluate(()=>{paused=true;graphics08.enabled=false;graphics08.scale=1;resize();room.car.rotation.y=Math.PI+.64;renderer.clear();renderer.render(room.scene,room.eye)});
-    await snap('10-garage-'+key);
+    await snap('11-garage-'+key);
     await tab.evaluate(()=>{paused=false;pref.track=0;pref.quality='high';pref.mode='free';pref.light='day'});
     await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
     assert(await tab.evaluate(k=>sim.car.film===k&&interior.hits.some(m=>m.userData.key==='horn')&&stage.geo.hasPixels,key));
     await tab.evaluate(()=>{paused=true;graphics08.scale=1;resize();sim.s=1055;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;renderRace(0)});
-    await snap('10-cockpit-'+key);
-    await tab.evaluate(()=>{view='chase';renderRace(0)});await snap('10-exterieur-'+key);
+    await snap('11-cockpit-'+key);
+    await tab.evaluate(()=>{view='chase';renderRace(0)});await snap('11-exterieur-'+key);
     await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()});
+   }
+  }
+
+  if(!mobile){
+   for(const [key,name] of [['supra','Supra MK4 1994 · Brian'],['rx7','RX-7 FD 1993 · Dom'],['z350','350Z 2003 · DK'],['mustang','Mustang 1967 · Sean'],['challenge','Challenger SRT Demon 2018'],['lykan','Lykan HyperSport'],['nsx','NSX 1990 · inspirée']]){
+    await tab.click('#garage');await tab.fill('input[type="search"]',name);
+    await tab.click('#list button:first-child');
+    assert(await tab.evaluate(k=>room.car.userData.asset11===k&&room.car.userData.wheels11.length===4,key),'Maillage dédié '+key);
+    await tab.evaluate(()=>{paused=true;graphics08.enabled=false;graphics08.scale=1;resize();room.car.rotation.y=Math.PI+.64;renderer.clear();renderer.render(room.scene,room.eye)});
+    await snap('11-garage-'+key);
+    await tab.evaluate(()=>{paused=false;graphics08.enabled=true;graphics08.scale=.56;resize();lastFrame=performance.now()});
+    if(key==='mustang'){
+     await tab.evaluate(()=>{pref.track=0;pref.mode='free';pref.light='day'});
+     await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+     await tab.evaluate(()=>{paused=true;graphics08.enabled=false;graphics08.scale=1;resize();sim.s=1055;sim.v=24;sim.time=10;view='source';renderRace(0)});
+     assert(await tab.evaluate(()=>player.visible&&player.userData.asset11==='mustang'&&player.userData.sourceCabinLight11.visible));
+     await snap('11-interieur-source-mustang');
+     await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()});
+    }
    }
   }
   assert.deepEqual(errors,[]);

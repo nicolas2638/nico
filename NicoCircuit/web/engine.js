@@ -21,7 +21,7 @@ function chassis(car){
  const baseMass={M:1320,U:1580,C:1400,R:1460,S:1750,W:1830,Y:2000,T:2440,F:800}[shape];
  const mass=override.mass??Math.round(baseMass+(car.ev&&shape!=='F'?130:0)+(car.id%91-45));
  const wheelbase=override.wheelbase??car.size[0]*(car.f1?.66:shape==='R'?.59:.61);
- const drive=override.drive??(car.f1?'RWD':/Model Y Grande Autonomie|Performance|ALL4|AWD|4MATIC|Plaid|Quattro|GT-R|Evolution|Impreza|Cybertruck|Model X/.test(car.name)?'AWD':/Tesla/.test(car.brand)||shape==='R'||shape==='S'&&rank>=2?'RWD':'FWD');
+ const drive=override.drive??car.drive11??(car.f1?'RWD':/Model Y Grande Autonomie|Performance|ALL4|AWD|4MATIC|Plaid|Quattro|GT-R|Evolution|Impreza|Cybertruck|Model X/.test(car.name)?'AWD':/Tesla/.test(car.brand)||shape==='R'||shape==='S'&&rank>=2?'RWD':'FWD');
  const mu=car.f1?1.57:clamp(car.grip/G*.86,.78,1.30);
  const cda=car.f1?1.05:({M:.64,U:.77,C:.65,R:.65,S:.62,W:.72,Y:.83,T:1.04}[shape]||.7);
  const cg=car.f1?.29:car.ev?.43:/[YUT]/.test(shape)?.68:.52;

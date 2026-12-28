@@ -91,3 +91,68 @@ for(const data of [
 ]){
  const key=data.brand+' '+data.name;cars.push({...data,key,id:seedFor(key),f1:false,ev:false});
 }
+
+// Verified artist-authored, model-specific exterior assets. Never reuse a
+// different generation to claim it is the requested vehicle.
+const exactMeshes11=[
+ ['Nissan','Skyline GT-R R34','skyline'],['Toyota','Supra MK4','supra'],
+ ['Mazda','RX-7','rx7'],['Nissan','350Z','z350']
+];
+for(const [brand,name,mesh11] of exactMeshes11){const c=cars.find(c=>c.brand===brand&&c.name===name);if(c)c.mesh11=mesh11}
+cars[789].mesh11='charger';cars[789].cinema11=true;
+cars[790].mesh11='skyline';cars[790].cinema11=true;
+// Add playable movie-inspired variants, with an explicit graphics-quality
+// badge distinguishing verified base mesh from provisional reconstruction.
+// All estimates are game parameters; a model of the base vehicle is not a film scan.
+const movies11=[
+ ['Toyota','Supra MK4 1994 · Brian (F1)',3,[4.51,1.81,1.275],250,4.7,'supra','#f17d08'],
+ ['Mazda','RX-7 FD 1993 · Dom (F1)',3,[4.28,1.76,1.23],250,5.1,'rx7','#b61b1a'],
+ ['Mitsubishi','Eclipse GSX 1995 · Brian (F1)',2,[4.37,1.735,1.33],225,6.0,null,'#8bd129'],
+ ['Honda','Civic EJ1 1993 · F1',2,[4.39,1.70,1.35],205,7.3,null,'#15171a'],
+ ['Volkswagen','Jetta A3 1995 · Jesse (F1)',2,[4.38,1.70,1.42],210,7.2,null,'#eeeeee','S'],
+ ['Honda','S2000 2000 · Johnny Tran (F1)',2,[4.13,1.75,1.29],240,6.0,null,'#11161b'],
+ ['Mitsubishi','Lancer Evolution VII · Brian (F2)',3,[4.46,1.77,1.45],245,5.3,null,'#eae33d','S'],
+ ['Mitsubishi','Eclipse Spyder 2003 · Roman (F2)',2,[4.49,1.75,1.33],220,6.4,null,'#a13db7'],
+ ['Honda','S2000 2001 · Suki (F2)',2,[4.13,1.75,1.29],240,6.0,null,'#e33d9e'],
+ ['Toyota','Supra MK4 1993 · Slap Jack (F2)',3,[4.51,1.81,1.275],250,4.9,'supra','#dcb62f'],
+ ['Yenko Chevrolet','Camaro SYC 1969 · Brian (F2)',3,[4.69,1.88,1.31],227,5.5,null,'#1d5eaa'],
+ ['Dodge','Challenger R/T 1970 · Roman (F2)',3,[4.86,1.93,1.28],220,5.9,null,'#d05a20'],
+ ['Mazda','RX-7 FD · Han (livrée inspirée) (Tokyo Drift)',3,[4.28,1.92,1.23],250,5.3,'rx7','#e98313'],
+ ['Nissan','350Z 2003 · DK (Tokyo Drift)',3,[4.31,1.82,1.32],250,5.4,'z350','#16191a'],
+ ['Nissan','Silvia S15 · Mona Lisa (Tokyo Drift)',3,[4.45,1.695,1.28],240,5.7,null,'#24629d'],
+ ['Ford','Mustang 1967 · Sean (Tokyo Drift)',3,[4.74,1.8,1.32],225,5.5,'mustang','#454b43'],
+ ['Plymouth','Road Runner 1970 · Dom (Tokyo Drift)',3,[5.17,1.94,1.36],222,5.8,null,'#151619'],
+ ['Buick','Grand National 1987 · Dom (F4)',3,[5.10,1.84,1.38],220,5.5,null,'#151619'],
+ ['Subaru','Impreza WRX STI 2009 · Brian (F4)',3,[4.42,1.8,1.475],250,5.2,null,'#b9bdbe','C'],
+ ['Dodge','Charger SRT8 2011 · Fast Five',3,[5.08,1.91,1.48],260,4.8,null,'#15171a','S'],
+ ['Ford','GT40 1966 · Fast Five',4,[4.06,1.78,1.02],300,4.3,null,'#2865a1'],
+ ['Honda','NSX 1990 · inspirée de la saga',3,[4.43,1.81,1.17],270,5.6,'nsx','#e22928'],
+ ['Dodge','Charger Daytona 1969 · Dom (F6)',3,[5.77,1.95,1.35],260,5.3,null,'#a02231'],
+ ['Ford','Escort RS1600 1970 · Brian (F6)',2,[3.98,1.57,1.38],195,7.2,null,'#3b75b6','C'],
+ ['Jensen','Interceptor 1971 · Letty (F6)',3,[4.78,1.75,1.34],225,6.4,null,'#5b5c60'],
+ ['W Motors','Lykan HyperSport · Furious 7',4,[4.48,1.94,1.17],380,2.9,'lykan','#ab2525'],
+ ['Dodge','Challenger SRT Demon 2018 · F8',4,[5.02,1.99,1.46],270,2.5,'challenge','#b82224'],
+ ['Lamborghini','Murciélago · Roman (F8)',4,[4.61,2.06,1.14],330,3.4,null,'#ee921b'],
+ ['Toyota','Supra MK4 blanche · Brian (F7)',3,[4.51,1.81,1.275],250,4.9,'supra','#e8e8e7'],
+ ['Dodge','Charger 1968 · Dom (F9)',3,[5.28,1.95,1.35],260,4.5,null,'#191a1d'],
+ ['Toyota','GR Supra A90 · Han (F9)',3,[4.38,1.85,1.29],250,4.4,null,'#f28a11'],
+ ['Nissan','Skyline GT-R R34 bleue · F4',3,[4.60,1.78,1.36],260,4.9,'skyline','#164aaa'],
+ ['Dodge','Charger SRT Hellcat · Fast X',4,[5.1,1.99,1.48],315,3.8,null,'#1a1b1b','S'],
+ ['Alfa Romeo','Giulia GTAm · Fast X',3,[4.64,1.92,1.43],300,3.6,null,'#bd2628','S'],
+ ['Chevrolet','Impala 1966 · Dante (Fast X)',3,[5.42,1.99,1.44],220,6.5,null,'#b778aa','S'],
+ ['Chevrolet','Corvette Grand Sport 1963 · Fast Five',3,[4.46,1.80,1.18],250,4.9,null,'#a5bacd'],
+ ['Koenigsegg','CCXR Special Edition 2009 · Roman (F5)',4,[4.29,1.996,1.12],400,3.0,null,'#17171b'],
+ ['Lexus','LFA 2012 · Han (F5)',4,[4.51,1.895,1.22],325,3.7,null,'#eeeeee'],
+ ['Nissan','GT-R R35 2010 · Brian (F5)',4,[4.65,1.895,1.37],310,3.3,null,'#24538c'],
+ ['Porsche','911 Carrera 996 · Fast Five',3,[4.43,1.77,1.30],285,5.3,null,'#b2b4b8'],
+ ['De Tomaso','Pantera 1971 · Fast Five',3,[4.27,1.83,1.11],250,5.5,null,'#e1ba33'],
+ ['Acura','NSX 2003 · Mia (F5)',3,[4.43,1.81,1.17],270,5.6,null,'#efefed'],
+ ['McLaren','720S 2018 · Shaw (Hobbs & Shaw)',4,[4.54,1.93,1.20],341,2.9,null,'#27394f'],
+ ['Jeep','Gladiator 2020 · Hobbs & Shaw',2,[5.54,1.88,1.89],185,8.0,null,'#393c35','T'],
+ ['Jeep','Gladiator 2020 · F9',2,[5.54,1.88,1.89],185,8.0,null,'#2d3430','T']
+];
+for(const [brand,name,rank,size,vmax,zero,mesh11,filmPaint,shape='R'] of movies11){
+ const key=brand+' '+name,id=seedFor(key),grip=rank===4?15:rank===3?12.4:11;
+ const drive11=/GSX|Evolution|Impreza|GT-R R[35]|Gladiator|Murciélago/.test(name)?'AWD':/Civic|Jetta|Eclipse Spyder/.test(name)?'FWD':'RWD';
+ cars.push({brand,name,rank,size,vmax,zero,key,id,shape,grip,brake:grip,f1:false,ev:false,mesh11,filmPaint,cinema11:true,drive11});
+}

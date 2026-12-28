@@ -1,0 +1,101 @@
+[
+  {
+    "key": "charger",
+    "title": "Dodge Charger RT_Low Poly",
+    "author": "BedoyaCamilo",
+    "source": "https://sketchfab.com/3d-models/dodge-charger-rt-low-poly-2f2d42abdc424940aef478e62933b7a4",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-062/2f2d42abdc424940aef478e62933b7a4.glb",
+    "originalSHA256": "945e52fb1acb6335b51267e6609c9014200137e4a8d4fbecd339eaa2fc439f6e",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "skyline",
+    "title": "Nissan Skyline R34 GT-R",
+    "author": "Lexyc16",
+    "source": "https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-126/ff8fb2251dfa4bb9979e7022c5a6666c.glb",
+    "originalSHA256": "4436c0faad3892e6250856eff6b60dfbca7ee1e8b2e3b6336a6c4c2f6834a1b7",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "supra",
+    "title": "Toyota Supra Mk4",
+    "author": "ironknight130302",
+    "source": "https://sketchfab.com/3d-models/toyota-supra-mk4-7bb418cfb0b0415d9088bbe0e1599335",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-053/7bb418cfb0b0415d9088bbe0e1599335.glb",
+    "originalSHA256": "f38f916a39e8206c4a729d5631e0ebc5f6d566261cecd7190094640c16fd0757",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "rx7",
+    "title": "Mazda RX-7 FD",
+    "author": "Lexyc16",
+    "source": "https://sketchfab.com/3d-models/mazda-rx-7-fd-d35ff630df614771b82e7b2f59035b1e",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-000/d35ff630df614771b82e7b2f59035b1e.glb",
+    "originalSHA256": "b40ae6b0f60aca70509188c3c844ae80418d94729cb789b14e2ce887c06948a0",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "z350",
+    "title": "Nissan 350z tuned",
+    "author": "SDC PERFORMANCE™️",
+    "source": "https://sketchfab.com/3d-models/nissan-350z-tuned-cb58159c4e3f430aa34cd2757b577110",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-136/cb58159c4e3f430aa34cd2757b577110.glb",
+    "originalSHA256": "ab40d72fa94139f601310c03918dd3dd6783642535dd9cd1b8c13d4fc01f6971",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "challenge",
+    "title": "dodge challenger demon  (FREE MODEL)",
+    "author": "javadbayat",
+    "source": "https://sketchfab.com/3d-models/dodge-challenger-demon-free-model-c91bea8c7d114555a0d5ca400dc17db6",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-070/c91bea8c7d114555a0d5ca400dc17db6.glb",
+    "originalSHA256": "e6ed47d2ac3e3148f10d297629ddbcff8cf404501242e03ce2910e28316d6ec3",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "mustang",
+    "title": "'67 Mustang",
+    "author": "Nick Broad",
+    "source": "https://sketchfab.com/3d-models/67-mustang-e06683c225c24937bb0dab09a17840da",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-068/e06683c225c24937bb0dab09a17840da.glb",
+    "originalSHA256": "27aeec65e4fa242fce1b4eda9f79a9c48af3628c88a0ee016f479d3de51fa945",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "nsx",
+    "title": "Honda NSX 1990",
+    "author": "Lexyc16",
+    "source": "https://sketchfab.com/3d-models/honda-nsx-1990-1cc15628a00a4739a6b6c01128927c8d",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-009/1cc15628a00a4739a6b6c01128927c8d.glb",
+    "originalSHA256": "16828f079ff8581ed716b1cb5253d27cdaf35cbf95116fa11fbf628d1f44f379",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  },
+  {
+    "key": "lykan",
+    "title": "lykan hypersports car",
+    "author": "shindedhirendra780",
+    "source": "https://sketchfab.com/3d-models/lykan-hypersports-car-231de71589a04c3387eb99d8284b1609",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-089/231de71589a04c3387eb99d8284b1609.glb",
+    "originalSHA256": "33e2cf505fa1d02c676dfbea074f53f0660ad5da7c1b89cba2284215097b97dd",
+    "description": "Maillage et matériaux de la voiture de base; décimation, normalisation des axes et échelle, séparation et animation des roues, compression, conversion des textures et certaines peintures cinéma par Nico Circuit. Aucun scan officiel des voitures du film."
+  }
+]

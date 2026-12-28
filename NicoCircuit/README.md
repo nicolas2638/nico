@@ -1,6 +1,6 @@
-# Nico Circuit 1.0.0 TEST
+# Nico Circuit 1.1.1 TEST
 
-Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 791 entrées, variantes et concepts compris. La carrosserie est paramétrique. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 836 entrées, variantes et concepts compris. Neuf maillages automobiles dédiés servent plusieurs variantes ; les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
 ## Version 1.0 – Spa réel géoréférencé et voitures de cinéma
 - Image aérienne réelle SPW Orthophotos 2024, emprise complète de Spa (les coordonnées de la ligne centrale MIT ont été superposées et vérifiées). Texture aérienne uniquement sur le paysage distant ; zones de dégagement approximées par classes de couleur, forêt placée suivant les zones arborées détectées. Altitude de sol SPW existante (88 points), maillage extérieur encore interpolé, largeur/banking/ponts et structures non relevés. Toutes ressources hors ligne. Photo aérienne CC BY 4.0, crédit LICENCES.txt.
@@ -89,3 +89,12 @@ Windows x64 utilise Microsoft Edge WebView2 Runtime. Si le moteur ne se lance pa
 Dans NicoCircuit, lancer `python3 tools/pack.py`. Le résultat dans `build/index.html` se joue hors ligne dans un navigateur moderne avec WebGL. Sous macOS avec Xcode, lancer `bash ios/build.sh`. Sous Windows avec Visual Studio C++ x64, Windows SDK et NuGet, exécuter `./windows/build.ps1` dans PowerShell. Le fichier de workflow est limité à la branche de test. Aucune clé requise.
 
 Tracés et Three.js sous licence MIT, références dans LICENCES.txt. Le jeu n’est affilié à aucun constructeur, écurie ou championnat.
+
+## 1.1 — voitures 3D dédiées et garage cinéma
+
+- 9 modèles d'artistes en CC BY 4.0, optimisés pour exécution hors ligne : Charger 1970, R34, Supra MK4, RX-7 FD, 350Z, Challenger Demon, Mustang 1967, NSX 1990 et Lykan HyperSport. La géométrie de base est spécifique à chaque modèle. Les livrées des films sont des adaptations, pas des répliques d'accessoires ou de carrosserie garanties.
+- 45 variantes ajoutées de F1 à Fast X ; recherche « Fast Furious » dans le garage. Les entrées non dotées de maillage d'artiste affichent « Cinéma · provisoire ». 836 entrées au total. Neuf maillages couvrent plusieurs variantes de ces mêmes modèles et non 836 maillages uniques.
+- Roues réellement séparées et animées, matériaux PBR, reflet HDR, détails sources conservés. Triangles quantifiés et comprimés localement, pas de téléchargement en jeu ni de service payant.
+- L'habitacle interactif existant reste simulé. Une vue supplémentaire du maillage source (sans instrumentation source interactive) est accessible en faisant défiler les caméras pour la Mustang 1967.
+- La compatibilité avec ton iPhone et ton volant PXN V99 dépend de tests physiques. Les mesures de FPS dans les émulateurs et captures ne garantissent pas les 120 i/s réelles.
+- Voir LICENCES.txt et data/car11-provenance.json pour les auteurs, URL, licences et SHA-256 des fichiers d'origine.

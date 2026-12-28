@@ -75,7 +75,7 @@ class Batch{
  }
 }
 function dispose(root){
- root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const k of ['map','normalMap','roughnessMap','bumpMap'])if(o.material[k])o.material[k].dispose();o.material.dispose()}});
+ root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','bumpMap'])if(o.material[k])o.material[k].dispose();o.material.dispose()}});
  if(root.background?.isTexture)root.background.dispose();
  root.removeFromParent()
 }
@@ -92,6 +92,7 @@ function shadow(parent,w,l){
  panel(parent,0,.026,0,w*1.72,l*1.52,texture).rotation.x=-A
 }
 function buildCar(car,paint,cheap=false){
+ if(car.mesh11&&!cheap){const detail=importCar11(car,paint);if(detail)return detail}
  if(car.film&&!cheap)return filmCar10(car,paint);
  if(!cheap&&!car.f1&&!car.name.includes('Cybertruck'))return detailedCar(car,paint)
  const root=new T.Group(),body=new Batch(),win=new Batch(),parts=new Batch(),lit=new Batch(),rear=new Batch(),wheels=[];
