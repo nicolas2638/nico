@@ -95,7 +95,7 @@ const {chromium}=require("playwright-core");
    await tab.evaluate(()=>{sim.s=1000;sim.v=30;sim.time=6;paused=true;renderRace(0)});
    await snap('spa-raidillon');
    await tab.evaluate(()=>{pref.quality='ultra';graphics08.scale=1;graphics08.enabled=false;resize();stage.forest.update(camera,1,true);renderRace(0)});
-   assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('08-ultra-native');
+   assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('09-ultra-native');
    await tab.evaluate(()=>{pref.quality='auto';graphics08.scale=.56;graphics08.enabled=true;resize()});
    await tab.evaluate(()=>{sim.s=120;sim.v=38;paused=false;renderRace(0)});
    await tab.evaluate(()=>{
@@ -112,7 +112,11 @@ const {chromium}=require("playwright-core");
      Object.assign(pref,{car:id,track,paint,mode:'free',sound:false,light:name.includes('Plaid')?'dusk':'day'});displayHome();return true
     },[model,trackNo,paintNo]);
     if(!found)continue;
-    if(key==='tesla')await snap('garage-'+key);
+    if(key==='tesla'||key==='dolphin'){
+     await tab.evaluate(()=>{paused=true;graphics08.scale=1;resize();room.car.rotation.y=Math.PI+.64;renderer.clear();renderer.render(room.scene,room.eye)});
+     await snap('garage-'+key);
+     await tab.evaluate(()=>{paused=false;lastFrame=performance.now()})
+    }
     await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
     await tab.evaluate(()=>{
      sim.green=1;sim.s=42;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;
@@ -134,6 +138,7 @@ const {chromium}=require("playwright-core");
     if(key==='dolphin'){
      await tab.evaluate(()=>{sim.control.rotated=true;sim.control.rotateAngle=1;sim.control.elapsed+=1;renderRace(0)});
      /* écran vertical validé */
+     await tab.evaluate(()=>{view='chase';graphics08.scale=1;resize();renderRace(0)});await snap('09-dolphin-exterieur');
     }
     await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()})
    }

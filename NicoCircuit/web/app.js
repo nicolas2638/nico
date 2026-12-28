@@ -118,7 +118,7 @@ function picker(isCar){
 $('garage').onclick=()=>picker(true);$('chooseTrack').onclick=()=>picker(false);
 function group(title,key,values){
  const row=note('','row'),h=document.createElement('h3');h.textContent=title;row.append(h);
- values.forEach(([val,label])=>btn(label,()=>{pref[key]=val;save();for(const b of row.querySelectorAll('button'))b.classList.remove('chosen');row.children[values.findIndex(v=>v[0]===val)+1].classList.add('chosen');if(key==='quality'||key==='fpsTarget'){graphics08.scale=1;graphics08.avg=1000/(Number(pref.fpsTarget)||60);resize();}if(!sim)displayHome(false)},row,pref[key]===val?'chosen':''))
+ values.forEach(([val,label])=>btn(label,()=>{pref[key]=val;save();for(const b of row.querySelectorAll('button'))b.classList.remove('chosen');row.children[values.findIndex(v=>v[0]===val)+1].classList.add('chosen');if(key==='quality'||key==='fpsTarget'){graphics08.scale=1;graphics08.avg=1000/(Number(pref.fpsTarget)||60);graphics08.jitter=0;graphics08.renderCredit=0;graphics08.renderLast=0;resize();}if(!sim)displayHome(false)},row,pref[key]===val?'chosen':''))
 }
 const menu=(title,key,values)=>group(title,key,values.split(' ').map(k=>[k,labels[k]]));
 function settings(event){
@@ -130,7 +130,7 @@ function settings(event){
   note('Guidé centre la voiture et freine avant les virages. Utilise les flèches pour dépasser. Sport suit les courbes et te laisse gérer le freinage et la trajectoire. Manuel te laisse tout piloter.');
   btn('Valider',dismiss,$('list'),'hot')
  }else{
-  menu('Caméra de départ','view','cockpit chase hood');btn('Volant PXN V99 · calibration Windows',wheelMenu07,$('list'),'hot');menu('Qualité 3D','quality','auto eco high ultra');group('Fluidité cible','fpsTarget',[[30,'30 i/s'],[60,'60 i/s'],[120,'120 i/s (si possible)']]);group('Affichage performances','showPerf',[[true,'Oui'],[false,'Non']]);note('Ultra utilise la définition native jusqu’à la limite du GPU. La résolution et la densité de végétation s’adaptent à la fluidité et à la température iPhone; 120 i/s est une cible, pas une garantie.');
+  menu('Caméra de départ','view','cockpit chase hood');btn('Volant PXN V99 · calibration Windows',wheelMenu07,$('list'),'hot');menu('Qualité 3D','quality','auto eco high ultra');group('Fluidité cible','fpsTarget',[[30,'30 i/s'],[60,'60 i/s'],[120,'120 i/s (si possible)']]);group('Affichage performances','showPerf',[[true,'Oui'],[false,'Non']]);note('Ultra privilégie la résolution native. La cadence est limitée à 30, 60 ou 120 i/s selon le choix; le WebView et le GPU peuvent fournir moins. Une cadence stable à 60 n’entraîne plus une baisse inutile si 120 est choisi. La température réduit toujours la charge.');
   group('Touches à l’écran','touch',[['auto','Auto'],['yes','Oui'],['no','Non']]);
   group('Rétroviseurs','mirror',[[true,'Oui'],[false,'Non']]);
   note('Flèches, ZQSD ou WASD pour piloter. O ouvre les commandes. À l’arrêt, sélectionne R puis accélère pour reculer. Les touches 1 à 4 sélectionnent P, R, N et D. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
@@ -358,7 +358,7 @@ function renderRace(h){
   renderer.render(stage.scene,rearCamera);renderer.setScissorTest(false);renderer.setViewport(0,0,width,height)
  }
  const ctrl=sim.control;
- $('perf08').hidden=!pref.showPerf;$('perf08').textContent=Math.round(graphics08.fps)+' i/s · '+Math.round(renderer.domElement.width)+'×'+Math.round(renderer.domElement.height)+' · '+(stage.forest?.counts.reduce((a,b)=>a+b,0)||0)+' arbres 3D'+(graphics08.thermal>=2?' · chaleur':'');
+ $('perf08').hidden=!pref.showPerf;$('perf08').textContent=Math.round(graphics08.fps)+' i/s · '+Math.round(renderer.domElement.width)+'×'+Math.round(renderer.domElement.height)+' · '+(stage.forest?.counts.reduce((a,b)=>a+b,0)||0)+' arbres 3D'+(graphics08.thermal>=2?' · chaleur':'')+(pref.fpsTarget===120&&graphics08.effectiveTarget===60?' · cadence 60 stable':'');
  $('raceStatus').textContent=sportHUD07(sim).join('  ·  ');
  $('raceStatus').classList.toggle('danger',sim.sport.hydro>.12||sim.sport.damage>.4);
  $('pitBtn').textContent=sim.sport.pitRequested?'Annuler stands':'Stands';$('pitBtn').disabled=sim.sport.pitPhase==='service';
@@ -381,17 +381,24 @@ function renderRace(h){
 }
 function frame(now){
  const rawMs=now-lastFrame,h=clamp(rawMs/1000,0,.1);lastFrame=now;
- if(!paused&&sim&&tune08(now,rawMs)){resize();stage?.forest?.update(camera,graphics08.scale,true)}
  if(!paused){
+  // Keep the 120 Hz physics clock independent of drawn frames and preserve controls.
+  const due=frameDue09(graphics08,rawMs,Number(pref.fpsTarget)||60);
   if(sim){
    const input=inputs();if(sim.control.focus&&input.gas)zoomCabin(0);carry+=h;while(carry>=1/120){sim.tick(1/120,input);carry-=1/120}
-   renderRace(h);soundFX()
-  }else if(room){
+   if(due){
+    const elapsed=graphics08.renderLast?now-graphics08.renderLast:rawMs;graphics08.renderLast=now;
+    if(tune08(now,elapsed)){resize();stage?.forest?.update(camera,graphics08.scale,true)}
+    renderRace(clamp(elapsed/1000,0,.1));
+   }
+   soundFX()
+  }else if(room&&due){
+   graphics08.renderLast=now;
    if(!drag){galleryAngle+=spin;spin*=.92}
    room.car.rotation.y=galleryAngle+Math.PI;
    renderer.clear();renderer.render(room.scene,room.eye)
   }
- }
+ }else{graphics08.renderLast=0;graphics08.renderCredit=0}
  requestAnimationFrame(frame)
 }
 $('launch').disabled=$('visit').disabled=true;$('loading').hidden=false;$('loading').textContent='Chargement des textures…';

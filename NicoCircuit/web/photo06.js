@@ -46,7 +46,7 @@ function grassGeometry06(mesh,quality){
  const g=mesh.geometry,p=g.attributes.position,uv=[];
  for(let i=0;i<p.count;i++)uv.push(p.getX(i)/3.2,p.getZ(i)/3.2);
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
- mesh.material.dispose();mesh.material=photoMaterial06('grass',{color:0xbac6ae,normal:quality==='eco'?0:.32,env:.13});
+ mesh.material.dispose();mesh.material=roadPatina09(photoMaterial06('grass',{color:0xc2c9b3,normal:quality==='eco'?0:.42,env:.13}),true);
  mesh.receiveShadow=true;return mesh;
 }
 function dynamicShadow06(sun,quality){

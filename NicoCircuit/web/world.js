@@ -185,16 +185,17 @@ function world(track,dusk,quality="auto"){
    const a=grid.get(c+i*10000+j);if(a&&a.some(v=>(v.x-p.x)**2+(v.z-p.z)**2<min*min))return false
   }return true
  }
- const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.25,env:.055,physical:true});asphalt.specularIntensity=.32;
+ const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.25,env:.055,physical:true});asphalt.specularIntensity=.32;roadPatina09(asphalt);
  const terrainHeight=landscape(scene,track,grass,quality);
  const roadXYZ=[],roadUV=[],forestPoints=[];
+ const fenceMat=new T.MeshLambertMaterial({map:fenceTexture09(),side:T.DoubleSide,alphaTest:.39,depthWrite:true});
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
  const roadPoint=(p,d,i)=>{roadXYZ.push(...pt(p,d));roadUV.push(d/2.5,i*step/2.5)};
  const board=city?w+1.6:w+4.05;
- const curbRed=id==='it-1922'?0x218b54:id==='nl-1948'?0xc84624:0xd32739;
+ const curbRed=id==='it-1922'?0x218b54:id==='nl-1948'?0xc84624:0xb63336;
  const foliageTex=spa?photoTexture06('trees.webp',false,1,1,false):foliage(id==='at-1969'||id==='de-1927');
  for(let block=0;block<n;block+=68){
-  const b=new Batch(),l=new Batch(),crowd=new Batch(),ambientShade=new Batch(),green=new Batch(),trees=[];
+  const b=new Batch(),l=new Batch(),crowd=new Batch(),ambientShade=new Batch(),green=new Batch(),trees=[],fence={xyz:[],uv:[]};
   const box=(s,d,y,dx,dy,dz,col)=>{
    const p=atS(s,d,y);b.box(p.x,p.y,p.z,dx,dy,dz,col,-p.a,p.grade)
   };
@@ -211,8 +212,15 @@ function world(track,dusk,quality="auto"){
     band(a*(w-.315),a*(w-.128),.022,.022,white,l);
     band(a*(w+.98),a*(w+1.38),.052,.044,0x293329,ambientShade);
     const bending=Math.max(p.sharp,at(i+3).sharp,at(i-3).sharp)>.0017;
-    band(a*w,a*(w+.98),0,bending?.063:.018,bending?(i%2?0xf9f4e7:curbRed):0x55575c);
-    const runoff=city?0x8e929b:p.sharp>.003?(id==='fr-1969'?(i%4<2?0x35578e:0xa94445):id==='it-1922'||id==='gb-1948'?0xb3a38b:0x368879):grass;
+    if(bending){
+     const nK=Math.max(2,Math.ceil(step/.84));
+     for(let k=0;k<nK;k++){
+      const s0=k/nK,s1=(k+1)/nK,col=((i*nK+k)%2)?0xe8e5d7:curbRed;
+      const interp=(t,d,h)=>{const u=pt(p,d,h),v=pt(q,d,h);return u.map((x,j)=>mix(x,v[j],t))};
+      for(const [d0,d1,h0,h1] of [[w,w+.20,.002,.052],[w+.20,w+.82,.052,.061],[w+.82,w+.98,.061,.012]])b.quad(interp(s0,a*d0,h0),interp(s1,a*d0,h0),interp(s1,a*d1,h1),interp(s0,a*d1,h1),col)
+     }
+    }else band(a*w,a*(w+.98),0,.018,0x55575c);
+    const runoff=city?0x8e929b:p.sharp>.003?(id==='fr-1969'?(i%4<2?0x35578e:0xa94445):id==='it-1922'||id==='gb-1948'?0xb3a38b:0x4d8170):grass;
     band(a*(w+.98),a*(board+.45),.048,-.061,runoff,runoff===grass&&!sand&&!city?green:b);
     const bridge=isSuzuka&&s>4550&&s<4850;
     if(!bridge){
@@ -234,7 +242,8 @@ function world(track,dusk,quality="auto"){
     if(city||s<340||s>length-158||i%120<33){
      const top=2.84;
      if(i%2===0)box(s,a*board,1.85,.077,2.1,.09,0x3f4a54);
-     for(const y of [1.32,1.88,2.51,top])band(a*board,a*board,y,y+.031,0x586776)
+     for(const y of [1.10,1.88,2.51,top])band(a*board,a*board,y,y+.031,0x586776);
+     if(quality!=='eco')fenceSegment09(fence,p,q,a,board)
     }
     const startZone=s<133||s>length-78;
     if(startZone&&i%4===0){
@@ -291,6 +300,7 @@ function world(track,dusk,quality="auto"){
    }
    if(monaco&&s>1300&&s<1680){box(s,0,5.14,2*board+.8,.55,step*1.28,trim);for(const d of [-1,1])box(s,d*board,2.7,.42,5.31,step*.49,edgeStone)}
   }
+  fenceMesh09(scene,fence,fenceMat);vergeTufts09(scene,track,block,Math.min(n,block+68),board,quality);
   const trackMesh=b.mesh(scene,quality==='eco'?'solid':'scenery');if(trackMesh){trackMesh.receiveShadow=true;trackMesh.castShadow=['high','ultra'].includes(quality)};l.mesh(scene,'flat');crowd.mesh(scene,quality==='eco'?'solid':'scenery');const grassMesh=green.mesh(scene);if(grassMesh)grassGeometry06(grassMesh,quality);
   const shadeMesh=ambientShade.mesh(scene,'flat');if(shadeMesh){shadeMesh.material.transparent=true;shadeMesh.material.opacity=.16;shadeMesh.material.depthWrite=false;shadeMesh.renderOrder=1}if(quality==='eco')woodlot(scene,trees,foliageTex,spa,quality);else forestPoints.push(...trees)
  }

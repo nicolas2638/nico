@@ -68,8 +68,8 @@ function surface(c,glass=false){
  if(typeof photo06!=='undefined'&&photo06.ready){
   // Physically-based color/clearcoat, reflections from measured panoramic light.
   return new T.MeshPhysicalMaterial({color:c,side:T.DoubleSide,
-   metalness:glass?.05:.32,roughness:glass?.15:.25,clearcoat:glass?.40:1,
-   clearcoatRoughness:glass?.15:.16,envMapIntensity:glass?.38:.82,
+   metalness:glass?.08:.48,roughness:glass?.095:.21,clearcoat:glass?.63:1,
+   clearcoatRoughness:glass?.085:.11,envMapIntensity:glass?.66:1.04,
    ior:glass?1.50:1.47,reflectivity:glass?.72:.5})
  }
 
@@ -141,7 +141,7 @@ function detailedWheel(root,pr,side,f,r,axle,w){
   const a=TAU*i/5;rim.rod([m,.13*r*Math.cos(a),.13*r*Math.sin(a)],[m+side*.012,.13*r*Math.cos(a),.13*r*Math.sin(a)],.009,alloy,6)
  }
  rim.rod([0,0,0],[m,0,0],r*.186,0x363a42,18);rim.rod([m,0,0],[m+side*.008,0,0],r*.094,0x111821,18);
- steel.mesh(hub);rim.mesh(spin);return {hub,spin,f}
+ steel.mesh(hub);rim.mesh(spin);if((pr.tesla&&/^Model Y/.test(pr.c.name)||pr.dolphin))tireSide09(spin,side,half,r,pr.c.brand);return {hub,spin,f}
 }
 function detailedCar(car,paint){
  const pr=bodyStyle(car),{mini,dolphin,sport,truck,sedan,tesla,suv,aero,compact,fastback,classic,size:[L,W,H],axles}=pr;
@@ -151,8 +151,8 @@ function detailedCar(car,paint){
  const shell=surface(paint),glassMat=surface(Y23?0x18202a:0x132331,true),rubber=coat(0x10141b,0x11141b,16),trimMat=coat(0x242930),chrome=coat(0xbbc5d0,0xffffff,110),joint=coat(0x151822);
  const lamp=solid(0xe4f6ff),brakes=solid(0xd81021),rev=solid(0x363440),indicators=[solid(0x462317),solid(0x462317)];
  const baseY=truck?.222:sport?.108:.153;
- const shoulder=polyCurve(mini?[.518,.627,.64,.641,.644,.649,.658,.652,.592]:dolphin?[.52,.62,.637,.646,.661,.673,.691,.708,.65]:aero?(Y23?[.433,.571,.625,.628,.643,.668,.708,.713,.595]:[.474,.587,.629,.63,.643,.668,.708,.713,.595]):truck?[.619,.659,.67,.67,.68,.682,.68,.68,.65]:sport?[.424,.561,.65,.66,.68,.713,.755,.71,.623]:[.522,.633,.652,.638,.644,.659,.682,.678,.619]);
- const widthAt=polyCurve(truck?[.94,.994,1,.998,.992,.999,1,.991,.95]:[.82,.978,1,.974,.964,.974,1,.988,.845]);
+ const shoulder=polyCurve(mini?[.518,.627,.64,.641,.644,.649,.658,.652,.592]:dolphin?[.48,.574,.619,.636,.656,.686,.718,.72,.663]:aero?(Y23?[.405,.520,.597,.618,.637,.663,.715,.718,.622]:[.474,.587,.629,.63,.643,.668,.708,.713,.595]):truck?[.619,.659,.67,.67,.68,.682,.68,.68,.65]:sport?[.424,.561,.65,.66,.68,.713,.755,.71,.623]:[.522,.633,.652,.638,.644,.659,.682,.678,.619]);
+ const widthAt=polyCurve(truck?[.94,.994,1,.998,.992,.999,1,.991,.95]:Y23?[.86,.975,1,.962,.954,.971,1,.98,.897]:dolphin?[.865,.97,1,.978,.968,.974,1,.979,.897]:[.82,.978,1,.974,.964,.974,1,.988,.845]);
  const centers=axles.map(x=>(x-.5)*L);
  const arch=z=>{let dist=Math.min(...centers.map(c=>Math.abs(c-z))),rt=r+.034;
    if(dist>rt+.025)return baseY;
@@ -243,6 +243,18 @@ function detailedCar(car,paint){
    trail(lampSide,.25,.96,.611,.013,.017);trail(rev,.25,.582,.366,.009,.017);
    if(dolphin||pr.type==='highland'||/Taycan|911/.test(car.name))trail(brakes,.191,.414,0,.013,.018)
   }
+  if(Y23||dolphin){
+   // Model-specific corner lamp assemblies follow the rear quarter and retain live braking.
+   const corner=(u,v)=>{const a=body(mix(.929,1,u),.13+.10*v-.055*u,s);a[0]+=s*.0062;return a};
+   gridSkin(root,rubber,18,6,corner);
+   const stripe=Array.from({length:13},(_,i)=>{const a=corner(i/12,.23+.24*Math.sin(i/12*Math.PI*.5));a[0]+=s*.004;return a});
+   pathTube(root,brakes,stripe,Y23?.008:.010,20,7);
+   const line2=Array.from({length:9},(_,i)=>{const a=corner(.37+.62*i/8,.77);a[0]+=s*.005;return a});
+   pathTube(root,rev,line2,.0038,14,6);
+   // Continuous side sill with modest highlight and the wheel arch trim.
+   const sill=Array.from({length:26},(_,j)=>{const a=body(.29+.47*j/25,.79,s);a[0]+=s*.003;return a});
+   pathTube(root,Y23?trimMat:rubber,sill,.005,26,6);
+  }
   const outline=(u,t)=>onEnd(0,s*(.659+.218*u-.05*t),.559+.25*t+.047*u,.007);
   gridSkin(root,trimMat,10,5,outline);
   const lip=(u,t)=>onEnd(0,s*(.591+.371*u),.86+.069*t-.054*u,.006);
@@ -292,17 +304,17 @@ function detailedCar(car,paint){
  const [a,b,d]=onEnd(1,0,.309,.035),logo=sheet(512,80);logo.ctx.font='bold 54px Arial';logo.ctx.textAlign='center';logo.ctx.fillStyle='#edf1f8';logo.ctx.fillText(Y23?'T':car.brand.toUpperCase().split('').join(' '),256,59,Y23?100:508);
  panel(root,a,b,d,Y23?.175:.55,Y23?.057:.084,logo.texture);
  if(Y23){const p=onEnd(1,.73,.57,.018),art=sheet(320,82);art.ctx.fillStyle='#c9d0d5';art.ctx.font='600 55px Arial';art.ctx.textAlign='center';art.ctx.fillText('DUAL MOTOR',160,59,314);panel(root,...p,.22,.036,art.texture)}
- const zGlass=truck?[.309,.373,.677,.701]:mini?[.306,.407,.824,.923]:aero?[.226,.415,.616,.91]:dolphin?[.198,.404,.732,.913]:sport?[.251,.471,.61,.848]:sedan?[.267,.445,.655,.848]:[.25,.408,.771,.918];
+ const zGlass=truck?[.309,.373,.677,.701]:mini?[.306,.407,.824,.923]:aero?(Y23?[.227,.438,.657,.929]:[.226,.415,.616,.91]):dolphin?[.198,.38,.76,.929]:sport?[.251,.471,.61,.848]:sedan?[.267,.445,.655,.848]:[.25,.408,.771,.918];
  const [p0,p1,p2,p3]=zGlass;
- const archProfile=polyCurve(aero?[0,.313,.597,.836,.968,1,.982,.865,.649,.377,0]:sport?[0,.344,.623,.839,.95,1,.912,.78,.563,.313,0]:[0,.585,.914,.992,1,1,.995,.972,.923,.743,0]);
+ const archProfile=polyCurve(Y23?[0,.34,.65,.87,.985,1,.982,.90,.72,.43,0]:aero?[0,.313,.597,.836,.968,1,.982,.865,.649,.377,0]:dolphin?[0,.58,.89,.98,1,1,.995,.98,.92,.79,0]:sport?[0,.344,.623,.839,.95,1,.912,.78,.563,.313,0]:[0,.585,.914,.992,1,1,.995,.972,.923,.743,0]);
  const roofValue=u=>{
   const f=clamp((u-p0)/(p3-p0),0,1),a=(p1-p0)/(p3-p0),b=(p2-p0)/(p3-p0);
   return Math.max(.001,archProfile(fastback?f:f<a?.26*f/a:f>b?.74+.26*(f-b)/(1-b):.26+.48*(f-a)/(b-a)))
  };
  const canopy=(u,v)=>{
-  const t=roofValue(u),q=lid(u,v),dx=(mini?.97:truck?.934:.862)*w;
+  const t=roofValue(u),q=lid(u,v),dx=(Y23?.83:dolphin?.872:mini?.97:truck?.934:.862)*w;
   const x=mix(q[0],v*dx,t),z=q[2]+(.005+Math.cos(u*Math.PI)*.076)*(v*v-1);
-  return [x,mix(q[1]-.016,H-.039*v*v,t),z]
+  return [x,mix(q[1]-.016,H-(Y23?.115:dolphin?.073:.039)*v*v,t),z]
  };
  const rooftop=mini||dolphin?rubber:tesla||sport?glassMat:shell;
  for(const [a,b,m] of [[p0,p1,glassMat],[p1,p2,rooftop],[p2,p3,glassMat]])gridSkin(root,m,24,24,(u,v)=>canopy(mix(a,b,u),v*2-1));
@@ -325,6 +337,9 @@ function detailedCar(car,paint){
   if(dolphin||classic)seal(p0,p3,.04,chrome,.006);
   if(dolphin)seal(p0,p3,.07,shell,.012);
   if(aero)seal(.552,.811,.012,rubber,.009)
+ }
+ if(Y23||dolphin){
+  for(const u of [.163,.958]){pathTube(root,joint,Array.from({length:28},(_,j)=>{const p=lid(u,j/13.5-1);p[1]+=.003;return p}),.0028,32,5)}
  }
  for(const i of [p0,p1,p2,p3])pathTube(root,rubber,Array.from({length:20},(_,j)=>canopy(i,j/9.5-1)),.009,30);
  parts.mesh(root);shadow(root,W*1.04,L);

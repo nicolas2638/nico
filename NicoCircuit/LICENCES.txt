@@ -61,3 +61,5 @@ Tree Small 02 — Poly Haven, CC0 : https://polyhaven.com/a/tree_small_02
 3D assets from Poly Haven (https://polyhaven.com), free and CC0 thanks to donations: https://polyhaven.com/support-us
 Licence https://polyhaven.com/license . Géométrie du tronc et des branches simplifiée en trois LOD ; volumes de feuilles reconstitués à partir des positions des feuilles du maillage original, textures photoréalistes du modèle source, préparation pour jeu hors ligne. Arbres génériques, pas scan du circuit.
 Textures ambientCG déjà créditées : Asphalt003, Grass001, Leather026, Wood090A, couleurs et normales 1K issues des originaux ; environnements HDRI existants 1024×512.
+
+Version 0.9 : géométries, textures procédurales de grillage et marquage latéral des pneus originales ; aucun nouvel asset tiers. Les photos et textures de la 0.8 conservent leurs licences CC0. Les marques servent à identifier les véhicules représentés ; géométries approximatives, pas de certification constructeur.

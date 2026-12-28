@@ -3,8 +3,8 @@ function makeCabin23(o){
  const {scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill}=o;
  const Y=car.brand==='Tesla',rand=randomStream(357),callbacks=[],lightButtons=[],doors=[],switches=[],mirrorHinges=[];
  const noir=coat(0x0b0e13,0x141519,16),satin=coat(0x888d94,0x939998,68),alum=coat(0xd0d5da,0xe3e8ec,93);
- const soft=coat(0x22262b,0x13181e,13),blue=coat(0x436684,0x282e34,32),haze=coat(0x84a8c4,0x202126,28),deep=coat(0x182737,0x22242a,19);
- const rubber=coat(0x101419,0x121414,10),piano=coat(0x0c1118,0x52596c,61),pale=coat(0xb4b3b0,0x1e2224,8);
+ const soft=coat(0x282b30,0x22262a,19),blue=coat(0x436684,0x292f33,32),haze=coat(0x84a8c4,0x2d353b,28),deep=coat(0x1d2c3a,0x22262a,19);
+ const rubber=coat(0x101419,0x121414,10),piano=coat(0x0c1118,0x52596c,61),pale=coat(0x999995,0x262727,8);
  const red=solid(0xec4e38),lamp=solid(0xf5ebca);
  function group(parent,x,y,z,ry=0,rx=0,rz=0){
   const res=new T.Group();parent.add(res);res.position.set(x,y,z);res.rotation.set(rx,ry,rz,'YXZ');return res
@@ -17,8 +17,8 @@ function makeCabin23(o){
  function tube(parent,mat,pts,r=.004,n=25,edges=9,closed=false){return pathTube(parent,mat,pts,r,n,edges,closed)}
  function ring(parent,mat,x,y,z,r,thick){return quadMesh(parent,new T.TorusGeometry(r,thick,9,48),mat,x,y,z)}
  function cloth(color,grit,leather=false){
-  if(typeof photo06!=='undefined'&&photo06.ready&&Y){
-   const mat=photoMaterial06('leather',{color:leather?0xf9f9f9:0xe6e6e6,repeatX:4,repeatY:3,normal:leather?.58:.42,env:.22,roughness:.83,physical:true});
+  if(typeof photo06!=='undefined'&&photo06.ready&&(Y||leather)){
+   const mat=photoMaterial06('leather',{color:Y?(leather?0xf9f9f9:0xe6e6e6):color,repeatX:5,repeatY:4,normal:leather?.48:.35,env:.27,roughness:.76,physical:true});
    mat.sheen=.16;mat.sheenColor.set(0x5b5754);mat.sheenRoughness=.9;return mat
   }
   const n=512,a=sheet(n,n),ctx=a.ctx;
@@ -98,14 +98,28 @@ function makeCabin23(o){
  for(const d of [-1,1]){
   const X=d<0?-.522:1.291;
   const a=[X,-.215,-1.15],b=[X*.9,.438,-.319];
-  wire(Y?pale:deep,[a,[X,.069,-.849],b],.058,30);
-  wire(noir,[[X+.03*d,-.184,-1.221],[X+.028*d,.064,-.836],[X*.92+.04*d,.44,-.316]],.045);
+  wire(Y?pale:deep,[a,[X,.069,-.849],b],Y?.040:.053,30);
+  wire(noir,[[X+.03*d,-.184,-1.221],[X+.028*d,.064,-.836],[X*.92+.04*d,.44,-.316]],Y?.032:.041);
   wire(Y?soft:blue,[[X-.039*d,-.166,-1.166],[X-.038*d,.052,-.854],[X*.889-.014*d,.417,-.297]],.012);
   const door=group(scene,X,0,-1.055);
   doors.push(door);
   molded(door,inner,0,-.466,.605,.126,.49,1.408,.065);
   molded(door,grain,-d*.008,-.227,.61,.112,.077,1.37,.032);
   const fascia=molded(door,Y?wood:blue,-d*.059,-.271,.53,.019,.066,.969,.022);
+  const speaker=group(door,-d*.068,-.55,.29,-d*A);
+  molded(speaker,rubber,0,0,0,.146,.094,.007,.022,.0014);
+  const perforated=new Batch();
+  for(let col=0;col<21;col++)for(let row=0;row<12;row++){
+   const x=(col-10)*.0057,y=(row-5.5)*.0061;
+   if((x/.067)**2+(y/.041)**2<1)perforated.rod([x,y,.004],[x,y,.0047],.00135,0x55595a,4)
+  }
+  perforated.mesh(speaker);
+  const thread=new Batch();
+  for(let j=0;j<57;j++){
+   const z=.075+j*.019;
+   thread.rod([-d*.064,-.331,z],[-d*.065,-.331,z+.008],.00075,Y?0x777777:0x9aa7ad,4)
+  }
+  thread.mesh(door);
   const handle=group(door,-d*.074,Y?-.31:-.264,Y?.446:.422,-d*A,-.134);
   if(!Y){
    quadMesh(handle,new T.SphereGeometry(.019,18,14),haze,-.185,-.018,.006);tube(handle,haze,[[-.185,-.018,.006],[-.086,-.043,.005],[.009,-.015,.026],[.041,.03,.021],[.079,.041,.002]],.019);
@@ -162,11 +176,11 @@ function makeCabin23(o){
    tube(scene,noir,[[x-d*.055,.422,-.93],[x-d*.055,.49,-.40],[x-d*.055,.50,.35]],.013,25,9);
   }
   gridSkin(scene,new T.MeshPhysicalMaterial({color:0x68839b,metalness:0,roughness:.18,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide,envMapIntensity:.22}),30,20,(u,v)=>[mix(-.44,1.19,u),.485+.055*Math.sin(Math.PI*u),mix(-.91,.73,v)]);
-  box(ceiling,.376,.41,-.908,1.81,.085,.18,.036);
+  box(ceiling,.376,.47,-.908,1.81,.057,.12,.021);
   box(ceiling,.376,.52,.62,1.81,.069,.15,.029);
  }else box(ceiling,.376,.43,-.497,2.2,.116,1.354,.043).rotation.x=-.042;
  const roof=group(scene,.29,.319,-.797,-.178,.283);
- molded(roof,ceiling,0,0,-.018,.314,.099,.085,.044);
+ molded(roof,ceiling,0,0,-.018,.297,.083,.061,.037);
  for(const d of [-1,1]){
   const read=solid(0x9ca6a8);molded(roof,read,d*.106,.003,.022,.055,.028,.012,.011);
   tag(roof,d<0?'readL':'readR',d<0?'Liseuse conducteur':'Liseuse passager',.106*d,0,.033,.077,.055);
@@ -241,6 +255,11 @@ function makeCabin23(o){
   gridSkin(scene,noir,66,6,(u,v)=>{const p=belt(u,0);p[1]+=.038*v;p[2]-=.025*Math.sin(Math.PI*v);return p});
   gridSkin(scene,inner,70,6,(u,v)=>{const p=belt(u,1);p[1]-=.278*v;p[2]-=.038*Math.sin(v*3);return p});
   for(let j=0;j<2;j++)tube(scene,j?satin:soft,Array.from({length:45},(_,i)=>belt(i/44,j)),j?.0022:.004,48);
+  const slit=Array.from({length:60},(_,i)=>{const p=belt(i/59,0);p[1]+=.019;p[2]+=.002;return p});
+  tube(scene,noir,slit,.005,60,8);
+  const louvers=new Batch();
+  for(let j=0;j<55;j++){const p=belt(.03+.94*j/54,0);louvers.rod([p[0],p[1]+.017,p[2]+.004],[p[0],p[1]+.022,p[2]+.004],.0011,0x4a4b4d,4)}
+  louvers.mesh(scene);
   const seamPath=Array.from({length:88},(_,i)=>{const a=top(i/87,.78);a[1]+=.0015;return a});
   tube(scene,soft,seamPath,.0013,88,7);
   const perforations=new Batch();
@@ -425,8 +444,8 @@ function makeCabin23(o){
   eye.rotation.set(blend[1],-blend[0],0,'YXZ');eye.fov=blend[2];eye.updateProjectionMatrix();
   frame.position.y=-.307+c.headHeight;
   const day=sim.params.light==='day',brightness=day?1:.5;
-  ambient.intensity=brightness*1.72+(c.light?1.29:0)+(c.reading[0]?.55:0)+(c.reading[1]?.43:0);
-  daylight.intensity=day?2.13:.97;fill.intensity=.7+(c.ambient?.214:0);
+  ambient.intensity=brightness*1.52+(c.light?1.29:0)+(c.reading[0]?.55:0)+(c.reading[1]?.43:0);
+  daylight.intensity=day?2.45:.97;fill.intensity=.87+(c.ambient?.214:0);
   accent.color.set(!c.ambient?0x182732:[0x60bba2,0x528cc4,0xda6243][c.driveMode]);
   doors[0].rotation.y=-c.doorAngle*.825;
   for(let j=0;j<2;j++)mirrorHinges[j].rotation.y=(j?1:-1)*(-.365+1.23*c.foldAmt);

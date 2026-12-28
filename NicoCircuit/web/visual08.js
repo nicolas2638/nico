@@ -1,5 +1,5 @@
 // Device-aware rendering. Native resolution is a ceiling, not a promised frame rate.
-const graphics08={thermal:0,ratio:1,avg:16.67,elapsed:0,windowFrames:0,lastTune:0,scale:1,fps:60,enabled:true};
+const graphics08={thermal:0,ratio:1,avg:16.67,elapsed:0,windowFrames:0,lastTune:0,scale:1,fps:60,enabled:true,jitter:0,lastInterval:16.67,renderLast:0,renderCredit:0,effectiveTarget:60};
 if(typeof window!=='undefined')window.ncThermal08=value=>{graphics08.thermal=Math.max(0,Math.min(3,Number(value)||0))};
 function resolution08(w,h,dpr,quality,scale=1,thermal=0){
  const cap=quality==='eco'?940000:quality==='high'?3550000:quality==='ultra'?8500000:3300000;
@@ -15,14 +15,27 @@ function adaptScale08(scale,avg,target,thermal,quality){
  if(avg<budget*.84&&thermal===0)return clamp(scale+.045,min,1);
  return Math.min(scale,limit)
 }
+// A stable 60 Hz presentation cadence (common in WebView) must not cause
+// repeated resolution cuts merely because the user selected 120.
+function effectiveTarget09(target,mean,jitter){
+ return target===120&&mean>=15.4&&mean<=18.2&&jitter<2.1?60:target
+}
+function frameDue09(state,rawMs,target){
+ const period=1000/target;
+ if(!Number.isFinite(rawMs)||rawMs>350||rawMs<=0){state.renderCredit=0;return true}
+ state.renderCredit=Math.min(period*2,state.renderCredit+rawMs);
+ if(state.renderCredit<period-.8)return false;
+ state.renderCredit=Math.max(0,state.renderCredit-period);return true
+}
 function tune08(now,rawMs){
  if(!graphics08.enabled||!Number.isFinite(rawMs)||rawMs<4||rawMs>350)return false;
- graphics08.avg=mix(graphics08.avg,rawMs,.075);graphics08.windowFrames++;
+ graphics08.avg=mix(graphics08.avg,rawMs,.075);graphics08.jitter=mix(graphics08.jitter,Math.abs(rawMs-graphics08.lastInterval),.085);graphics08.lastInterval=rawMs;graphics08.windowFrames++;
  graphics08.fps=1000/Math.max(1,graphics08.avg);
  if(now-graphics08.lastTune<1600||graphics08.windowFrames<12)return false;
  graphics08.lastTune=now;graphics08.windowFrames=0;
  const old=graphics08.scale,target=Number(pref.fpsTarget)||60;
- graphics08.scale=adaptScale08(old,graphics08.avg,target,graphics08.thermal,pref.quality);
+ graphics08.effectiveTarget=effectiveTarget09(target,graphics08.avg,graphics08.jitter);
+ graphics08.scale=adaptScale08(old,graphics08.avg,graphics08.effectiveTarget,graphics08.thermal,pref.quality);
  return Math.abs(old-graphics08.scale)>.013
 }
 function treeGeometry08(name){
