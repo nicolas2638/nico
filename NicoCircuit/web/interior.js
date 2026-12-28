@@ -94,7 +94,7 @@ function formulaInterior(car,paint,track,execute){
 }
 function isMini24(car){return car.brand==="MINI"&&["Cooper E","Cooper SE","Cooper S"].includes(car.name)}
 function cockpit(car,paint,track,execute){
- const type=cabinType(car),mini24=isMini24(car);
+ const type=cabinType(car),mini24=isMini24(car),saloon=car.mesh11==='models';
  if(car.f1){
   const base=formulaInterior(car,paint,track,execute);
   base.displays=[];base.hits=[];return base
@@ -177,6 +177,12 @@ function cockpit(car,paint,track,execute){
  }else if(model23(car)){
   custom=makeCabin23({scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill})
  }else{
+ let dashY;
+ if(saloon){
+  dashMesh15(scene,'s');
+  box(base,.405,-.524,-.991,1.92,.351,.38,.064);
+  box(leather,.408,-.612,-.48,.327,.218,.76,.045).rotation.x=-.267
+ }else{
  // Planche de bord galbée et texture traversante
  const fascia=sheet(1536,112),ctx=fascia.ctx,wood=tesla&&type==='tesla'||classic;
  const g=ctx.createLinearGradient(0,0,0,112);
@@ -195,7 +201,7 @@ function cockpit(car,paint,track,execute){
   }
   fascia.texture.needsUpdate=true
  }
- const dashY=(x)=>-.212-(dolphin?.068*Math.cos(x*7-1.6)+.024:mini?.019*Math.cos(4*x-1):wide?.025:type==='touring'?.042-.036*Math.exp(-20*x*x):type==='sport'?.025-.069*Math.exp(-28*x*x):type==='super'?.016+.034*Math.sin(7*x):.007);
+ dashY=(x)=>-.212-(dolphin?.068*Math.cos(x*7-1.6)+.024:mini?.019*Math.cos(4*x-1):wide?.025:type==='touring'?.042-.036*Math.exp(-20*x*x):type==='sport'?.025-.069*Math.exp(-28*x*x):type==='super'?.016+.034*Math.sin(7*x):.007);
  const dashZ=(x)=>-.846+.125*(x-.41)**2;
  function belt(t,v){const x=-.567+1.975*t;return [x,dashY(x)-.038-v*(mini?.133:dolphin?.079:.056),dashZ(x)+.041*v]}
  gridSkin(scene,leather,68,16,(a,b)=>{const x=-.567+1.975*a;return [x,dashY(x)-.34*b*b-.013,dashZ(x)-.049+.039*Math.sin(b*3)]});
@@ -206,11 +212,12 @@ function cockpit(car,paint,track,execute){
  box(base,.405,-.507,-.991,1.92,.351,.38,.064);
  box(leather,.408,-.577,-.48,.327,.218,.76,.045).rotation.x=-.267;
  box(charcoal,.408,-.457,-.597,.287,.058,.33,.027).rotation.x=-.206;
+ }
  for(const d of [-1,1]){
   const X=d<0?-.522:1.299;
   box(leather,X,-.441,-.375,.119,.496,1.489,.083);
   const a=[X,-.192,-1.19],b=[X*.932,.437,-.247];
-  wire(base,[a,[(a[0]+b[0])*.493,.075,-.818],b],.058);wire(leather,[[X+.029*d,-.177,-1.192],[X+.028*d,.064,-.836],[X*.936+.03*d,.44,-.247]],.05);
+  if(!saloon){wire(base,[a,[(a[0]+b[0])*.493,.075,-.818],b],.058);wire(leather,[[X+.029*d,-.177,-1.192],[X+.028*d,.064,-.836],[X*.936+.03*d,.44,-.247]],.05)}
   box(metal,X-d*.052,-.261,-.632,.041,.013,.634,.003);
   box(charcoal,X-d*.066,-.342,-.524,.04,.055,.253,.023);
   box(steel,X-d*.087,-.324,-.551,.026,.015,.172,.003).rotation.x=-.099;
@@ -231,7 +238,9 @@ function cockpit(car,paint,track,execute){
  if(!tesla&&!classic&&!mini&&!byd&&!wide)for(const x of [.27,.557]){
   box(knob,x,-.345,-.756,.191,.064,.06,.02);for(let i=0;i<4;i++)box(metal,x,-.36+i*.011,-.722,.169,.003,.009,.001)
  }
- if(tesla){
+ if(saloon){
+  saloonConsole15(scene,display)
+ }else if(tesla){
   display(.406,-.222,-.746,.368,.226,'tesla',-.112,-.093);
   if(!noCluster)display(0,yoke?-.152:-.208,-.817,.342,.102,'cluster');
   const g=new T.Group();g.position.set(.417,-.469,-.694);g.rotation.x=-.484;scene.add(g);
@@ -294,7 +303,9 @@ function cockpit(car,paint,track,execute){
   const a=TAU*i/100,x=Math.cos(a)*radius,y=Math.sin(a)*radius;
   const yy=sports||byd?Math.max(y,-radius*.837):y;hoop.push([x,yy,.009*Math.cos(2*a)])
  }
- if(!yoke){
+ if(saloon){
+  dashMesh15(wheel,'rim-s')
+ }else if(!yoke){
   pathTube(wheel,leatherGrip,hoop,mini?.021:.019,92,14,true);
   pathTube(wheel,coat(0x4b5155),hoop.map(([x,y,z])=>[x*.913,y*.913,z+.011]),.0015,92,5,true);
   const seam=new Batch();
@@ -343,7 +354,8 @@ function cockpit(car,paint,track,execute){
   hub.scale.set(1,.936,1)
  }
  const badge=tesla?car.brand.toUpperCase().split('').join(' '):car.brand.toUpperCase();
- lettering(wheel,badge,0,.002,.057,tesla?.089:mini?.058:.087,.028,'#e1e4eb',700);
+ if(saloon)addWheelBadge12(wheel);
+ else lettering(wheel,badge,0,.002,.057,tesla?.089:mini?.058:.087,.028,'#e1e4eb',700);
  lettering(wheel,'AIRBAG',0,-.048,.057,.045,.011,'#73787f',500);
  if(mini){quadMesh(wheel,new T.TorusGeometry(.031,.0027,6,44),steel,0,0,.056);for(const d of [-1,1])for(let i=0;i<3;i++)molded(wheel,steel,d*.043,.006-.005*i,.056,.025-i*.004,.002,.003,.0005)}
  pin(null,'Klaxon','horn',0,0,.06,.157,.129,wheel);

@@ -78,3 +78,10 @@ h1{font-weight:770;letter-spacing:-.043em}#launch,.hot{font-weight:740}#dragHint
 #perf08{left:var(--side);bottom:7.3vh;padding:.32rem .55rem;font-size:.7rem;color:#c8f4e3;background:#061223c2}#hud.zoomed #perf08{display:none}@media(max-height:520px){#perf08{bottom:22vh;font-size:.61rem}}
 
 #hud.immersive14 #info,#hud.immersive14 #mini,#hud.immersive14 #speedo{display:none!important}#hud.immersive14 #raceTools{opacity:.52}#hud.immersive14 #raceTools:focus-within,#hud.immersive14 #raceTools:hover{opacity:1}
+.brand small{margin-left:.5em;letter-spacing:.06em;font-style:normal;color:var(--lite)}
+#home.inspect15{background:linear-gradient(180deg,#040b1580,transparent 23%,transparent 84%,#040b1560)}
+.inspect15 #spec,.inspect15 footer,.inspect15 .tools button:not(#showroom){display:none}
+#home.inspect15 #dragHint{top:auto;bottom:var(--b);font-size:.87rem;color:white}
+#dragHint{color:#f5f7fb;text-shadow:0 1px 5px #0a1322;opacity:1}
+#home.inspect15 #dragHint{font-size:.84rem}
+#home.inspect15 #showroom{background:#0c1726d9}

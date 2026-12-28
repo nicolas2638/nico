@@ -30,9 +30,17 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 function setRoomCamera(){
- const eye=room.eye;eye.aspect=width/height;eye.fov=28;eye.setViewOffset(width,height,-.132*width,.046*height,width,height);
- const sz=current().size,dist=(sz[0]*.91+sz[1]*.27)/(Math.min(width/height,1.94)*.235)*(current().mesh11?.83:1);
- eye.position.set(0,sz[2]*.49+dist*.208,dist);eye.lookAt(0,sz[2]*.47,0);eye.updateProjectionMatrix()
+ const eye=room.eye;eye.aspect=width/height;eye.fov=28;
+ if(room.inspect){
+  const [length,span,heightM]=current().size;
+  eye.clearViewOffset();
+  const dist=Math.max((length+.3*span)/(.426*eye.aspect),heightM*3.13)*room.zoom;
+  eye.position.set(0,heightM*.47+dist*Math.sin(room.pitch),dist*Math.cos(room.pitch));
+  eye.lookAt(0,heightM*.47,0);eye.updateProjectionMatrix();return
+ }
+ eye.setViewOffset(width,height,-.132*width,.046*height,width,height);
+ const sz=current().size,dist=(sz[0]*.91+sz[1]*.27)/(Math.min(width/height,1.94)*.235)*((current().mesh11||current().dolphin15)?.83:1);
+ eye.position.set(0,sz[2]*.49+dist*((current().sourceBase12||current().dolphin15)?.146:.208),dist);eye.lookAt(0,sz[2]*.47,0);eye.updateProjectionMatrix()
 }
 function garageScene(){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(28,1,.1,95);
@@ -53,7 +61,7 @@ function garageScene(){
   for(let i=0;i<12;i++)b.box(d*3.62,.015,1.87-i*.33,.37,.025,.07,0x59748b,d*.39)
  }
  const markings=b.mesh(scene,'flat');
- const studioFloor=new T.Mesh(new T.PlaneGeometry(90,90),photoMaterial06('asphalt',{color:0xbdb9b2,repeatX:23,normal:.075,roughness:.80,env:.11}));studioFloor.material.map=null;studioFloor.material.roughnessMap=null;studioFloor.rotation.x=-A;studioFloor.receiveShadow=true;studioFloor.visible=false;scene.add(studioFloor);
+ const studioFloor=cyclorama15(scene);
  const backdrop=sheet(2048,512),bg=backdrop.ctx,gr=bg.createRadialGradient(1070,365,25,1000,310,820);
  gr.addColorStop(0,'#91a6b9');gr.addColorStop(.24,'#526b85');gr.addColorStop(.51,'#293d53');gr.addColorStop(1,'#0e1929');bg.fillStyle=gr;bg.fillRect(0,0,2048,512);
  bg.fillStyle='#b8d7f309';for(let i=0;i<24;i++)bg.fillRect(i*96,0,2,512);
@@ -70,9 +78,16 @@ function displayHome(reset=true){
  if(room.car)dispose(room.car);
  room.car=buildCar(current(),color());room.scene.add(room.car);markCarShadow06(room.car);setRoomCamera();
  if(reset){galleryAngle=.78;spin=0}
- const c=current(),r=route();const studio=!!c.sourceBase12;room.scene.environment=environment06(studio?'studio14':'forest');room.scene.background=studio?room.scene.environment:null;room.scene.backgroundBlurriness=studio?.17:0;room.scene.backgroundIntensity=studio?.75:1;room.studioFloor.visible=studio;room.plane.visible=room.wall.visible=!studio;if(room.markings)room.markings.visible=!studio;room.sun.intensity=studio?1.12:2.27;room.key.intensity=studio?.58:1.32;room.hemi.intensity=studio?.57:1.04;$('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;
+ const c=current(),r=route(),studio=!!(c.sourceBase12||c.dolphin15);
+ room.scene.environment=environment06(studio?'studio14':'forest');
+ room.studioFloor.visible=studio;room.plane.visible=room.wall.visible=!studio;
+ if(room.markings)room.markings.visible=!studio;
+ room.sun.intensity=studio?.90:2.27;room.key.intensity=studio?.51:1.32;room.hemi.intensity=studio?.53:1.04;
+ if(studio)studioShadows15(room.car,c);
+ $('showroom').hidden=!studio;
+ $('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
- $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.sourceBase12?c.sourceBase12+' · simulation':c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
+ $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.sourceBase12?c.sourceBase12+' · simulation':c.dolphin15?'Modèle 3D dédié · habitacle 2023':c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
  $('garage').textContent='Garage  ·  '+cars.length;$('trackName').textContent=r.name;
  $('dist').textContent=(r.length/1000).toFixed(3).replace('.',',')+' km   ·   '+labels[pref.light];
@@ -106,12 +121,12 @@ function picker(isCar){
   const q=norm(search.value).trim();list.replaceChildren();list.scrollTop=0;
   items.forEach((it,i)=>{
    if(isCar&&brands.selectedIndex>0&&it.brand!==brands.value)return;
-   if(!norm(isCar?it.key+(it.cinema11?' Fast Furious cinema':'')+(it.mesh11?' modele 3d detaille':''):it.name+' '+it.full+' '+it.id).includes(q))return;
+   if(!norm(isCar?it.key+(it.cinema11?' Fast Furious cinema':'')+(it.mesh11||it.dolphin15?' modele 3d detaille':''):it.name+' '+it.full+' '+it.id).includes(q))return;
    const b=btn('',()=>{if(isCar)pref.car=i;else pref.track=i;dismiss();displayHome()},list,i===(isCar?pref.car:pref.track)?'chosen':'');
    if(!isCar){let m=document.createElement('canvas');m.width=348;m.height=138;b.append(m);drawMap(m.getContext('2d'),{data:it},null,0,0,348,138,5)}
    const caption=document.createElement('small'),title=document.createElement('b'),ex=document.createElement('em');
    caption.textContent=isCar?it.brand:it.id.slice(0,2).toUpperCase()+'  ·  '+(it.length/1000).toFixed(3).replace('.',',')+' km';
-   title.textContent=it.name;ex.textContent=isCar?types[it.shape]+'  ·  '+it.vmax+' km/h  ·  '+(it.mesh11?'Modèle 3D dédié':it.cinema11?'Cinéma · provisoire':model23(it)?'Habitacle 2023 détaillé':cockpitTitles[cabinType(it)]):it.full;b.append(caption,title,ex)
+   title.textContent=it.name;ex.textContent=isCar?types[it.shape]+'  ·  '+it.vmax+' km/h  ·  '+(it.mesh11||it.dolphin15?'Modèle 3D dédié':it.cinema11?'Cinéma · provisoire':model23(it)?'Habitacle 2023 détaillé':cockpitTitles[cabinType(it)]):it.full;b.append(caption,title,ex)
   });if(!list.childElementCount)note('Aucun résultat pour cette recherche.')
  }
  search.oninput=fill;brands.onchange=fill;fill()
@@ -183,6 +198,12 @@ function inspectAt(e){
  if(!sim||(!sim.control.model&&!sim.car.film)||view!=='cockpit'||rearView||paused||!interior)return null;
  return interior.probe(2*e.clientX/width-1,1-2*e.clientY/height)
 }
+$('showroom').onclick=()=>focusStudio15(!room.inspect);
+canvas.onwheel=e=>{
+ if(!room?.inspect)return;
+ e.preventDefault();
+ room.zoom=clamp(room.zoom*Math.exp(e.deltaY*.001),.7,1.35);setRoomCamera()
+};
 canvas.onpointerdown=e=>{
  if(modalType)return;
  const key=inspectAt(e)?.key;
@@ -195,7 +216,10 @@ canvas.onpointermove=e=>{
  if(drag.id!==e.pointerId||drag.swipe)return;
  const dx=(e.clientX-drag.x)/width,dy=(e.clientY-drag.y)/height;drag.x=e.clientX;drag.y=e.clientY;
  if(sim){angleX=clamp(angleX-dx*3.1,-.77,1.01);angleY=clamp(angleY+dy*1.7,-.48,.19)}
- else{galleryAngle+=dx*5;spin=dx*1.54}
+ else{
+  galleryAngle+=dx*5;spin=dx*1.54;
+  if(room?.inspect){room.pitch=clamp(room.pitch+dy*1.3,-.03,.75);setRoomCamera()}
+ }
 };
 canvas.onpointerup=e=>{
  if(drag&&drag.id===e.pointerId&&sim&&(view==='cockpit'||view==='source')&&!paused&&!rearView){
@@ -224,6 +248,7 @@ function message(s,t=1.5){$('notice').textContent=s;msgUntil=performance.now()+t
 $('camera').innerHTML=icon('camera');$('backLook').innerHTML=icon('backLook');
 $('controlsBtn').onclick=()=>controlMenu();$('pitBtn').onclick=()=>useControl('requestPit');$('camera').onclick=cycleCamera;$('reset').onclick=resetCar;$('pause').onclick=pauseGame;
 addEventListener('keydown',e=>{
+ if(room?.inspect&&e.key==='Escape'){focusStudio15(false);return}
  if(sim?.control.focus&&!modalType&&e.key==='Escape'){zoomCabin(0);return}
  if(e.key==='Escape'){if(e.repeat)return;if(modalType)dismiss();else pauseGame();return}
  if(modalType)return;
@@ -329,10 +354,11 @@ function renderRace(h){
  rivals.forEach((m,i)=>{const b=sim.bots[i];m.visible=Math.abs(mod(b.s-s+t.length/2,t.length)-t.length/2)<440;if(m.visible)moveCar(m,b,h)});
  if(!drag&&!(visiting&&Math.abs(v)<.2&&inside)){angleX=ease(angleX,0,8,h);angleY=ease(angleY,0,7,h)}
  if(sourceInside){
-  // Physically place the camera on the actual imported seat and use its
-  // source model, not the existing procedural cockpit. Controls remain in the menu.
-  const eye=sourceEye12(car),sx=eye[0],sz=eye[2];
-  camera.position.set(p.x+sx*Math.cos(a)-fx*sz,p.y+eye[1]+sz*Math.sin(p.grade),p.z+sx*Math.sin(a)-fz*sz);
+  const eye=sourceEye12(car);
+  // Follow the seat through grade, body pitch and roll. The camera's
+  // viewing direction still uses the damped suspension response below.
+  if(car.sourceCabin12)camera.position.fromArray(eye).applyQuaternion(player.quaternion).add(player.position);
+  else camera.position.set(p.x+eye[0]*Math.cos(a)-fx*eye[2],p.y+eye[1]+eye[2]*Math.sin(p.grade),p.z+eye[0]*Math.sin(a)-fz*eye[2]);
   camera.rotation.set(p.grade-(car.sourceCabin12?.205:.165)+angleY,-a-angleX,0,'YXZ');
  }else if(follow){
   const z=car.size[0]*.61+3.45;

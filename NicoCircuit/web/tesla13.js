@@ -59,34 +59,6 @@ function mirrorFace13(mesh){
  for(let i=1;i<h.length-1;i++)idx.push(0,i,i+1);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.mirrorFace13=true;
 }
-function wheelDetails13(group){
- // Small knurled rotary controls sit on the imported steering-wheel spokes.
- const black=new T.MeshStandardMaterial({color:0x1b1e20,metalness:.18,roughness:.69});
- const metal=new T.MeshStandardMaterial({color:0x44484a,metalness:.72,roughness:.34});
- for(const d of [-1,1]){
-  const wheel=new T.Group();wheel.position.set(d*.093,.006,.058);group.add(wheel);
-  const housing=new T.Mesh(new T.BoxGeometry(.033,.023,.009),black);wheel.add(housing);
-  const knob=new T.Mesh(new T.CylinderGeometry(.010,.010,.018,24),metal);knob.rotation.z=Math.PI/2;knob.position.z=.006;wheel.add(knob);
-  for(let i=0;i<16;i++){const a=i*Math.PI/8;const ridge=new T.Mesh(new T.BoxGeometry(.019,.0012,.0012),black);ridge.position.set(0,.01*Math.sin(a),.006+.01*Math.cos(a));ridge.rotation.x=a;wheel.add(ridge)}
- }
-}
-function dashVent13(root){
- // Thin continuous air outlet sampled on the original Y dash, with
- // a dark recessed finish instead of another large simplified block.
- const targets=root.children.filter(o=>o.isMesh&&o.name==='interior'&&!o.userData.wheel11);
- root.updateMatrixWorld(true);
- const ray=new T.Raycaster(),dir=new T.Vector3(0,0,-1),pos=[],valid=[],uv=[],idx=[],N=70;
- for(let j=0;j<3;j++)for(let i=0;i<=N;i++){
-  const x=mix(-.758,.758,i/N),y=1.008+j*.009;ray.set(new T.Vector3(x,y,.10),dir);
-  const h=ray.intersectObjects(targets,false).find(a=>a.point.z<-.40&&a.point.z>-1.28);
-  pos.push(x,y,h?h.point.z+.006:-.80);valid.push(!!h);uv.push(i/N,j/2)
- }
- for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;if([a,b,c,d].every(k=>valid[k])&&Math.max(...[a,b,c,d].map(k=>pos[k*3+2]))-Math.min(...[a,b,c,d].map(k=>pos[k*3+2]))<.075)idx.push(a,b,d,a,d,c)}
- if(!idx.length)return;
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
- const m=new T.MeshStandardMaterial({color:0x15191a,roughness:.46,metalness:.18,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
- const vent=new T.Mesh(g,m);vent.userData.dashVent13=true;root.add(vent)
-}
 function roundedDisplayFrame13(w,h){
  const shape=new T.Shape(),r=.012,x=-w*.5,y=-h*.5;
  shape.moveTo(x+r,y);shape.lineTo(x+w-r,y);shape.quadraticCurveTo(x+w,y,x+w,y+r);shape.lineTo(x+w,y+h-r);shape.quadraticCurveTo(x+w,y+h,x+w-r,y+h);shape.lineTo(x+r,y+h);shape.quadraticCurveTo(x,y+h,x,y+h-r);shape.lineTo(x,y+r);shape.quadraticCurveTo(x,y,x+r,y);

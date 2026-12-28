@@ -23,6 +23,10 @@ const {chromium}=require("playwright-core");
   await tab.waitForFunction(()=>typeof room!=='undefined'&&photo06.ready&&room?.car);
   assert(await tab.evaluate(()=>photo06.images.size===90&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
   await tab.evaluate(()=>{graphics08.scale=.56;resize()});await snap('garage');
+  await tab.click('#showroom');
+  assert(await tab.evaluate(()=>room.inspect&&room.car.userData.exterior15&&document.querySelector('#home').classList.contains('inspect15')));
+  await tab.click('#showroom');
+  assert(await tab.evaluate(()=>!room.inspect));
   const tapDash=async(key)=>{
    const pt=await tab.evaluate(k=>{
     const mesh=k==='screen'?interior.displays[0].screen:interior.hits.find(o=>o.userData.key===k);
@@ -98,7 +102,7 @@ const {chromium}=require("playwright-core");
    await tab.evaluate(()=>{pref.quality='ultra';graphics08.scale=1;graphics08.enabled=false;resize();stage.forest.update(camera,1,true);renderRace(0)});
    assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('10-ultra-native');
    await tab.evaluate(()=>{view='source';sim.control.elapsed+=1;renderRace(0)});
-   assert(await tab.evaluate(()=>player.userData.asset11==='model-y-2021'&&player.visible&&player.userData.sourceScreen12.holder.visible));await snap('14-ultra-native-habitacle-source');
+   assert(await tab.evaluate(()=>player.userData.asset11==='model-y-2021'&&player.visible&&player.userData.sourceScreen12.holder.visible));await snap('15-ultra-native-habitacle-source');
    await tab.evaluate(()=>{view='cockpit';renderRace(0)});
 
    await tab.evaluate(()=>{pref.quality='auto';graphics08.scale=.56;graphics08.enabled=true;resize()});
@@ -127,7 +131,10 @@ const {chromium}=require("playwright-core");
      sim.green=1;sim.s=42;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;
      paused=true;renderRace(0)
     });
-    if(key==='dolphin')await snap('vue-'+key);
+    if(key==='dolphin'){
+     assert(await tab.evaluate(()=>player.userData.dolphin15&&!!interior.scene.getObjectByName('dash15-d-grain')));
+     await snap('15-vue-'+key)
+    }
     if(key==='tesla'){
      await tab.evaluate(()=>{sim.s=1055;sim.v=0;sim.control.focus=0;angleX=0;angleY=0;graphics08.enabled=false;graphics08.scale=1;resize();renderRace(0)});
      await snap('spa-photo-cockpit');
@@ -189,18 +196,23 @@ const {chromium}=require("playwright-core");
     await tab.click('#list button:first-child');
     assert(await tab.evaluate(k=>room.car.userData.asset11===k&&room.car.userData.wheels11.length===4,key),'Tesla '+key);
     await tab.evaluate(()=>{paused=true;graphics08.enabled=false;graphics08.scale=1;resize();room.car.rotation.y=Math.PI+.64;renderer.clear();renderer.render(room.scene,room.eye)});
-    await snap('14-garage-'+key);
+    await snap('15-garage-'+key);
     await tab.evaluate(()=>{paused=false;pref.track=0;pref.mode='free';pref.quality='high';pref.light='day'});
     await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
     await tab.evaluate(()=>{paused=true;sim.s=1055;sim.v=24;sim.time=10;sim.control.elapsed=10;view='chase';renderRace(0)});
-    await snap('14-exterieur-'+key);
+    await snap('15-exterieur-'+key);
+    if(key==='models'){
+     await tab.evaluate(()=>{view='cockpit';sim.s=610;renderRace(0)});
+     assert(await tab.evaluate(()=>interior.displays[0].format==='vertical'&&!!interior.scene.getObjectByName('dash15-s-grain')));
+     await snap('15-habitacle-models')
+    }
     if(key!=='models'){
      await tab.evaluate(()=>{sim.control.elapsed+=1;view='source';renderRace(0)});
      assert(await tab.evaluate(()=>player.visible&&player.userData.sourceScreen12.holder.visible&&player.userData.sourceSteer12&&player.userData.sourceScreen12.mirrors.length===3));
-     await snap('14-habitacle-'+key);
+     await snap('15-habitacle-'+key);
      if(key==='model-y-2021'){
-      await tab.evaluate(()=>{pref.immersive14=true;renderRace(0)});assert(await tab.evaluate(()=>document.querySelector('#hud').classList.contains('immersive14')));await snap('14-immersion-y');
-      await tab.evaluate(()=>{pref.immersive14=false;sim.params.light='night';sim.control.night=true;sim.control.lamp=1;sim.control.elapsed+=1;renderRace(0)});assert(await tab.evaluate(()=>player.children.find(o=>o.material?.userData.gi14Amount)?.material.userData.gi14Amount.value<.1));await snap('14-nuit-y');
+      await tab.evaluate(()=>{pref.immersive14=true;renderRace(0)});assert(await tab.evaluate(()=>document.querySelector('#hud').classList.contains('immersive14')));await snap('15-immersion-y');
+      await tab.evaluate(()=>{pref.immersive14=false;sim.params.light='night';sim.control.night=true;sim.control.lamp=1;sim.control.elapsed+=1;renderRace(0)});assert(await tab.evaluate(()=>player.children.find(o=>o.material?.userData.gi14Amount)?.material.userData.gi14Amount.value<.1));await snap('15-nuit-y');
       await tab.evaluate(()=>{sim.params.light='day';sim.control.night=false;sim.control.lamp=0;sim.control.elapsed+=1;renderRace(0)});
      }
      await tab.evaluate(()=>{angleX=.055;angleY=-.02;renderRace(0)});
@@ -215,7 +227,7 @@ const {chromium}=require("playwright-core");
       const hit=ray.intersectObject(player,true).find(h=>visible(h.object)&&!h.object.material.transparent);
       if(hit?.object!==d.screen)throw Error('Écran 3D caché par '+hit?.object?.name);useControl(h.key);return {key:h.key,tablet:sim.control.tablet,x:pt.x,y:pt.y}
      });assert(hit?.key==='climate'&&hit.tablet===3&&Math.abs(hit.x)<1&&Math.abs(hit.y)<1);
-     await tab.evaluate(()=>{angleX=angleY=0;sim.control.elapsed+=1;renderRace(0)});await snap('14-climatisation-'+key);
+     await tab.evaluate(()=>{angleX=angleY=0;sim.control.elapsed+=1;renderRace(0)});await snap('15-climatisation-'+key);
     }
     await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()});
    }

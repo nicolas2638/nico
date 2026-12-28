@@ -35,7 +35,7 @@ function makeCabin23(o){
   m.bumpMap=a.texture;m.bumpScale=.0007;
   return m
  }
- const grain=cloth('#191d22',.14),grip=cloth('#15181a',.19),gripBlue=cloth('#5583a5',.18,true),inner=cloth(Y?'#27292b':'#253444',.13,true);
+ const grain=cloth('#191d22',.14),grip=cloth('#15181a',.19),inner=cloth(Y?'#27292b':'#253444',.13,true);
  function stripWood(){
   if(typeof photo06!=='undefined'&&photo06.ready)return photoMaterial06('wood',{color:0xeed4b7,repeatX:1,repeatY:.13,normal:.32,roughness:.84,env:.22,physical:true});
   const {texture,ctx:g}=sheet(1536,180);
@@ -98,10 +98,6 @@ function makeCabin23(o){
  // Montants, rebord et baie de pare-brise.
  for(const d of [-1,1]){
   const X=d<0?-.522:1.291;
-  const a=[X,-.215,-1.15],b=[X*.9,.438,-.319];
-  wire(Y?pale:deep,[a,[X,.069,-.849],b],Y?.040:.053,30);
-  wire(noir,[[X+.03*d,-.184,-1.221],[X+.028*d,.064,-.836],[X*.92+.04*d,.44,-.316]],Y?.032:.041);
-  wire(Y?soft:blue,[[X-.039*d,-.166,-1.166],[X-.038*d,.052,-.854],[X*.889-.014*d,.417,-.297]],.012);
   const door=group(scene,X,0,-1.055);
   doors.push(door);
   molded(door,inner,0,-.466,.605,.126,.49,1.408,.065);
@@ -207,12 +203,9 @@ function makeCabin23(o){
  // Revêtement supérieur courbé. Le contour suit la base des vitres.
  const sz=x=>-.874+.102*(x-.35)**2;
  const level=x=>-.192+.016*Math.cos(x*3.67);
- const top=(u,v)=>{const x=-.553+1.929*u;return [x,level(x)-.038*v+.008*Math.sin(v*3.14),mix(-1.438,sz(x),v)]};
- gridSkin(scene,grain,66,21,top);
- const bridge=box(noir,.389,-.5,Y?-1.12:-1.008,1.9,.406,Y?.35:.379,.078);
- const bladeLine=Array.from({length:41},(_,i)=>top(i/40,1));
- tube(scene,soft,bladeLine,.009,42);
- const gDash=group(scene,.399,0,0);
+ const top=(u,v)=>{const x=-.538+1.87*u;return [x,mix(-.201,level(x),v)+.021*Math.sin(v*Math.PI)+.001,mix(-1.438,sz(x)-.045,v)]};
+ dashMesh15(scene,Y?'y':'d');
+ box(noir,.389,-.5,Y?-1.12:-1.008,1.9,.406,Y?.35:.379,.078);
  if(Y){
   const carpet=photoMaterial06('leather',{color:0x737373,repeatX:4,repeatY:4,normal:.21,env:.07});
   box(carpet,.38,-.788,-.13,1.76,.05,1.82,.05);
@@ -252,16 +245,12 @@ function makeCabin23(o){
  }
  if(Y){
   const belt=(u,v)=>{const x=-.539+1.914*u;return [x,level(x)-.069-v*.059,sz(x)+v*.016+.013]};
-  gridSkin(scene,wood,77,5,belt);
-  gridSkin(scene,noir,66,6,(u,v)=>{const p=belt(u,0);p[1]+=.038*v;p[2]-=.025*Math.sin(Math.PI*v);return p});
-  gridSkin(scene,inner,70,6,(u,v)=>{const p=belt(u,1);p[1]-=.278*v;p[2]-=.038*Math.sin(v*3);return p});
-  for(let j=0;j<2;j++)tube(scene,j?satin:soft,Array.from({length:45},(_,i)=>belt(i/44,j)),j?.0022:.004,48);
   const slit=Array.from({length:60},(_,i)=>{const p=belt(i/59,0);p[1]+=.019;p[2]+=.002;return p});
   tube(scene,noir,slit,.005,60,8);
   const louvers=new Batch();
   for(let j=0;j<55;j++){const p=belt(.03+.94*j/54,0);louvers.rod([p[0],p[1]+.017,p[2]+.004],[p[0],p[1]+.022,p[2]+.004],.0011,0x4a4b4d,4)}
   louvers.mesh(scene);
-  const seamPath=Array.from({length:88},(_,i)=>{const a=top(i/87,.78);a[1]+=.0015;return a});
+  const seamPath=Array.from({length:88},(_,i)=>top(i/87,.78));
   tube(scene,soft,seamPath,.0013,88,7);
   const perforations=new Batch();
   for(let ix=0;ix<92;ix++)for(let j=0;j<6;j++){
@@ -274,21 +263,13 @@ function makeCabin23(o){
   for(const d of [-1,1])molded(pad,inner,.066*d,0,.018,.124,.172,.012,.016);
   display(.402,-.224,-.722,.351,.216,'tesla',-.119,-.055)
  }else{
-  const cY=x=>-.25-.059*Math.exp(-((x-.406)**2)/.031)+.036*Math.sin(x*5+.05);
-  const beam=(u,v)=>{const x=-.555+1.931*u;return [x,mix(level(x)-.025,cY(x)-.039,v),sz(x)+.032+.046*Math.sin(v*2.7)]};
-  gridSkin(scene,deep,82,12,beam);gridSkin(scene,haze,86,17,(u,v)=>{const p=beam(u,1);p[1]-=.089*v;p[2]+=.017*Math.sin(v*Math.PI);return p});
-  const pts=Array.from({length:67},(_,i)=>beam(i/66,1));
-  tube(scene,piano,pts,.015,68);tube(scene,accent,pts.map(([x,y,z])=>[x,y-.012,z+.009]),.0036,71);
   for(const x of [-.351,.201,.652,1.007]){
    const vent=group(scene,x,-.205+(x<0?-.024:0),sz(x)+.087,-.066,-.12);
    round(0,0,0,.059,metal,vent,.026);round(0,0,.012,.054,rubber,vent,.023);
-   ring(vent,solid(0xc2544b),0,0,.027,.0495,.0029);
-   const fins=new Batch();
-   for(let i=0;i<7;i++){
-    const a=TAU*i/7;
-    fins.box(.026*Math.sin(a),.026*Math.cos(a),.024,.006,.031,.009,0x4a5562,0,0,-a+.47)
-   }
-   const turn=fins.mesh(vent);round(0,0,.028,.014,satin,vent,.013);round(0,0,.034,.01,noir,vent,.006);
+   ring(vent,alum,0,0,.026,.052,.002);
+   ring(vent,coat(0xa84638),0,0,.027,.0495,.0019);
+   const turn=turbine15(vent);
+   round(0,0,.029,.014,satin,vent,.014);round(0,0,.036,.01,noir,vent,.006);
    tag(vent,'ventDir','Direction de l’air',0,0,.042,.112,.112);if(turn)callbacks.push(c=>turn.rotation.z=c.airFlow*.67)
   }
   const center=group(scene,.406,-.321,-.74,0,-.129);
@@ -330,59 +311,23 @@ function makeCabin23(o){
  wheel.parent?.remove(wheel);frame.add(wheel);
  box(soft,0,-.358,-.85,.161,.136,.328,.04);
 
- // Jante, coutures et branches. Deux formes avec leurs propres commandes.
- const R=Y?.177:.179;
- function rimPoint(a,r=R){
-  const x=r*Math.cos(a),y=r*Math.sin(a);
-  return [x,Y?y:Math.max(-r*.874,y),.009*Math.cos(2*a)+.005]
- }
- const hoop=Array.from({length:140},(_,i)=>rimPoint(TAU*i/140));
- tube(wheel,grip,hoop,Y?.0186:.019,140,16,true);
- if(!Y)for(const d of [-1,1]){
-  const curve=Array.from({length:63},(_,i)=>rimPoint(d<0?2.425+i*.027:-.876+i*.027));
-  tube(wheel,gripBlue,curve,.0195,74,16);
-  for(const a of [curve[0],curve.at(-1)]){
-   const stitch=ring(wheel,deep,...a,.0196,.0014);
-   stitch.rotation.set(A,0,Math.atan2(a[1],a[0]),'ZXY')
-  }
- }
- const stitches=new Batch();
- for(let j=0;j<133;j++){
-  const a=TAU*j/133,q=rimPoint(a,R-.014),p=rimPoint(a+.026,R-.014);
-  q[2]+=.0129;p[2]+=.0129;stitches.rod(q,p,.00076,Y?0x575958:0x9eb7c5,4)
- }
- stitches.mesh(wheel);
- const left=[],right=[];
+ // The Y and 3 share the fitted steering geometry with their in-car cameras.
  if(Y){
-  const lower=[[-.05,-.033],[.05,-.033],[.025,-.155],[.018,-.165],[-.018,-.165],[-.024,-.158]];
-  shape(wheel,metal,lower,.011,.003);
-  shape(wheel,soft,lower.map(([x,y])=>[x*.885,y*.991]),.015,.002);
+  addSteering15(wheel);
   for(const d of [-1,1]){
-   const flank=[[.042,.044],[.108,.039],[.172,.028],[.178,.002],[.166,-.026],[.116,-.024],[.072,-.033],[.042,-.067]].map(([x,y])=>[x*d,y]);
-   shape(wheel,grip,flank,.019,.004);
-   const upper=[[.077,.026],[.157,.017],[.167,-.016],[.076,-.023]].map(([x,y])=>[x*d,y]);
-   shape(wheel,soft,upper,.021,.0021);
-   const k=d*.119;
-   round(k,.001,.025,.02,rubber,wheel,.006);
-   const scroll=roller(wheel,satin,k,.002,.029,.022,.0104);
+   const k=d*.0985;
+   const scroll=roller(wheel,satin,k,0,.0304,.016,.0085);
    const bindings=d<0?[['louder','Volume +'],['mute','Muet'],['quieter','Volume −'],['prev','Précédent'],['next','Suivant']]:[['faster','Consigne +'],['assistant','Assistant de piste'],['slower','Consigne −'],['distanceMinus','Distance −'],['distancePlus','Distance +']];
    for(const [i,[key,label]] of bindings.entries()){
-    const x=k+[0,0,0,-.029,.029][i],y=[.021,0,-.021,0,0][i];
-    tag(wheel,key,label,x,y,.042,i<3?.033:.024,i===1?.021:i<3?.018:.034);
-    if(i>2)graphic(wheel,i===3?'‹':'›',x,0,.026,.016,.02)
+    const x=k+[0,0,0,-.022,.022][i],y=[.021,0,-.021,0,0][i];
+    tag(wheel,key,label,x,y,.042,i<3?.023:.018,i===1?.021:i<3?.018:.034);
    }
    callbacks.push(c=>scroll.rotation.x=.037*(d<0?c.volume:c.target));
-   tube(wheel,knob,[[d*.066,-.019,.019],[d*.091,-.021,.02],[d*.163,-.017,.02]],.002)
   }
-  const hub=[[-.078,.021],[-.074,.039],[-.052,.051],[-.019,.059],[.019,.059],[.052,.051],[.074,.039],[.078,.021],[.068,-.024],[.045,-.065],[.029,-.076],[-.029,-.076],[-.045,-.065],[-.068,-.024]];
-  shape(wheel,grip,hub,.035,.0126);
-  const center=group(wheel,0,.011,.048);
-  const crest=[[-.026,.018],[-.013,.021],[0,.0224],[.013,.021],[.026,.018],[.023,.012],[.019,.009],[.018,.014],[.006,.015],[0,-.026],[-.006,.015],[-.018,.014],[-.019,.009],[-.023,.012]];
-  shape(center,alum,crest,.0014,.0005);
-  tube(center,alum,[[-.026,.021,.002],[-.014,.024,.002],[0,.025,.002],[.014,.024,.002],[.026,.021,.002]],.0012,12);
-  lettering(wheel,'AIRBAG',0,-.057,.049,.043,.009,'#969699',500);
-  tag(wheel,'horn','Klaxon',0,-.004,.054,.157,.128)
+  lettering(wheel,'AIRBAG',0,-.055,.049,.043,.009,'#969699',500);
+  tag(wheel,'horn','Klaxon',0,-.004,.054,.131,.121)
  }else{
+  dashMesh15(wheel,'rim-d');
   for(const d of [-1,1]){
    const edge=[[.041,.046],[.143,.029],[.167,.013],[.166,-.028],[.08,-.059],[.032,-.137],[.021,-.131],[.037,-.044]].map(([x,y])=>[d*x,y]);
    shape(wheel,piano,edge,.021,.004);
@@ -440,7 +385,7 @@ function makeCabin23(o){
   const c=sim.control;
   const dt=previous<0?1:clamp(c.elapsed-previous,0,.12);previous=c.elapsed;
   const item=fixedViews[c.focus]||fixedViews[0];
-  const pose=c.focus?[item[0],item[1],c.focus===2&&c.rotated?32:item[2]]:[lookX,-.108-Math.max(0,65-view.fov)*.004+lookY,view.fov];
+  const pose=c.focus?[item[0],item[1],c.focus===2&&c.rotated?32:item[2]]:[lookX,-.167-Math.max(0,65-view.fov)*.004+lookY,view.fov];
   for(let i=0;i<3;i++)blend[i]=ease(blend[i],pose[i],dt===1?100:12,dt);
   eye.rotation.set(blend[1],-blend[0],0,'YXZ');eye.fov=blend[2];eye.updateProjectionMatrix();
   frame.position.y=-.307+c.headHeight;

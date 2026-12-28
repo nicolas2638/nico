@@ -1,8 +1,9 @@
 // Driver camera is placed inside the licensed source geometry.
 // The live display and the controls below are offline simulations, not vehicle software.
 function sourceEye12(car){
- if(car.mesh11==='model-y-2021')return [-.356,1.265,.46];
- if(car.mesh11==='model3')return [-.419,1.145,.17];
+ // Model-local eye points, forward of the headrests and clear of the wheel.
+ if(car.mesh11==='model-y-2021')return [-.320,1.353,.275];
+ if(car.mesh11==='model3')return [-.419,1.170,.063];
  return [-.40,car.size[2]*.77,.48]
 }
 function addWheelBadge12(group){
@@ -29,33 +30,11 @@ function sourceMirrors12(root,tex){
  });
  return mirrors
 }
-function dashTrim12(root){
- // Sample the original dashboard geometry with short rays. The trim
- // follows its actual contour instead of appearing as an unrelated box.
- const targets=[];root.traverse(o=>{if(o.isMesh&&o.name==='interior'&&!o.userData.wheel11)targets.push(o)});
- if(!targets.length)return;
- root.updateMatrixWorld(true);
- const cols=32,rows=4,pts=[],uv=[],giUV=[],good=[],idx=[],ray=new T.Raycaster(),dir=new T.Vector3(0,0,-1);
- for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-  const x=mix(-.83,.83,i/cols),y=mix(.926,1.005,j/rows);
-  ray.set(new T.Vector3(x,y,.10),dir);const h=ray.intersectObjects(targets,false).find(a=>a.point.z<-.391&&a.point.z>-1.28);
-  good.push(!!h);pts.push(x,y,h?h.point.z+.005:-.65);uv.push(i/cols*3.1,j/rows*.28);giUV.push(...(sampledGI14(h)||[0,0]));
- }
- for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-  const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1;
-  if([a,b,c,d].every(k=>good[k])&&Math.max(...[a,b,c,d].map(k=>pts[k*3+2]))-Math.min(...[a,b,c,d].map(k=>pts[k*3+2]))<.12)idx.push(a,b,d,a,d,c)
- }
- if(!idx.length)return;
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
- const m=photoMaterial06('wood',{color:0x95816c,repeatX:1,repeatY:1,normal:.24,roughness:.66,env:.25});m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;
- const shared=targets[0]?.material?.userData?.gi14Texture;if(shared){geo.setAttribute('giUV14',new T.Float32BufferAttribute(giUV,2));indirectCabin14(m,shared)}
- const trim=new T.Mesh(geo,m);root.add(trim);trim.userData.dashTrim12=true;
-}
 function attachSourceScreen12(root,car,track,paint,kit){
  const art=cockpitDisplay23(car,track,paint);
  if(car.mesh11==='model3')root.traverse(o=>{if(o.name==='LCDs.0')o.visible=false});
  const Y=car.mesh11==='model-y-2021';
- const cfg=Y?[0,1.125,-.53,.355,.225]:[0,.86,-.57,.352,.222];
+ const cfg=Y?[0,1.125,-.504,.355,.225]:[0,.86,-.57,.352,.222];
  const [x,y,z,w,h]=cfg;
  const holder=new T.Group();holder.position.set(x,y,z);holder.rotation.x=-.11;root.add(holder);
  const frame=roundedDisplayFrame13(w+.018,h+.018);
@@ -67,7 +46,7 @@ function attachSourceScreen12(root,car,track,paint,kit){
   feed.material.transparent=false;feed.material.toneMapped=false;feed.visible=false
  }
  const mirrors=kit?.mirrorTexture?sourceMirrors12(root,kit.mirrorTexture):[];
- if(Y){dashTrim12(root);dashVent13(root)}
+ sourceDash15(root,Y);
 
  holder.visible=false;root.userData.sourceScreen12={holder,screen,art,feed,mirrors,last:-1};return root.userData.sourceScreen12
 }

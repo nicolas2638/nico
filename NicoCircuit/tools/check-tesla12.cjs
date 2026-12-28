@@ -37,5 +37,5 @@ for(const name of ['model-y-2021','model3','models']){
  dispose(root)
 }
 assert(sourcePerspective13(2.174,true)<sourcePerspective13(2.174,false));
-console.log('1.4: maillages, occlusion locale, vitrage intérieur/extérieur, volant, miroir et écran Tesla validés.');
+console.log('1.5 : maillages, occlusion locale, vitrage intérieur/extérieur, volant, miroir et écran Tesla validés.');
 `);

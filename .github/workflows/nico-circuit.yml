@@ -1,4 +1,4 @@
-name: Nico Circuit 1.4 TEST
+name: Nico Circuit 1.5 TEST
 on:
   push:
     branches: [nico-circuit-0-1-test]
@@ -61,6 +61,10 @@ jobs:
           node tools/check-car11.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/check-tesla12.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/check-geometry15.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/check-camera15.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/verify.cjs
       - name: Ouvrir le jeu dans le moteur WebView2 de Windows

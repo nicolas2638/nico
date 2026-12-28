@@ -1,6 +1,21 @@
-# Nico Circuit 1.4 TEST
+# Nico Circuit 1.5 TEST
 
-Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 836 entrées, variantes et concepts compris. Douze maillages automobiles dédiés servent plusieurs variantes ; les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 836 entrées, variantes et concepts compris. Treize maillages automobiles dédiés servent 26 entrées ; les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 1.5 — carrosseries et habitacles
+
+Dans le garage, choisis **Vue rapprochée** pour les neuf entrées ci-dessous. Fais glisser la voiture pour tourner autour et changer la hauteur de la caméra. Sur PC, la molette règle le zoom et Échap rétablit le garage.
+
+- **Model Y 2023, Grande Autonomie et Performance**. Base 2021 de première génération, toit panoramique ajusté aux montants, entourage sombre, nouvelles roues et optiques. Des différences de détail avec le millésime 2023 restent possibles.
+- **Model 3, Performance et Grande Autonomie**. Base 2018, travail sur le vitrage, les panneaux, les roues et les feux. Pour ces deux familles, le volant est séparé des commodos en caméra 3D Tesla. L’habitacle interactif conserve le zoom, les molettes et les écrans tactiles.
+- **Model S 85 et P85D**. Roues recentrées, feux et bouclier repris. Dans l’habitacle interactif, le combiné est encastré sous une casquette et l’écran central vertical est entouré de deux ouïes.
+- **BYD Dolphin 2023**. Carrosserie européenne créée dans Blender, passages de roues découpés, jantes, feux arrière entrelacés et clignotants. L’habitacle reprend le profil ondulé de la planche de bord, les buses à ailettes mobiles et la jante aplatie du volant. La tablette rotative reste utilisable dans les deux orientations.
+
+Les autres générations, notamment Highland, Juniper et Plaid, gardent leurs modèles existants. Les adversaires utilisent toujours les versions allégées. L’ordre du garage, les 40 tracés, les sauvegardes, les commandes tactiles, Gamepad et WinMM et les profils de calibration PXN V99 sont conservés. Une vérification WebGL aux dimensions de l’iPhone 16 Pro ne mesure ni les performances de l’appareil ni la réponse d’un volant physique.
+
+### Reproduire les géométries
+
+Depuis `NicoCircuit`, lancer chaque script avec Blender 4.3.2, par exemple `blender -b --factory-startup --python-exit-code 1 --python tools/dash15.py`. Les autres générateurs sont `tools/cabin15.py`, `tools/dolphin15.py` et `tools/exterior15.py`. Les maillages compressés sont déjà dans `web/assets`. La compilation et le jeu n’ont pas besoin de Blender. Les attributions et les modifications figurent dans `LICENCES.txt`.
 
 ## Version 1.0 – Spa réel géoréférencé et voitures de cinéma
 - Image aérienne réelle SPW Orthophotos 2024, emprise complète de Spa (les coordonnées de la ligne centrale MIT ont été superposées et vérifiées). Texture aérienne uniquement sur le paysage distant ; zones de dégagement approximées par classes de couleur, forêt placée suivant les zones arborées détectées. Altitude de sol SPW existante (88 points), maillage extérieur encore interpolé, largeur/banking/ponts et structures non relevés. Toutes ressources hors ligne. Photo aérienne CC BY 4.0, crédit LICENCES.txt.

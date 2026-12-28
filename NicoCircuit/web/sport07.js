@@ -141,10 +141,19 @@ function damageVisual07(mesh,r){
   mesh.userData.damageLevel07=level;
   for(const body of mesh.userData.damageBodies07||[]){
    if(!body?.geometry?.attributes.position)continue;
-   if(!body.userData.original07){body.userData.original07=body.geometry.attributes.position.array.slice()}
+   if(!body.userData.original07){
+    body.userData.original07=body.geometry.attributes.position.array.slice();
+    if(mesh.userData.exterior15||mesh.userData.dolphin15)body.userData.normal07=body.geometry.attributes.normal.array.slice()
+   }
    const a=body.geometry.attributes.position,orig=body.userData.original07;
    for(let i=0;i<a.count;i++){const x=orig[i*3],y=orig[i*3+1],z=orig[i*3+2],zone=Math.exp(-((x+.48)**2/.25+(y-.45)**2/.16+(z+2.0)**2/.55));a.setXYZ(i,x+level*zone*.08,y-level*zone*.10,z+level*zone*.31)}
-   a.needsUpdate=true;body.geometry.computeVertexNormals();body.geometry.computeBoundingSphere()
+   a.needsUpdate=true;
+   // Restore the fitted surface normals after repairs, including split seams.
+   if(level===0&&body.userData.normal07){
+    const normals=body.geometry.attributes.normal;
+    normals.array.set(body.userData.normal07);normals.needsUpdate=true
+   }else body.geometry.computeVertexNormals();
+   body.geometry.computeBoundingSphere()
   }
  }
 }

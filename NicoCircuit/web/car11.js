@@ -132,12 +132,13 @@ function importCar11(car,paint){
  root.userData.asset11=tag;root.userData.film10=car.film;root.userData.sourceTriangles11=meta.sourceTris;root.userData.triangles11=meta.triangles;
  root.userData.damageBodies07=paintBodies;root.userData.wheels11=[...hubs.entries()].filter(([id])=>id!==5).map(([,h])=>h);root.userData.sourceSteer12=hubs.get(5)||null;
  if(tag==='mustang'||car.sourceCabin12){const lamp=new T.PointLight(0xfff5e1,car.sourceCabin12?1.5:1.3,2,1.8);lamp.position.set(-.2,car.size[2]*.86,.05);lamp.visible=false;root.add(lamp);root.userData.sourceCabinLight11=lamp}
- if(tag==='model-y-2021'&&root.userData.sourceSteer12){addWheelBadge12(root.userData.sourceSteer12.spin);wheelDetails13(root.userData.sourceSteer12.spin)}
+ if(car.sourceCabin12&&root.userData.sourceSteer12)fitCabin15(root,car);
  
  root.userData.update=(steer,v,h,brake,ctrl)=>{
   for(const [id,k] of hubs){if(id===5){k.spin.quaternion.setFromAxisAngle(new T.Vector3(0,.29,.957).normalize(),-steer*1.78);continue}if(k.front)k.hub.rotation.y=-steer*.36;k.spin.rotation.x-=v*h/Math.max(.15,k.r)}
   for(const m of tail){m.emissive.setHex(brake>.05?0xd12618:ctrl?.lamp?0x4b0503:0);m.emissiveIntensity=brake>.05?.7:.3}
   for(const m of head){m.emissive.setHex(ctrl?.lamp?0xeaf5ff:0);m.emissiveIntensity=ctrl?.lamp?1.35:0}
  };
+ if(car.sourceBase12)fitExterior15(root,car,paint);
  return root
 }
