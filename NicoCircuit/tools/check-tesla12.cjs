@@ -15,20 +15,27 @@ for(const name of ['model-y-2021','model3','models']){
  const root=buildCar(c,'#a92631');assert.equal(root.userData.asset11,name);assert.equal(root.userData.wheels11.length,4);assert.equal(root.userData.wheels11.filter(h=>h.front).length,2);
  let count=0;root.traverse(o=>{if(o.userData.car11part){const g=o.geometry;assert(g.attributes.position.array.every(Number.isFinite));assert(g.attributes.normal.array.every(Number.isFinite));assert(g.index.array.every(v=>v<g.attributes.position.count));count+=g.index.count/3}});
  assert.equal(count,meta.triangles);
+ const ao=pako11.inflate(Uint8Array.from(atob(PHOTO06_ASSETS['ao13-'+name+'.mesh']),c=>c.charCodeAt(0)));
+ assert.equal(ao.length,meta.parts.reduce((n,p)=>n+p.nv,0));assert(ao.some(x=>x<160)&&ao.some(x=>x===255));
+ root.traverse(o=>{if(o.userData.car11part){assert(o.geometry.attributes.color?.normalized);assert.equal(o.geometry.attributes.color.count,o.geometry.attributes.position.count);if(o.material.userData.paint11)assert(!o.material.vertexColors)}});
  const contact=root.children.find(o=>o.isMesh&&!o.userData.car11part&&o.geometry.type==="PlaneGeometry");assert(contact&&contact.geometry.parameters.width<5&&contact.geometry.parameters.height<10);
  root.userData.update(.4,22,.016,.3,{lamp:1});assert(root.userData.wheels11.every(h=>Math.abs(h.spin.rotation.x)>.05));assert(root.userData.wheels11.filter(h=>h.front).every(h=>Math.abs(h.hub.rotation.y)>.1));
  if(c.sourceCabin12){
   assert(root.userData.sourceSteer12);assert(root.userData.sourceCabinLight11.position.y<2);assert(Math.abs(root.userData.sourceSteer12.spin.quaternion.z)>.1);
   const t=buildTrack(ROUTES[0]),s=new Session(t,c,{mode:'free',laps:1,assist:'normal',light:'day'});
   assert.equal(s.control.model,'Y');const screen=attachSourceScreen12(root,c,t,'#a92631',{mirrorTexture:new T.Texture(),parkingTexture:new T.Texture()});
-  assert.equal(screen.mirrors.length,3);updateSourceScreen12(root,s,true);assert(screen.holder.visible);assert(screen.art.targets.some(t=>t.key==='climate'));
+  assert.equal(screen.mirrors.length,3);
+  const glass=root.children.filter(o=>o.material?.userData.teslaGlass13);assert(glass.length>0&&glass.every(o=>o.material.opacity>=.70));
+  if(name==='model-y-2021'){assert.equal(screen.mirrors.filter(m=>m.userData.mirrorFace13).length,2);assert(root.children.some(o=>o.userData.dashVent13))}
+  updateSourceScreen12(root,s,true);assert(glass.every(o=>o.material.opacity<.1));assert(screen.holder.visible);assert(screen.art.targets.some(t=>t.key==='climate'));
   const k=screen.art.targets.find(t=>t.key==='climate');
   assert.equal(screen.art.command({x:(k.x+k.a/2)/1152,y:1-(k.y+k.b/2)/698},s.control),'climate');
   assert(act(s,'climate'));assert.equal(s.control.tablet,3);
   assert(act(s,'camToggle'));s.control.elapsed+=1;updateSourceScreen12(root,s,true);assert(screen.feed.visible);
-  updateSourceScreen12(root,s,false);assert(!screen.holder.visible&&!screen.feed.visible&&screen.mirrors.every(m=>m.material.map===null));
+  updateSourceScreen12(root,s,false);assert(glass.every(o=>o.material.opacity>=.70));assert(!screen.holder.visible&&!screen.feed.visible&&screen.mirrors.every(m=>m.material.map===null));
  }
  dispose(root)
 }
-console.log('1.2: 3 maillages Tesla, 8 variantes compatibles, roues et volants animés, écran et rétroviseurs source validés.');
+assert(sourcePerspective13(2.174,true)<sourcePerspective13(2.174,false));
+console.log('1.3: maillages, occlusion locale, vitrage intérieur/extérieur, volant, miroir et écran Tesla validés.');
 `);

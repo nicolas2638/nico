@@ -1,8 +1,8 @@
 // Driver camera is placed inside the licensed source geometry.
 // The live display and the controls below are offline simulations, not vehicle software.
 function sourceEye12(car){
- if(car.mesh11==='model-y-2021')return [-.356,1.275,.22];
- if(car.mesh11==='model3')return [-.419,1.105,.29];
+ if(car.mesh11==='model-y-2021')return [-.356,1.265,.46];
+ if(car.mesh11==='model3')return [-.419,1.145,.17];
  return [-.40,car.size[2]*.77,.48]
 }
 function addWheelBadge12(group){
@@ -18,6 +18,7 @@ function sourceMirrors12(root,tex){
  root.traverse(o=>{
   if(!o.isMesh||!o.name.startsWith('mirror12_'))return;
   const d=o.name.endsWith('left')?-1:o.name.endsWith('right')?1:0;
+  if(root.userData.asset11==='model-y-2021'&&d!==0)mirrorFace13(o);
   const uv=o.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++){
    const u=uv.getX(i),v=uv.getY(i);
@@ -46,7 +47,7 @@ function dashTrim12(root){
  }
  if(!idx.length)return;
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
- const m=photoMaterial06('wood',{color:0xc2b09a,repeatX:1,repeatY:1,normal:.16,roughness:.58,env:.2});m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;
+ const m=photoMaterial06('wood',{color:0x95816c,repeatX:1,repeatY:1,normal:.24,roughness:.66,env:.25});m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;
  const trim=new T.Mesh(geo,m);root.add(trim);trim.userData.dashTrim12=true;
 }
 function attachSourceScreen12(root,car,track,paint,kit){
@@ -56,7 +57,7 @@ function attachSourceScreen12(root,car,track,paint,kit){
  const cfg=Y?[0,1.125,-.53,.355,.225]:[0,.86,-.57,.352,.222];
  const [x,y,z,w,h]=cfg;
  const holder=new T.Group();holder.position.set(x,y,z);holder.rotation.x=-.11;root.add(holder);
- const frame=new T.Mesh(new T.BoxGeometry(w+.018,h+.018,.025),new T.MeshStandardMaterial({color:0x10151c,roughness:.56,metalness:.1}));
+ const frame=roundedDisplayFrame13(w+.018,h+.018);
  holder.add(frame);const screen=panel(holder,0,0,.014,w,h,art.texture);
  screen.material.transparent=false;screen.material.depthWrite=true;screen.material.toneMapped=false;
  let feed=null;
@@ -65,12 +66,13 @@ function attachSourceScreen12(root,car,track,paint,kit){
   feed.material.transparent=false;feed.material.toneMapped=false;feed.visible=false
  }
  const mirrors=kit?.mirrorTexture?sourceMirrors12(root,kit.mirrorTexture):[];
- if(Y)dashTrim12(root);
+ if(Y){dashTrim12(root);dashVent13(root)}
 
  holder.visible=false;root.userData.sourceScreen12={holder,screen,art,feed,mirrors,last:-1};return root.userData.sourceScreen12
 }
 function updateSourceScreen12(root,sim,visible){
  const d=root.userData.sourceScreen12;if(!d)return;d.holder.visible=visible;
+ if(d.glassView!==visible){d.glassView=visible;root.traverse(o=>{if(o.isMesh&&o.material?.userData.teslaGlass13)glass13(o.material,visible)})}
  if(d.feed)d.feed.visible=!!(visible&&sim.control.tablet===5&&sim.control.cam);
  for(const mirror of d.mirrors){
   const show=!!(visible&&sim.control.mirror);

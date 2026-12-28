@@ -1,4 +1,4 @@
-# Nico Circuit 1.1.2 TEST
+# Nico Circuit 1.3 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 836 entrées, variantes et concepts compris. Douze maillages automobiles dédiés servent plusieurs variantes ; les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
@@ -105,3 +105,10 @@ Tracés et Three.js sous licence MIT, références dans LICENCES.txt. Le jeu n�
 - Géométrie, roues, pneus, jantes, freins et vitrage adaptés au mobile ; éclairage avant/arrière simulé, couches PBR, paint option, pneus et roues animés. Modèles de base non officiels, différences de millésime et finitions possibles.
 - Sur Model Y et Model 3 compatibles, défilement des caméras (C sur PC, bouton caméra) jusqu'à « Habitacle maillage » : vue de la vraie géométrie, écran central interactif du jeu, commandes disponibles via menu. L'habitacle détaillé de simulation et ses commandes restent présents. Les instruments, applications et données sont simulés ; aucune connexion au vrai véhicule Tesla.
 - Source Model S : carrosserie seulement, habitacle interactif du jeu approximatif. Modèles Juniper, Highland et Plaid inchangés. Aucun contenu propriétaire ETS2/City Car Driving importé.
+
+## 1.3 — rendu Tesla retravaillé
+
+- Occlusion ambiante précalculée dans Blender sur les maillages exacts du jeu : un octet par sommet, géométrie et UV conservés. Les couleurs de carrosserie n'utilisent pas la couche AO pour éviter les taches de peinture. Lissage des normales compatibles au niveau des surfaces peintes, matériaux plus sobres et éclairage studio HDR original du garage. Vitrage plus sombre à l'extérieur et clair dans l'habitacle ; optiques arrière Model S recolorées sur leurs triangles.
+- Model Y : texture de cuir projetée et micro-relief, volant avec molettes, évent de ventilation continu, bois plus sobre, écran central à bord arrondi et rétroviseurs latéraux reconstruits sur l'empreinte du miroir source. Model 3 : texture de cuir détaillée, vitrage, matériau et cadrage dédié, tout en gardant la carte et les commandes interactives.
+- Choisir Réglages > Caméra de départ > Habitacle 3D Tesla pour démarrer la conduite dans ce maillage ; ou faire défiler les caméras avec C/bouton caméra. Le mode Habitacle interactif et toutes ses commandes simulées restent distincts.
+- Comparer les captures au même point de Spa. Les modèles restent des reconstructions d'artistes : pas de scan constructeur, pas de répliques exactes de toutes les finitions, pas de ray tracing, pas de mesure physique de FPS.

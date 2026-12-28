@@ -6,14 +6,14 @@ const source=fs.readFileSync('build/index.html','utf8').split('<script>')[2].spl
 eval(source+`
  const assert=require('node:assert/strict');
  assert.equal(resolution08(874,402,3,'ultra',1,0),3);assert.ok(resolution08(874,402,3,'ultra',1,2)<2);assert.ok(adaptScale08(1,35,60,0,'auto')<1);assert.ok(adaptScale08(.6,9,60,0,'auto')>.6);assert.ok(adaptScale08(1,10,60,3,'ultra')<=.48);
- assert.equal(Object.keys(PHOTO06_ASSETS).length,112);
+ assert.equal(Object.keys(PHOTO06_ASSETS).length,116);
  for(const [key,data] of Object.entries(PHOTO06_ASSETS)){
   if(key.endsWith('.rgbe'))assert.equal(atob(data).length,1024*512*4);
   else if(key.endsWith('.mesh'))assert(atob(data).length>120);
   else {assert(data.startsWith('data:image/'));photo06.images.set(key,{width:512,height:512})}
  }
  photo06.ready=true;
- for(const n of ['day','forest']){
+ for(const n of ['day','forest','studio13']){
   const t=environment06(n);assert.equal(t.image.width,1024);assert(t.image.data.some(v=>v>15360));assert.equal(t.mapping,T.EquirectangularReflectionMapping)
  }
  const spa=buildTrack(ROUTES[0]),stage=world(spa,false,'auto');
@@ -30,5 +30,5 @@ eval(source+`
  assert(leather>10&&wood>1);assert.equal(int.hits.filter(a=>typeof a.userData.key==='string').length,33);
  dispose(stage.scene);dispose(root);dispose(int.scene);
  for(const idx of [1,2,24]){const track=buildTrack(ROUTES[idx]),s=world(track,true,'eco');assert(s.scene.environment.isDataTexture);dispose(s.scene)}
- console.log('112 ressources intégrées, forêt 3D à trois LOD, HDR linéaires 1K, photo de Spa, matériaux PBR, intérieur et variantes vérifiés.');
+ console.log('116 ressources intégrées, forêt 3D à trois LOD, HDR linéaires 1K, photo de Spa, matériaux PBR, intérieur et variantes vérifiés.');
 `);
