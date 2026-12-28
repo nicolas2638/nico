@@ -116,10 +116,12 @@ function importCar11(car,paint){
    uv[i*2]=vx.getInt16(k+12,true)/4096;uv[i*2+1]=vx.getInt16(k+14,true)/4096
   }
   for(let i=0;i<ni;i++){idx[i]=vx.getUint32(off+nv*16+i*4,true);if(idx[i]>=nv)throw new Error('Index 3D invalide')}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setAttribute('normal',new T.BufferAttribute(normal,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();
-  const spec=meta.materials[mat],m=importedMaterial11(spec,car,paint,mat,wheel),mesh=new T.Mesh(g,m);
+  let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setAttribute('normal',new T.BufferAttribute(normal,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();
+  const spec=meta.materials[mat],m=importedMaterial11(spec,car,paint,mat,wheel);
   if(ao){g.setAttribute('color',bakeColors13(ao,aoOffset,nv));m.vertexColors=!spec.paint;aoOffset+=nv}
-  mesh.name=mat;mesh.userData.car11part=mat;mesh.userData.wheel11=wheel;materials.push(m);
+  if(tag==='model-y-2021'&&mat==='interior'&&wheel===0&&PHOTO06_ASSETS['gi14-y-uv.mesh']){g=selectGeometryGI14(g,PHOTO06_ASSETS['gi14-y-uv.mesh']);m.vertexColors=false;indirectCabin14(m)}
+  if(tag==='model-y-2021'&&mat==='glass_body'){const roof=splitRoof14(g,m);if(roof){root.add(roof.original,roof.skin)}}
+  const mesh=new T.Mesh(g,m);mesh.name=mat;mesh.userData.car11part=mat;mesh.userData.wheel11=wheel;materials.push(m);
   if(wheel&&hubs.has(wheel))hubs.get(wheel).spin.add(mesh);else root.add(mesh);
   if(!wheel&&m.userData.paint11)paintBodies.push(mesh);
   if(/rear_light_red|emissivered|taillightinside|phare_ar|chrome_rear_lights|left_rear_light|right_rear_light|breaklight/i.test(mat))tail.push(m);

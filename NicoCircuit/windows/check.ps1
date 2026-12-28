@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist'
 function Test-CircuitApplication {
-    $game = Start-Process -FilePath (Resolve-Path 'out/Nico-Circuit-1.3.0-Windows-x64.exe').Path -ArgumentList '--autotest' -PassThru
+    $game = Start-Process -FilePath (Resolve-Path 'out/Nico-Circuit-1.4.0-Windows-x64.exe').Path -ArgumentList '--autotest' -PassThru
     if(!$game.WaitForExit(90000)){ $game.Kill(); throw 'Temps de validation dépassé' }
     if(Test-Path 'native-check.log'){ Get-Content 'native-check.log' | Write-Host }
     Write-Host "Code de sortie du jeu " $game.ExitCode

@@ -8,7 +8,7 @@ const icons={
 };
 function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'}
 const paints=['#af2029','#e7effa','#18202c','#1d69ff','#84babc','#e6b024','#26947b','#a456ff'];
-const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpit',light:'day',weather:'dynamic',sound:true,quality:'auto',fpsTarget:60,showPerf:false,touch:'auto',mirror:true};
+const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpit',light:'day',weather:'dynamic',sound:true,quality:'auto',fpsTarget:60,showPerf:false,touch:'auto',mirror:true,immersive14:false};
 function getData(k){try{return JSON.parse(localStorage.getItem('nc01.'+k))}catch{return null}}
 function putData(k,v){try{localStorage.setItem('nc01.'+k,JSON.stringify(v))}catch{}}
 let wheelMap07=getData('wheel07');Object.assign(pref,getData('pref')||{});const save=()=>putData('pref',pref);
@@ -52,7 +52,8 @@ function garageScene(){
   b.box(d*2.99,.015,2.1,.61,.025,.052,0xa0b9ca);
   for(let i=0;i<12;i++)b.box(d*3.62,.015,1.87-i*.33,.37,.025,.07,0x59748b,d*.39)
  }
- b.mesh(scene,'flat');
+ const markings=b.mesh(scene,'flat');
+ const studioFloor=new T.Mesh(new T.PlaneGeometry(90,90),photoMaterial06('asphalt',{color:0xbdb9b2,repeatX:23,normal:.075,roughness:.80,env:.11}));studioFloor.material.map=null;studioFloor.material.roughnessMap=null;studioFloor.rotation.x=-A;studioFloor.receiveShadow=true;studioFloor.visible=false;scene.add(studioFloor);
  const backdrop=sheet(2048,512),bg=backdrop.ctx,gr=bg.createRadialGradient(1070,365,25,1000,310,820);
  gr.addColorStop(0,'#91a6b9');gr.addColorStop(.24,'#526b85');gr.addColorStop(.51,'#293d53');gr.addColorStop(1,'#0e1929');bg.fillStyle=gr;bg.fillRect(0,0,2048,512);
  bg.fillStyle='#b8d7f309';for(let i=0;i<24;i++)bg.fillRect(i*96,0,2,512);
@@ -62,14 +63,14 @@ function garageScene(){
  bg.fillStyle='#d5efffbb';bg.fillRect(0,442,2048,3);bg.fillStyle='#0c1525';bg.fillRect(0,478,2048,34);
  const wall=panel(scene,0,5.2,-11,42,10.5,backdrop.texture);wall.material.transparent=false;wall.material.depthWrite=true;
  scene.fog=new T.FogExp2(0x41516b,.018);
- return {scene,eye,car:null}
+ return {scene,eye,car:null,plane,markings,wall,studioFloor,sun,key,hemi:scene.children.find(o=>o.isHemisphereLight)}
 }
 function displayHome(reset=true){
  if(!room)room=garageScene();
  if(room.car)dispose(room.car);
  room.car=buildCar(current(),color());room.scene.add(room.car);markCarShadow06(room.car);setRoomCamera();
  if(reset){galleryAngle=.78;spin=0}
- const c=current(),r=route();room.scene.environment=environment06(c.sourceBase12?'studio13':'forest');$('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;
+ const c=current(),r=route();const studio=!!c.sourceBase12;room.scene.environment=environment06(studio?'studio14':'forest');room.scene.background=studio?room.scene.environment:null;room.scene.backgroundBlurriness=studio?.17:0;room.scene.backgroundIntensity=studio?.75:1;room.studioFloor.visible=studio;room.plane.visible=room.wall.visible=!studio;if(room.markings)room.markings.visible=!studio;room.sun.intensity=studio?1.12:2.27;room.key.intensity=studio?.58:1.32;room.hemi.intensity=studio?.57:1.04;$('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
  $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.sourceBase12?c.sourceBase12+' · simulation':c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
@@ -132,7 +133,7 @@ function settings(event){
  }else{
   menu('Caméra de départ','view','source cockpit chase hood');btn('Volant PXN V99 · calibration Windows',wheelMenu07,$('list'),'hot');menu('Qualité 3D','quality','auto eco high ultra');group('Fluidité cible','fpsTarget',[[30,'30 i/s'],[60,'60 i/s'],[120,'120 i/s (si possible)']]);group('Affichage performances','showPerf',[[true,'Oui'],[false,'Non']]);note('Ultra privilégie la résolution native. La cadence est limitée à 30, 60 ou 120 i/s selon le choix; le WebView et le GPU peuvent fournir moins. Une cadence stable à 60 n’entraîne plus une baisse inutile si 120 est choisi. La température réduit toujours la charge.');
   group('Touches à l’écran','touch',[['auto','Auto'],['yes','Oui'],['no','Non']]);
-  group('Rétroviseurs','mirror',[[true,'Oui'],[false,'Non']]);
+  group('Rétroviseurs','mirror',[[true,'Oui'],[false,'Non']]);group('Immersion Tesla (HUD réduit)','immersive14',[[true,'Oui'],[false,'Non']]);
   note('Flèches, ZQSD ou WASD pour piloter. O ouvre les commandes. À l’arrêt, sélectionne R puis accélère pour reculer. Les touches 1 à 4 sélectionnent P, R, N et D. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
   note('Model Y 2023 et Dolphin 2023 · choisis Habitacle puis Zoom +. Sur PC, E change la zone et Échap revient à la route. Fais glisser le sélecteur vers le bas pour D ou vers le haut pour R. Un appui long sur les essuie-glaces déclenche le lavage.');
   note('Les véhicules, les habitacles et les performances sont des interprétations de jeu. Les tracés suivent des coordonnées géographiques. La largeur, le relief, les obstacles et les décors sont simplifiés. Jeu indépendant sans affiliation aux marques ou aux championnats.');
@@ -277,8 +278,8 @@ function startGame(visit=false){
  audioStart();mute();save();clearInput();$('loading').hidden=false;$('modal').hidden=true;modalType='';paused=true;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   try{
-   freeWorld();if(room){dispose(room.scene);room=null}
-   const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk',pref.quality);
+   freeWorld();if(room){room.scene.background=null;dispose(room.scene);room=null}
+   const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;if(car.sourceCabin12&&sim.params.light==='night')sim.control.night=true;stage=world(track,pref.light==='dusk',pref.quality);
    interior=cockpit(car,color(),track,useControl);cabinShadows08(interior,pref.quality);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;markCarShadow06(player);if(car.sourceCabin12)attachSourceScreen12(player,car,track,color(),kit);
    rivals=sim.bots.map((bot,i)=>{const m=buildCar(bot.car,paints[(pref.paint+1+i)%paints.length],true);stage.scene.add(m);return m});
    view=visiting?'cockpit':pref.view==='source'?(car.sourceCabin12||car.mesh11==='mustang'?'source':'cockpit'):pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
@@ -320,10 +321,11 @@ function renderRace(h){
  driver=car.f1?0:car.size[1]*(car.film==='skyline'?.207:-.207),eyeH=car.f1?.87:car.size[2]*.795;
  const inside=view==='cockpit'&&!rearView,sourceInside=view==='source'&&!rearView,follow=view==='chase'&&!rearView,mirror=inside&&sim.control.mirror&&!sim.control.model;
  const custom=inside&&sim.control.model;
+ $('hud').classList.toggle('immersive14',!!(sourceInside&&car.sourceCabin12&&pref.immersive14));
  const desiredFov=sourcePerspective13(camera.aspect,sourceInside&&!!car.sourceCabin12)+(sourceInside&&car.mesh11==='model3'?5:0);if(camera.fov!==desiredFov){camera.fov=desiredFov;camera.updateProjectionMatrix()}
  $('hud').classList.toggle('zoomed',!!(custom&&sim.control.focus));$('hud').classList.toggle('inspecting',!!custom);
  $('focusBtn').hidden=!custom||!!sim.control.focus;$('viewDock').hidden=!custom||!sim.control.focus;
- player.visible=follow||sourceInside;if(player.userData.sourceCabinLight11){player.userData.sourceCabinLight11.visible=sourceInside;player.userData.sourceCabinLight11.intensity=car.sourceCabin12?(sim.params.light==='night'?.3:.72):1.3;}updateSourceScreen12(player,sim,sourceInside);moveCar(player,sim,h);
+ player.visible=follow||sourceInside;if(player.userData.sourceCabinLight11){player.userData.sourceCabinLight11.visible=sourceInside;player.userData.sourceCabinLight11.intensity=car.sourceCabin12?(sim.params.light==='night'?.3:.72):1.3;}updateSourceScreen12(player,sim,sourceInside);updateGI14(player,sim,sourceInside);moveCar(player,sim,h);
  rivals.forEach((m,i)=>{const b=sim.bots[i];m.visible=Math.abs(mod(b.s-s+t.length/2,t.length)-t.length/2)<440;if(m.visible)moveCar(m,b,h)});
  if(!drag&&!(visiting&&Math.abs(v)<.2&&inside)){angleX=ease(angleX,0,8,h);angleY=ease(angleY,0,7,h)}
  if(sourceInside){
@@ -349,7 +351,7 @@ function renderRace(h){
   camera.zoom=sim.control.focus?Math.tan(camera.fov*Math.PI/360)/Math.tan(interior.eye.fov*Math.PI/360):1;
   camera.updateProjectionMatrix()
  }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
- stage.sun.castShadow=!sourceInside&&sim.params.light!=='night'&&pref.quality!=='eco'&&(follow||['high','ultra'].includes(pref.quality)||graphics08.scale>.72);
+ stage.sun.castShadow=(!sourceInside||!!car.sourceCabin12)&&sim.params.light!=='night'&&pref.quality!=='eco'&&(follow||['high','ultra'].includes(pref.quality)||graphics08.scale>.72);
  stage.sky.position.copy(camera.position);positionSun06(stage.sun,p.x,p.y,p.z,sim.params.light==='dusk');
  updateWorld07(stage,sim,camera,inside);stage.forest?.update(camera,graphics08.scale);
  kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside||sourceInside);

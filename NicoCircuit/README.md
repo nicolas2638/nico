@@ -1,4 +1,4 @@
-# Nico Circuit 1.3 TEST
+# Nico Circuit 1.4 TEST
 
 Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 836 entrées, variantes et concepts compris. Douze maillages automobiles dédiés servent plusieurs variantes ; les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
 
@@ -112,3 +112,10 @@ Tracés et Three.js sous licence MIT, références dans LICENCES.txt. Le jeu n�
 - Model Y : texture de cuir projetée et micro-relief, volant avec molettes, évent de ventilation continu, bois plus sobre, écran central à bord arrondi et rétroviseurs latéraux reconstruits sur l'empreinte du miroir source. Model 3 : texture de cuir détaillée, vitrage, matériau et cadrage dédié, tout en gardant la carte et les commandes interactives.
 - Choisir Réglages > Caméra de départ > Habitacle 3D Tesla pour démarrer la conduite dans ce maillage ; ou faire défiler les caméras avec C/bouton caméra. Le mode Habitacle interactif et toutes ses commandes simulées restent distincts.
 - Comparer les captures au même point de Spa. Les modèles restent des reconstructions d'artistes : pas de scan constructeur, pas de répliques exactes de toutes les finitions, pas de ray tracing, pas de mesure physique de FPS.
+
+## 1.4 — éclairage calculé dans Blender Cycles et studio photographique
+
+- Model Y : atlas d'éclairage diffus 1024² précalculé par Blender Cycles (24 échantillons, quatre rebonds diffus, ciel HDR déjà crédité sans soleil dur fixe, marges et filtrage local). UV propres au maillage statique, éclairage indirect intégré en temps réel, éclairage direct et spéculaire actifs ; la contribution jour diminue de nuit et en météo humide. La boiserie projetée reçoit aussi le même atlas ; volante, écran, rétroviseurs et piste restent dynamiques. Pas de ray tracing temps réel.
+- Trois Tesla importées : véritable photo HDRi Studio Small 08 (Poly Haven CC0, Sergej Majboroda), convertie pour réfléchir les lumières du studio et afficher un environnement photographique doux dans le garage ; sol physique et ombres de contact. Le toit vitré Model Y est isolé de ses surfaces superposées et devient translucide depuis l'intérieur.
+- Réglages > Immersion Tesla (HUD réduit) et Caméra de départ > Habitacle 3D Tesla. Les informations de vitesse restent sur l'écran simulé et les touches de conduite et de caméra accessibles. Toutes les anciennes configurations sont conservées.
+- Il s'agit toujours d'une reconstruction 3D d'artistes : modèle 2021 première génération, non scan exact de Model Y 2023 ; atlas limité au Model Y, autres Tesla gardent leur pipeline PBR. Aucun test de FPS sur iPhone physique, aucun photoréalisme garanti.

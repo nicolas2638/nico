@@ -111,3 +111,5 @@ THE SOFTWARE.
 Adaptations : géométrie normalisée et optimisée, roues animées, teintes et vitrage, copie de l’affichage simulé du jeu sur les habitacles source. Aucun contenu propriétaire ETS2, aucun fichier de véhicule Tesla officiel importé. Tesla et noms des modèles ne sont que des références aux véhicules, pas d’affiliation.
 
 Nico Circuit 1.3 : éclairage studio HDR original généré par tools/studio13.py ; occlusion ambiante et lissage des normales calculés à partir des trois maillages Tesla CC BY 4.0 déjà crédités (tools/bake-tesla-ao13.py, tools/smooth-paint13.py). Textures cuir/bois précédemment créditées, aucun nouveau matériau tiers.
+
+Nico Circuit 1.4 : Studio Small 08 HDRI de Sergej Majboroda (Poly Haven), CC0 https://polyhaven.com/a/studio_small_08 ; fichier 1K https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_08_1k.hdr ; SHA-256 f6a989f89432eb4eee3191364a9c1ceed195c4ec3544173a3c04fd96cb91d0ba ; conversion RGBE dans tools/convert-studio14.py. Atlas diffus original précalculé dans Blender Cycles à partir du maillage Model Y déjà crédité et du ciel HDR déjà crédité, tools/bake-cabin14.py et tools/encode-cabin14.py.

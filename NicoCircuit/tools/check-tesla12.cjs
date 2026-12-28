@@ -26,7 +26,7 @@ for(const name of ['model-y-2021','model3','models']){
   assert.equal(s.control.model,'Y');const screen=attachSourceScreen12(root,c,t,'#a92631',{mirrorTexture:new T.Texture(),parkingTexture:new T.Texture()});
   assert.equal(screen.mirrors.length,3);
   const glass=root.children.filter(o=>o.material?.userData.teslaGlass13);assert(glass.length>0&&glass.every(o=>o.material.opacity>=.70));
-  if(name==='model-y-2021'){assert.equal(screen.mirrors.filter(m=>m.userData.mirrorFace13).length,2);assert(root.children.some(o=>o.userData.dashVent13))}
+  if(name==='model-y-2021'){const gi=root.children.find(o=>o.material?.userData.gi14Amount);assert(gi&&gi.geometry.attributes.giUV14.count===gi.geometry.attributes.position.count);assert(root.children.some(o=>o.material?.userData.roof14));updateGI14(root,s,true);assert.equal(gi.material.userData.gi14Amount.value,1);s.params.light='night';updateGI14(root,s,true);assert(gi.material.userData.gi14Amount.value<.1);s.params.light='day';assert.equal(screen.mirrors.filter(m=>m.userData.mirrorFace13).length,2);assert(root.children.some(o=>o.userData.dashVent13))}
   updateSourceScreen12(root,s,true);assert(glass.every(o=>o.material.opacity<.1));assert(screen.holder.visible);assert(screen.art.targets.some(t=>t.key==='climate'));
   const k=screen.art.targets.find(t=>t.key==='climate');
   assert.equal(screen.art.command({x:(k.x+k.a/2)/1152,y:1-(k.y+k.b/2)/698},s.control),'climate');
@@ -37,5 +37,5 @@ for(const name of ['model-y-2021','model3','models']){
  dispose(root)
 }
 assert(sourcePerspective13(2.174,true)<sourcePerspective13(2.174,false));
-console.log('1.3: maillages, occlusion locale, vitrage intérieur/extérieur, volant, miroir et écran Tesla validés.');
+console.log('1.4: maillages, occlusion locale, vitrage intérieur/extérieur, volant, miroir et écran Tesla validés.');
 `);

@@ -2,7 +2,7 @@ from pathlib import Path
 import json, base64, zipfile
 web=Path('web')
 s=(web/'index.html').read_text(encoding='utf-8')
-code=['tracks','cars','systems23','commands','sport07','wheel07','engine','models','car11-data','tesla12-data','tesla13','car11','photo06','visual08','realism09','spa10','coachwork','cinema10','instruments','screens23','cockpit23','interior','world','console','tesla12','app']
+code=['tracks','cars','systems23','commands','sport07','wheel07','engine','models','car11-data','tesla12-data','tesla13','roof14-data','tesla14','car11','photo06','visual08','realism09','spa10','coachwork','cinema10','instruments','screens23','cockpit23','interior','world','console','tesla12','app']
 scripts='\n'.join((web/(name+'.js')).read_text(encoding='utf-8') for name in code)
 assets={}
 for a in sorted((web/'assets').iterdir()):
