@@ -9,6 +9,8 @@ function clock(seconds){
 // Force model in SI units. Known dimensions/power are separated from estimated chassis parameters.
 const G=9.81, RHO=1.225;
 const exactDynamics={
+ 'Dodge Charger R/T 1970 · Dom':{mass:1750,wheelbase:2.972,power:395000,drive:'RWD',label:'Version cinéma inspirée, performances estimées'},
+ 'Nissan Skyline GT-R R34 · 2 Fast 2 Furious':{mass:1560,wheelbase:2.665,power:260000,drive:'AWD',label:'R34 V-spec II comme base, préparation cinéma estimée'},
  'BYD Dolphin 2023':{mass:1658,wheelbase:2.7,power:150000,drive:'FWD',label:'BYD Europe 60 kWh, Comfort/Design'},
  'BYD Dolphin Comfort':{mass:1658,wheelbase:2.7,power:150000,drive:'FWD',label:'BYD Europe 60 kWh'},
  'BYD Dolphin Design':{mass:1658,wheelbase:2.7,power:150000,drive:'FWD',label:'BYD Europe 60 kWh'},

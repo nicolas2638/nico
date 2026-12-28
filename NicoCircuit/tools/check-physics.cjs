@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),THREE=require('../web/three.min.js');
 const code=['tracks','cars','systems23','commands','sport07','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 const {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}=new Function('THREE',code+'\nreturn {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}')(THREE);
-assert.equal(cars.length,789);assert.equal(ROUTES.length,40);
+assert.equal(cars.length,791);assert.equal(ROUTES.length,40);
 assert.equal(SPA_ELEVATION.length,88);
 const raw=fs.readFileSync('data/spa-elevation-spw.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(';').slice(0,2).map(Number));
 assert.deepEqual(SPA_ELEVATION,raw);
@@ -42,4 +42,4 @@ for(let i=0;i<1200;i++)sim.tick(1/120,{gas:1,brake:0,steer:0});
 assert.ok(Number.isFinite(sim.v)&&sim.v>=0&&sim.v<=dolphin.vmax/3.6);
 for(let i=0;i<1200;i++)sim.tick(1/120,{gas:0,brake:1,steer:0});
 assert.ok(sim.v<.1);
-console.log('Physique: 789 profils, 40 circuits fermés, adhérence mouillée, freinage et paramètres BYD.');
+console.log('Physique: 791 profils, 40 circuits fermés, adhérence mouillée, freinage et paramètres BYD.');

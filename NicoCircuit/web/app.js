@@ -12,7 +12,7 @@ const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpi
 function getData(k){try{return JSON.parse(localStorage.getItem('nc01.'+k))}catch{return null}}
 function putData(k,v){try{localStorage.setItem('nc01.'+k,JSON.stringify(v))}catch{}}
 let wheelMap07=getData('wheel07');Object.assign(pref,getData('pref')||{});const save=()=>putData('pref',pref);
-const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>paints[pref.paint];
+const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>current().film==='charger'?'#161819':current().film==='skyline'?'#b9bec5':paints[pref.paint];
 let renderer;
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -69,9 +69,9 @@ function displayHome(reset=true){
  if(room.car)dispose(room.car);
  room.car=buildCar(current(),color());room.scene.add(room.car);markCarShadow06(room.car);setRoomCamera();
  if(reset){galleryAngle=.78;spin=0}
- const c=current(),r=route();$('brandName').textContent=c.brand;$('carName').textContent=c.name;
+ const c=current(),r=route();$('paints').hidden=!!c.film;$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
- $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
+ $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
  $('garage').textContent='Garage  ·  '+cars.length;$('trackName').textContent=r.name;
  $('dist').textContent=(r.length/1000).toFixed(3).replace('.',',')+' km   ·   '+labels[pref.light];
@@ -84,7 +84,7 @@ function btn(text,fn,parent,cls=''){
  const e=document.createElement('button');e.textContent=text;e.className=cls;e.onclick=fn;parent.append(e);return e
 }
 paints.forEach((v,i)=>{const b=btn('',()=>{pref.paint=i;displayHome(false)},$('paints'));b.style.setProperty('--paint',v);b.ariaLabel=['Vermillon','Blanc','Graphite','Bleu','Ciel','Or','Vert','Violet'][i]});
-function cycle(d){pref.car=mod(pref.car+d,cars.length);displayHome()}
+function cycle(d){pref.car=mod(pref.car+d,cars.length);displayHome();}
 $('next').onclick=()=>cycle(1);$('previous').onclick=()=>cycle(-1);
 $('sound').onclick=()=>{pref.sound=!pref.sound;save();$('sound').innerHTML=icon(pref.sound?'on':'off');if(pref.sound)audioStart();else mute()};
 function dialog(type,title){
@@ -156,8 +156,8 @@ function mute(){if(audio)audio.gain.gain.setTargetAtTime(0,audio.ctx.currentTime
 function soundFX(){
  if(!pref.sound||!audio||!sim)return;
  const {ctx,gain,os,filter}=audio,t=ctx.currentTime,car=sim.car,
- hz=car.ev?80+Math.abs(sim.v)*7.4:(car.f1?98:39)+sim.rpm*(car.f1?360:136);
- os.forEach((o,j)=>{o.type=car.ev?'sine':j?'triangle':'sawtooth';o.frequency.setTargetAtTime(hz*(j?1.506:1),t,.037)});
+ hz=car.ev?80+Math.abs(sim.v)*7.4:car.film==='charger'?31+sim.rpm*99:car.film==='skyline'?46+sim.rpm*205:(car.f1?98:39)+sim.rpm*(car.f1?360:136);
+ os.forEach((o,j)=>{o.type=car.ev?'sine':car.film==='skyline'&&j?'sine':j?'triangle':'sawtooth';o.frequency.setTargetAtTime(hz*(j?(car.film==='charger'?2:car.film==='skyline'?2.63:1.506):1),t,.037)});
  filter.frequency.setTargetAtTime(hz*(car.ev?2:3+sim.gas*1.5),t,.03);
  gain.gain.setTargetAtTime((car.ev?.025:.043)*(.18+sim.gas*.55+sim.rpm*.22)*(sim.green<0?.45:1)*(1+(sim.control.breeze||0)*.6)*(!sim.control.on||sim.control.silent?0:sim.control.volume/65),t,.04)
 }
@@ -178,7 +178,7 @@ views23.forEach((v,i)=>btn(i===0?'‹ Route':v,()=>zoomCabin(i),$('viewDock')));
 btn('Repères',()=>useControl('hints'),$('viewDock'));
 $('focusBtn').onclick=()=>zoomCabin(1);
 function inspectAt(e){
- if(!sim?.control.model||view!=='cockpit'||rearView||paused||!interior)return null;
+ if(!sim||(!sim.control.model&&!sim.car.film)||view!=='cockpit'||rearView||paused||!interior)return null;
  return interior.probe(2*e.clientX/width-1,1-2*e.clientY/height)
 }
 canvas.onpointerdown=e=>{
@@ -264,7 +264,7 @@ function inputs(){
 }
 function freeWorld(){
  if(!stage)return;
- kit?.release();kit=null;dispose(stage.scene);dispose(interior.scene);stage=interior=null;player=null;rivals=[];sim=null
+ kit?.release();kit=null;stage.geo?.texture?.dispose();dispose(stage.scene);dispose(interior.scene);stage=interior=null;player=null;rivals=[];sim=null
 }
 function home(){
  mute();freeWorld();paused=false;clearInput();modalType='';$('modal').hidden=true;$('hud').hidden=true;$('home').hidden=false;
@@ -315,7 +315,7 @@ function moveCar(m,obj,h){
 }
 function renderRace(h){
  const {track:t,s,d,v,car}=sim,p=t.atS(s,d),a=p.a+sim.yaw,fx=Math.sin(a),fz=-Math.cos(a),
- driver=car.f1?0:-car.size[1]*.207,eyeH=car.f1?.87:car.size[2]*.795;
+ driver=car.f1?0:car.size[1]*(car.film==='skyline'?.207:-.207),eyeH=car.f1?.87:car.size[2]*.795;
  const inside=view==='cockpit'&&!rearView,follow=view==='chase'&&!rearView,mirror=inside&&sim.control.mirror&&!sim.control.model;
  const custom=inside&&sim.control.model;
  $('hud').classList.toggle('zoomed',!!(custom&&sim.control.focus));$('hud').classList.toggle('inspecting',!!custom);
@@ -358,7 +358,7 @@ function renderRace(h){
   renderer.render(stage.scene,rearCamera);renderer.setScissorTest(false);renderer.setViewport(0,0,width,height)
  }
  const ctrl=sim.control;
- $('perf08').hidden=!pref.showPerf;$('perf08').textContent=Math.round(graphics08.fps)+' i/s · '+Math.round(renderer.domElement.width)+'×'+Math.round(renderer.domElement.height)+' · '+(stage.forest?.counts.reduce((a,b)=>a+b,0)||0)+' arbres 3D'+(graphics08.thermal>=2?' · chaleur':'')+(pref.fpsTarget===120&&graphics08.effectiveTarget===60?' · cadence 60 stable':'');
+ $('perf08').hidden=!pref.showPerf;$('perf08').textContent=Math.round(graphics08.fps)+' i/s · '+Math.round(renderer.domElement.width)+'×'+Math.round(renderer.domElement.height)+' · '+(stage.forest?.counts.reduce((a,b)=>a+b,0)||0)+' arbres 3D'+(graphics08.thermal>=2?' · chaleur':'')+(pref.fpsTarget===120&&graphics08.effectiveTarget===60?' · cadence 60 stable':'')+(stage.geo?' · Ortho SPW 2024':'');
  $('raceStatus').textContent=sportHUD07(sim).join('  ·  ');
  $('raceStatus').classList.toggle('danger',sim.sport.hydro>.12||sim.sport.damage>.4);
  $('pitBtn').textContent=sim.sport.pitRequested?'Annuler stands':'Stands';$('pitBtn').disabled=sim.sport.pitPhase==='service';

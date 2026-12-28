@@ -3,7 +3,7 @@ function makeCabin23(o){
  const {scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill}=o;
  const Y=car.brand==='Tesla',rand=randomStream(357),callbacks=[],lightButtons=[],doors=[],switches=[],mirrorHinges=[];
  const noir=coat(0x0b0e13,0x141519,16),satin=coat(0x888d94,0x939998,68),alum=coat(0xd0d5da,0xe3e8ec,93);
- const soft=coat(0x282b30,0x22262a,19),blue=coat(0x436684,0x292f33,32),haze=coat(0x84a8c4,0x2d353b,28),deep=coat(0x1d2c3a,0x22262a,19);
+ const soft=coat(0x2b2e31,0x22262a,19),blue=coat(0x436684,0x292f33,32),haze=coat(0x84a8c4,0x2d353b,28),deep=coat(0x1d2c3a,0x22262a,19);
  const rubber=coat(0x101419,0x121414,10),piano=coat(0x0c1118,0x52596c,61),pale=coat(0x999995,0x262727,8);
  const red=solid(0xec4e38),lamp=solid(0xf5ebca);
  function group(parent,x,y,z,ry=0,rx=0,rz=0){
@@ -50,6 +50,7 @@ function makeCabin23(o){
   const m=coat(white,0x24201b,38);m.map=texture;m.bumpMap=texture;m.bumpScale=.00035;return m
  }
  const wood=Y?stripWood():haze;
+ if(photo06.ready){soft.bumpMap=photoTexture06('leather-normal.jpg',true,6,6);soft.bumpScale=.0006;}
  function tag(parent,key,caption,x,y,z,w,h,part=null){
   const p=pin(part,caption,key,x,y,z,w,h,parent);p.userData.section=parent.userData.section||'habitacle';return p
  }

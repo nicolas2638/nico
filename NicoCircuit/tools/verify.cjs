@@ -21,7 +21,7 @@ const {chromium}=require("playwright-core");
   tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
   await tab.waitForFunction(()=>typeof room!=='undefined'&&photo06.ready&&room?.car);
-  assert(await tab.evaluate(()=>photo06.images.size===18&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
+  assert(await tab.evaluate(()=>photo06.images.size===19&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
   await tab.evaluate(()=>{graphics08.scale=.56;resize()});await snap('garage');
   const tapDash=async(key)=>{
    const pt=await tab.evaluate(k=>{
@@ -33,6 +33,7 @@ const {chromium}=require("playwright-core");
    if(mobile)await tab.touchscreen.tap(pt.x,pt.y);else await tab.mouse.click(pt.x,pt.y)
   };
   await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+  assert(await tab.evaluate(()=>stage.geo?.hasPixels&&stage.scene.children.some(m=>m.material?.userData.spaOrtho10)),'Orthophoto géoréférencée non chargée');
   assert(await tab.evaluate(()=>stage.forest?.lods.length===3&&stage.scene.children.some(m=>m.isInstancedMesh&&m.userData.forest08)), 'Forêt 3D et LOD absents');
   assert(await tab.evaluate(()=>stage.scene.background?.isTexture&&stage.scene.children.some(m=>m.material?.userData.photo06==='asphalt'&&m.material.normalMap)&&stage.scene.children.some(m=>m.userData.forest08)), 'Le ciel photo, le bitume et les arbres de Spa doivent être chargés');
   await tapDash('screen');await tab.waitForFunction(()=>sim.control.tablet===1);
@@ -95,7 +96,7 @@ const {chromium}=require("playwright-core");
    await tab.evaluate(()=>{sim.s=1000;sim.v=30;sim.time=6;paused=true;renderRace(0)});
    await snap('spa-raidillon');
    await tab.evaluate(()=>{pref.quality='ultra';graphics08.scale=1;graphics08.enabled=false;resize();stage.forest.update(camera,1,true);renderRace(0)});
-   assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('09-ultra-native');
+   assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('10-ultra-native');
    await tab.evaluate(()=>{pref.quality='auto';graphics08.scale=.56;graphics08.enabled=true;resize()});
    await tab.evaluate(()=>{sim.s=120;sim.v=38;paused=false;renderRace(0)});
    await tab.evaluate(()=>{
@@ -141,6 +142,22 @@ const {chromium}=require("playwright-core");
      await tab.evaluate(()=>{view='chase';graphics08.scale=1;resize();renderRace(0)});await snap('09-dolphin-exterieur');
     }
     await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()})
+   }
+  }
+  if(!mobile){
+   for(const [key,name] of [['charger','Dodge Charger R/T 1970 · Dom'],['skyline','Nissan Skyline GT-R R34 · 2 Fast 2 Furious']]){
+    await tab.click('#garage');await tab.fill('input[type="search"]',name);
+    await tab.click('#list button:first-child');
+    assert(await tab.evaluate(k=>current().film===k&&room.car.userData.film10===k,key));
+    await tab.evaluate(()=>{paused=true;graphics08.enabled=false;graphics08.scale=1;resize();room.car.rotation.y=Math.PI+.64;renderer.clear();renderer.render(room.scene,room.eye)});
+    await snap('10-garage-'+key);
+    await tab.evaluate(()=>{paused=false;pref.track=0;pref.quality='high';pref.mode='free';pref.light='day'});
+    await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+    assert(await tab.evaluate(k=>sim.car.film===k&&interior.hits.some(m=>m.userData.key==='horn')&&stage.geo.hasPixels,key));
+    await tab.evaluate(()=>{paused=true;graphics08.scale=1;resize();sim.s=1055;sim.v=29.2;sim.time=10;sim.started=true;sim.control.elapsed=10;renderRace(0)});
+    await snap('10-cockpit-'+key);
+    await tab.evaluate(()=>{view='chase';renderRace(0)});await snap('10-exterieur-'+key);
+    await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()});
    }
   }
   assert.deepEqual(errors,[]);

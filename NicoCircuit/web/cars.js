@@ -78,9 +78,16 @@ const cars=FLEET.trim().split('\n').flatMap(row=>{
   let size=specs[shape].map((n,j)=>n*(1+(((id>>j*5)&15)-7)*.004));
   if(/Cybertruck/.test(name))size=[5.68,2.1,1.79];
   if(/Model 3/.test(name))size=[4.72,1.85,1.44];
-  if(/Model Y/.test(name))size=[4.76,1.92,1.63];
+  if(/Model Y/.test(name))size=[4.751,1.921,1.624];
   if(/Dolphin 2023/.test(name))size=[4.29,1.77,1.57];
   const grip=(f1?19:9+rank*1.25+(shape==='R'?1.1:/[YUT]/.test(shape)?-.75:.1))+(id%7)*.11;
   return {brand,name,key,shape,rank,id,f1,ev,vmax,zero,size,grip,brake:f1?20:grip*1.03};
  });
 });
+// Film-inspired, original reconstructions. Appended, so existing saved indices and records stay intact.
+for(const data of [
+ {brand:'Dodge',name:'Charger R/T 1970 · Dom',film:'charger',shape:'R',rank:3,size:[5.28,1.95,1.35],vmax:235,zero:5.0,grip:11.2,brake:10.1},
+ {brand:'Nissan',name:'Skyline GT-R R34 · 2 Fast 2 Furious',film:'skyline',shape:'R',rank:3,size:[4.60,1.78,1.36],vmax:260,zero:4.9,grip:12.5,brake:12.5}
+]){
+ const key=data.brand+' '+data.name;cars.push({...data,key,id:seedFor(key),f1:false,ev:false});
+}

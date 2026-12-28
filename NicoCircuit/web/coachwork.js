@@ -1,6 +1,7 @@
 // Géométrie paramétrique en mètres. L'axe -Z pointe vers l'avant du véhicule.
 function cabinType(c){
  const b=c.brand,n=c.name;
+ if(c.film==='charger')return 'charger10';if(c.film==='skyline')return 'skyline10';
  if(c.f1)return 'formula';
  if(b==='Tesla'){
   if(/Cybertruck|Cybercab/.test(n))return 'cyber';
@@ -22,7 +23,7 @@ function cabinType(c){
  if(['Y','U','W'].includes(c.shape))return 'touring';
  return 'road'
 }
-const cockpitTitles={formula:'Monoplace',cyber:'Volant rectangulaire',plaid:'Double affichage',highland:'Bandeau lumineux',tesla:'Écran central',dolphin:'Dolphin',atto:'Aérateurs sportifs',ocean:'Ocean',mini:'Écran circulaire',retro:'Cadrans classiques',stuttgart:'Cinq cadrans',curved:'Dalle panoramique',luxury:'Console verticale',super:'Supercar',truck:'Tout-terrain',digital:'Numérique',sport:'Sport',touring:'Grand tourisme',road:'Route'};
+const cockpitTitles={charger10:'Muscle car cinéma',skyline10:'R34 cinéma · volant à droite',formula:'Monoplace',cyber:'Volant rectangulaire',plaid:'Double affichage',highland:'Bandeau lumineux',tesla:'Écran central',dolphin:'Dolphin',atto:'Aérateurs sportifs',ocean:'Ocean',mini:'Écran circulaire',retro:'Cadrans classiques',stuttgart:'Cinq cadrans',curved:'Dalle panoramique',luxury:'Console verticale',super:'Supercar',truck:'Tout-terrain',digital:'Numérique',sport:'Sport',touring:'Grand tourisme',road:'Route'};
 function bodyStyle(c){
  const type=cabinType(c),mini=c.brand==='MINI',dolphin=type==='dolphin',sport=c.shape==='R',truck=c.shape==='T',sedan=c.shape==='S',tesla=c.brand==='Tesla',suv='UY'.includes(c.shape);
  const aero=tesla&&!truck&&!sport,compact='MC'.includes(c.shape);
@@ -125,7 +126,7 @@ function detailedWheel(root,pr,side,f,r,axle,w){
  steel.rod([0,0,0],[side*(half-.039),0,0],.57*r,0x6b707a,40);
  steel.rod([0,0,0],[side*(half-.034),0,0],.32*r,0x2a3035,24);
  steel.box(side*(half-.024),0,r*.454,.027,r*.523,r*.173,pr.c.rank>=2?0xc92821:0x373d46);
- const spokeCount=pr.mini?6:pr.tesla?10:pr.dolphin?5:5+pr.c.id%4;
+ const spokeCount=pr.c.film==='charger'?5:pr.c.film==='skyline'?6:pr.mini?6:pr.tesla?10:pr.dolphin?5:5+pr.c.id%4;
  const silver=pr.sport||pr.c.rank>=3?0x49505d:0xc2c9d4;
  for(let j=0;j<spokeCount;j++){
   const a=j*TAU/spokeCount;
@@ -232,6 +233,14 @@ function detailedCar(car,paint){
     const p=head(.342+j*.163,.50);p[2]-=.009;
     const lens=quadMesh(root,new T.SphereGeometry(.019,12,8),lamp,...p);lens.scale.set(1.19,.66,.56)
    }
+  }
+  if(Y23||dolphin){
+   // Swept headlamp housing wraps onto front quarter rather than floating on the front plane.
+   const wingLamp=(u,v)=>{const a=body(mix(.008,Y23?.135:.108,u),.025+.117*v*(1-u*.85),s);
+    a[0]+=s*.0065;a[1]+=.006*Math.sin(Math.PI*u);return a};
+   gridSkin(root,glassMat,24,7,wingLamp);
+   const upper=Array.from({length:19},(_,i)=>{const a=wingLamp(i/18,.13);a[0]+=s*.007;return a});
+   pathTube(root,lamp,upper,.0062,25,6);
   }
   const trail=(mat,y,outer,inner,thick,offset)=>pathTube(root,mat,Array.from({length:12},(_,i)=>onEnd(1,s*mix(inner,outer,i/11),y-.053*(i/11)**3,offset)),thick);
   if(mini){

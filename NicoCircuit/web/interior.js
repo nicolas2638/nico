@@ -171,8 +171,10 @@ function cockpit(car,paint,track,execute){
   const g=new T.ExtrudeGeometry(s,{depth:thickness,bevelThickness:bevel,bevelSize:bevel,bevelSegments:5});
   return quadMesh(root,g,material)
  }
- const stalks=[];let custom=null;
- if(model23(car)){
+ const stalks=[];let custom=null,filmCabin=null;
+ if(car.film){
+  filmCabin=makeFilmCabin10({scene,wheel,car,track,paint,bodyColor,mirrors,hits,pin,box,lettering,display,base,leather,metal,steel,knob,wire});
+ }else if(model23(car)){
   custom=makeCabin23({scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill})
  }else{
  // Planche de bord galbée et texture traversante
@@ -370,16 +372,17 @@ function cockpit(car,paint,track,execute){
   const ring=quadMesh(point,new T.RingGeometry(r*.56,r,14),glint,0,0,.002);
   ring.renderOrder=10;markers.push(ring)
  }
- box(base,.391,-.788,-.247,1.98,.14,1.99,.052);
- box(base,.397,-.611,-.918,1.986,.387,.236,.042);
+ const cx10=car.film==='skyline'?-.391:.391;
+ box(base,cx10,-.788,-.247,1.98,.14,1.99,.052);
+ box(base,cx10,-.611,-.918,1.986,.387,.236,.042);
  for(const d of [-1,1]){
-  const x=d<0?-.521:1.291;
-  if(!custom)box(leather,x,-.566,-.124,.137,.42,1.858,.056);
-  const seatX=d<0?0:.804;
+  const x=car.film==='skyline'?(d<0?-1.291:.521):(d<0?-.521:1.291);
+  if(!custom&&!filmCabin)box(leather,x,-.566,-.124,.137,.42,1.858,.056);
+  const seatX=car.film==='skyline'?(d<0?-.804:0):(d<0?0:.804);
   box(charcoal,seatX,-.712,-.465,.639,.018,.7,.007);
   box(leather,seatX,-.51,.138,.534,.186,.556,.08).rotation.x=.099
  }
- if(!custom)for(const x of [.344,.47]){
+ if(!custom&&!filmCabin)for(const x of [.344,.47]){
   round(x,-.426,-.413,.054,metal,scene,.009).rotation.x=0;
   round(x,-.42,-.413,.05,charcoal,scene,.008).rotation.x=0
  }
@@ -390,9 +393,12 @@ function cockpit(car,paint,track,execute){
   for(let j=0;j<5;j++)molded(pg,charcoal,0,-.032+(j-2)*h/6,.011,w*.815,.007,.006,.003);
   return pg
  });
- box(base,.38,-.322,-1.092,1.92,.201,.423,.059);
+ if(!filmCabin){box(base,.38,-.322,-1.092,1.92,.201,.423,.059);
  const rimLength=1.98;
- gridSkin(scene,bodyColor,24,7,(u,v)=>[.36+(u-.5)*rimLength,-.274+.047*(1-v)-.042*((u-.5)**2),-1.32-.55*v]);
+ gridSkin(scene,bodyColor,24,7,(u,v)=>[.36+(u-.5)*rimLength,-.274+.047*(1-v)-.042*((u-.5)**2),-1.32-.55*v]);}else{
+ const hoodCenter=car.film==='skyline'?-.39:.39;
+ gridSkin(scene,bodyColor,35,18,(u,v)=>[hoodCenter+(u-.5)*car.size[1],-.273-.11*v+.035*(1-(2*u-1)**2),-1.18-v*(car.film==='charger'?2.50:1.65)]);
+ }
  // Balais 3D visibles sur le pare-brise
  for(const sign of [-1,1]){
   const b=new T.Group();b.position.set(sign<0?-.26:.388,-.262,-1.245);blade.add(b);
@@ -433,6 +439,7 @@ function cockpit(car,paint,track,execute){
   ambient.intensity=1.66*tint+(ctrl.light?2.16:0);daylight.intensity=1.73*tint;
   accent.color.set([0x61e6b3,dolphin?0x24e6fb:mini?0xffbf4f:0x56bafa,0xff4631][ctrl.driveMode]);
   if(custom)custom.update(sim,view,lookX,lookY);
+  if(filmCabin)filmCabin.update(sim);
   blade.visible=!!(ctrl.wiper||ctrl.wipeOnce);
   const sweep=ctrl.wiper===1&&!ctrl.wipeOnce?Math.min(1,ctrl.phase*2.7):ctrl.phase;
   blade.children.forEach(b=>b.rotation.z=.07+.83*(1-Math.cos(sweep*TAU)));

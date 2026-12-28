@@ -97,7 +97,7 @@ function groundTexture(seed,grass=true,res=512){
  normal.ctx.putImageData(N,0,0);normal.texture.colorSpace=T.NoColorSpace;normal.texture.wrapS=normal.texture.wrapT=T.RepeatWrapping;normal.texture.anisotropy=8;
  return {texture,normal:normal.texture}
 }
-function landscape(scene,track,grass,quality){
+function landscape(scene,track,grass,quality,geo=null){
  // A continuous terrain shell around the racing strip. Only Spa's centerline elevation is measured.
  if(track.city||track.sand)return;
  const samples=track.list.filter((p,i)=>i%6===0),xs=samples.map(p=>p.x),zs=samples.map(p=>p.z),mesh=new Batch(),step=quality==='eco'?36:24;
@@ -121,7 +121,7 @@ function landscape(scene,track,grass,quality){
   const a=at(x,z),b=at(x+1,z),c=at(x+1,z+1),d=at(x,z+1);
   mesh.quad(a.p,b.p,c.p,d.p,grass)
  }
- grassGeometry06(mesh.mesh(scene,'solid'),quality);
+ const terrain=grassGeometry06(mesh.mesh(scene,'solid'),quality);spaTerrain10(terrain,track,geo);
  // Sample the exact two triangles of each terrain quad to anchor 3D vegetation.
  return function terrainHeight08(x,z,fallback){
   const u=(x-x0)/step,v=(z-z0)/step,ix=Math.floor(u),iz=Math.floor(v);
@@ -186,8 +186,9 @@ function world(track,dusk,quality="auto"){
   }return true
  }
  const asphalt=photoMaterial06('asphalt',{color:0xc2c3c4,roughness:1,normal:quality==='eco'?.08:.25,env:.055,physical:true});asphalt.specularIntensity=.32;roadPatina09(asphalt);
- const terrainHeight=landscape(scene,track,grass,quality);
- const roadXYZ=[],roadUV=[],forestPoints=[];
+ const geo=spa?spaGeo10(track):null;
+ const terrainHeight=landscape(scene,track,grass,quality,geo);
+ const roadXYZ=[],roadUV=[];let forestPoints=[];
  const fenceMat=new T.MeshLambertMaterial({map:fenceTexture09(),side:T.DoubleSide,alphaTest:.39,depthWrite:true});
  const pt=(p,d,h=0)=>[p.x+p.dx*d,p.y+h,p.z+p.dz*d];
  const roadPoint=(p,d,i)=>{roadXYZ.push(...pt(p,d));roadUV.push(d/2.5,i*step/2.5)};
@@ -220,12 +221,21 @@ function world(track,dusk,quality="auto"){
       for(const [d0,d1,h0,h1] of [[w,w+.20,.002,.052],[w+.20,w+.82,.052,.061],[w+.82,w+.98,.061,.012]])b.quad(interp(s0,a*d0,h0),interp(s1,a*d0,h0),interp(s1,a*d1,h1),interp(s0,a*d1,h1),col)
      }
     }else band(a*w,a*(w+.98),0,.018,0x55575c);
-    const runoff=city?0x8e929b:p.sharp>.003?(id==='fr-1969'?(i%4<2?0x35578e:0xa94445):id==='it-1922'||id==='gb-1948'?0xb3a38b:0x4d8170):grass;
+    const defaultRunoff=city?0x8e929b:p.sharp>.003?(id==='fr-1969'?(i%4<2?0x35578e:0xa94445):id==='it-1922'||id==='gb-1948'?0xb3a38b:0x4d8170):grass;
+    const [gx,gy,gz]=pt(p,a*(w+2.6));const mapped=geo?.type(gx,gz);
+    const runoff=mapped==='grass'&&bending?0x4d8170:geo?.cover(gx,gz,defaultRunoff)??defaultRunoff;
     band(a*(w+.98),a*(board+.45),.048,-.061,runoff,runoff===grass&&!sand&&!city?green:b);
     const bridge=isSuzuka&&s>4550&&s<4850;
     if(!bridge){
-     band(a*(board+.15),a*21,-.076,-.26,grass,spaceGreen());
-     band(a*20,a*33,-.28,-7,grass,spaceGreen())
+     if(geo?.hasPixels){
+      for(const [a0,a1,h0,h1] of [[board+.15,16,-.076,-.16],[16,21,-.16,-.26],[20,25,-.28,-2.8],[25,33,-2.8,-7]]){
+       if(a1<=a0)continue;const [x0,yy,z0]=pt(p,a*(a0+a1)*.5),c=geo.cover(x0,z0,grass);
+       band(a*a0,a*a1,h0,h1,c,c===grass?green:b)
+      }
+     }else{
+      band(a*(board+.15),a*21,-.076,-.26,grass,spaceGreen());
+      band(a*20,a*33,-.28,-7,grass,spaceGreen())
+     }
     }else band(a*board,a*board,-.05,-.76,0x596573);
     const wallColor=city||s<140||s>length-100?0x6a7074:0x646b6b;
     if(city||s<140||s>length-100){
@@ -302,7 +312,7 @@ function world(track,dusk,quality="auto"){
   }
   fenceMesh09(scene,fence,fenceMat);vergeTufts09(scene,track,block,Math.min(n,block+68),board,quality);
   const trackMesh=b.mesh(scene,quality==='eco'?'solid':'scenery');if(trackMesh){trackMesh.receiveShadow=true;trackMesh.castShadow=['high','ultra'].includes(quality)};l.mesh(scene,'flat');crowd.mesh(scene,quality==='eco'?'solid':'scenery');const grassMesh=green.mesh(scene);if(grassMesh)grassGeometry06(grassMesh,quality);
-  const shadeMesh=ambientShade.mesh(scene,'flat');if(shadeMesh){shadeMesh.material.transparent=true;shadeMesh.material.opacity=.16;shadeMesh.material.depthWrite=false;shadeMesh.renderOrder=1}if(quality==='eco')woodlot(scene,trees,foliageTex,spa,quality);else forestPoints.push(...trees)
+  const shadeMesh=ambientShade.mesh(scene,'flat');if(shadeMesh){shadeMesh.material.transparent=true;shadeMesh.material.opacity=.16;shadeMesh.material.depthWrite=false;shadeMesh.renderOrder=1}if(quality==='eco')woodlot(scene,geo?.hasPixels?trees.filter(t=>['forest','unknown'].includes(geo.type(t[0],t[2]))):trees,foliageTex,spa,quality);else forestPoints.push(...trees)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(roadXYZ,3));g.setAttribute('uv',new T.Float32BufferAttribute(roadUV,2));g.computeVertexNormals();
  const road=new T.Mesh(g,asphalt);road.receiveShadow=true;scene.add(road);
@@ -328,8 +338,9 @@ function world(track,dusk,quality="auto"){
  const pitSign=sheet(512,128);pitSign.ctx.fillStyle='#174d77';pitSign.ctx.fillRect(0,0,512,128);pitSign.ctx.fillStyle='#ffffff';pitSign.ctx.font='bold 54px Arial';pitSign.ctx.textAlign='center';pitSign.ctx.fillText('PIT  60',256,83);
  panel(scene,pBay.x,pBay.y,pBay.z,2.8,.7,pitSign.texture).rotation.y=-pBay.a;
  bay.mesh(scene,'flat');
+ if(geo)forestPoints=spaForest10(track,forestPoints,geo,clear);
  if(terrainHeight)for(const t of forestPoints)t[1]=terrainHeight(t[0],t[2],t[1]);
  const forest=createForest08(scene,forestPoints,quality);
- return {scene,sky,sun,asphalt,forest,dayBackground:scene.background,dayEnvironment:scene.environment,daySky:sky.visible,hemi:scene.children.find(o=>o.isHemisphereLight),night:false}
+ return {scene,sky,sun,asphalt,forest,geo,dayBackground:scene.background,dayEnvironment:scene.environment,daySky:sky.visible,hemi:scene.children.find(o=>o.isHemisphereLight),night:false}
 }
 const edgeStone=0x5e6572;
