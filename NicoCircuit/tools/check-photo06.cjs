@@ -6,7 +6,7 @@ const source=fs.readFileSync('build/index.html','utf8').split('<script>')[2].spl
 eval(source+`
  const assert=require('node:assert/strict');
  assert.equal(resolution08(874,402,3,'ultra',1,0),3);assert.ok(resolution08(874,402,3,'ultra',1,2)<2);assert.ok(adaptScale08(1,35,60,0,'auto')<1);assert.ok(adaptScale08(.6,9,60,0,'auto')>.6);assert.ok(adaptScale08(1,10,60,3,'ultra')<=.48);
- assert.equal(Object.keys(PHOTO06_ASSETS).length,88);
+ assert.equal(Object.keys(PHOTO06_ASSETS).length,112);
  for(const [key,data] of Object.entries(PHOTO06_ASSETS)){
   if(key.endsWith('.rgbe'))assert.equal(atob(data).length,1024*512*4);
   else if(key.endsWith('.mesh'))assert(atob(data).length>120);
@@ -23,12 +23,12 @@ eval(source+`
  assert(stage.forest.lods[0].parts[2].geometry.index.count>stage.forest.lods[1].parts[2].geometry.index.count);
  assert(stage.scene.children.some(m=>m.material?.userData.photo06==='asphalt'&&m.receiveShadow&&m.material.normalMap));
  assert(stage.scene.children.some(m=>m.material?.userData.photo06==='grass'&&m.geometry.attributes.uv));
- const car=cars[0],root=buildCar(car,'#af2029');let physical=0;
+ const car=cars[0],root=buildCar({...car,mesh11:null},'#af2029');let physical=0;
  root.traverse(o=>{if(o.material?.isMeshPhysicalMaterial)physical++});assert(physical>20);
  const int=cockpit(car,'#af2029',spa,noop);let leather=0,wood=0;
  int.scene.traverse(o=>{if(o.material?.userData.photo06==='leather')leather++;if(o.material?.userData.photo06==='wood')wood++});
  assert(leather>10&&wood>1);assert.equal(int.hits.filter(a=>typeof a.userData.key==='string').length,33);
  dispose(stage.scene);dispose(root);dispose(int.scene);
  for(const idx of [1,2,24]){const track=buildTrack(ROUTES[idx]),s=world(track,true,'eco');assert(s.scene.environment.isDataTexture);dispose(s.scene)}
- console.log('88 ressources intégrées, forêt 3D à trois LOD, HDR linéaires 1K, photo de Spa, matériaux PBR, intérieur et variantes vérifiés.');
+ console.log('112 ressources intégrées, forêt 3D à trois LOD, HDR linéaires 1K, photo de Spa, matériaux PBR, intérieur et variantes vérifiés.');
 `);

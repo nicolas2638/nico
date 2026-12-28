@@ -1,5 +1,5 @@
 // Profils 2023, conduite à gauche. Toutes les mesures sont celles du jeu.
-function model23(car){return car.key==='Tesla Model Y 2023'?'Y':car.key==='BYD Dolphin 2023'?'D':''}
+function model23(car){return (car.key==='Tesla Model Y 2023'||car.sourceCabin12&&car.brand==='Tesla')?'Y':car.key==='BYD Dolphin 2023'?'D':''}
 function setup23(car){
  const model=model23(car);if(!model)return {};
  return {model,cam:0,tabMenu:false,computer:0,extra:0,brightness:1,seats:[0,0],heatedWheel:false,autoAir:true,recirc:false,

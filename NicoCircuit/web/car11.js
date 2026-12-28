@@ -1,6 +1,6 @@
 // Real artist-authored source meshes, offline; quantised geometry + original PBR maps.
 // Only the exact registered base model may use a mesh. Other models remain explicitly stylised.
-function importedMaterial11(spec,car,paint,name){
+function importedMaterial11(spec,car,paint,name,part){
  const base=new T.Color().setRGB(...spec.rgb);
  const options={color:base,metalness:clamp(spec.metal,0,1),roughness:clamp(spec.rough,.075,1),
   side:spec.double?T.DoubleSide:T.FrontSide,transparent:spec.alpha==='BLEND',opacity:spec.a,
@@ -11,6 +11,23 @@ function importedMaterial11(spec,car,paint,name){
  if(spec.normal){options.normalMap=photoTexture06(spec.normal,true,1,1,true);options.normalScale=new T.Vector2(.8,.8)}
  if(spec.emit){options.emissive=new T.Color().setRGB(...spec.emit);options.emissiveIntensity=.9}
  if(spec.em)options.emissiveMap=photoTexture06(spec.em,false,1,1,true);
+ // The original Tesla Y/S assets have opaque placeholder glazing in the
+ // archive. Render Y cabin through transparent, slightly tinted glass.
+ if(car.mesh11==='model-y-2021'){
+  if(name==='glass_body')Object.assign(options,{color:new T.Color('#5b7184'),transparent:true,opacity:.22,depthWrite:false,metalness:.18,roughness:.08,side:T.DoubleSide});
+  if(name==='glass_lights'||name==='glass_front_lights')Object.assign(options,{color:new T.Color('#b5c5d2'),transparent:true,opacity:.39,depthWrite:false,metalness:.20,roughness:.12,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  if(name==='tires')Object.assign(options,{color:new T.Color('#222326'),roughness:.96,metalness:0});
+  if(name==='interior')Object.assign(options,{color:new T.Color('#303337'),roughness:.75,metalness:0});
+  if(name==='body')Object.assign(options,{side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  if(name==='chrome'||name==='chrome_dark')Object.assign(options,{side:T.FrontSide,roughness:.19,metalness:.76});
+  if(name==='chrome_rear_lights'||name==='chrome_rear_2')Object.assign(options,{color:new T.Color('#a51d27'),metalness:.35,roughness:.24});
+ }else if(car.mesh11==='models'){
+  if(name==='vidre')Object.assign(options,{color:new T.Color('#283642'),metalness:.45,roughness:.13});
+  if(name==='goma_roda')Object.assign(options,{color:new T.Color('#1a1b1e'),metalness:0,roughness:.94});
+ }else if(car.mesh11==='model3'){
+  if(name.startsWith('glass.'))Object.assign(options,{color:new T.Color('#a2b3c1'),opacity:.19,transparent:true,depthWrite:false,metalness:.10,roughness:.09});
+  if(name==='LCDs.0')Object.assign(options,{roughness:.68,metalness:0});
+ }
  // The source Supra glTF exported its glass and tyres as neutral defaults.
  // Restore a game-ready transparent windshield and physically plausible interior.
  if(car.mesh11==='supra'){
@@ -24,7 +41,9 @@ function importedMaterial11(spec,car,paint,name){
  let m;
  if(spec.paint){
   options.color=new T.Color(paint);options.roughness=.24;options.metalness=.56;options.envMapIntensity=1.05;
-  m=new T.MeshPhysicalMaterial({...options,clearcoat:1,clearcoatRoughness:.14});
+  const tesla=!!car.sourceBase12;
+  if(tesla){options.roughness=.36;options.metalness=.28;options.envMapIntensity=.78}
+  m=new T.MeshPhysicalMaterial({...options,clearcoat:tesla?.62:1,clearcoatRoughness:tesla?.23:.14});
   m.userData.paint11=true;
   if(car.film==='skyline'){
    m.customProgramCacheKey=()=> 'r34-movie-stripes11';
@@ -59,6 +78,29 @@ function importedMaterial11(spec,car,paint,name){
   }
  }else{
   m=new T.MeshStandardMaterial(options);
+  if(car.mesh11==='model-y-2021'&&name==='interior'&&part!==5){
+   // The untextured native Y cabin receives a projected genuine wood
+   // texture and subtler material variation, without changing its mesh.
+   const wood=photoTexture06('wood-color.jpg',false,1,1,true);
+   m.userData.wood12=wood;m.customProgramCacheKey=()=> 'tesla-y-interior12';
+   m.onBeforeCompile=shader=>{
+    shader.uniforms.wood12={value:wood};
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCabin12;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCabin12=position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCabin12; uniform sampler2D wood12;').replace('#include <color_fragment>',`#include <color_fragment>
+     vec3 p=vCabin12;
+     float grain=fract(sin(dot(floor(p*720.),vec3(12.9898,78.233,37.719)))*43758.5453);
+     diffuseColor.rgb*=.94+.10*grain;
+     float dashBand=smoothstep(.935,.945,p.y)*(1.-smoothstep(1.015,1.027,p.y))*step(p.z,-.54)*step(-1.25,p.z)*step(abs(p.x),.86);
+     vec3 timber=texture2D(wood12,vec2(p.x*1.6,p.y*6.4)).rgb;
+     diffuseColor.rgb=mix(diffuseColor.rgb,timber*.78,dashBand);
+     float liner=smoothstep(1.28,1.40,p.y);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.18,.18),liner*.72);
+    `)
+   };
+   m.addEventListener('dispose',()=>wood?.dispose())
+  }
+  if(car.sourceCabin12&&part===5){m.roughness=Math.max(.56,m.roughness);m.envMapIntensity=.4}
+
   // Source glTF materials are preserved, with extra clearcoat only on the chosen paint.
   if(car.mesh11==='charger'){m.envMapIntensity=1.05;m.roughness=Math.min(m.roughness,.9);m.userData.paint11=true}
  }
@@ -72,7 +114,7 @@ function importCar11(car,paint){
  const flip=['challenge','lykan'].includes(tag)?-1:1;
  const root=new T.Group(),hubs=new Map(),paintBodies=[],materials=[],head=[],tail=[];
  for(const [id,p] of Object.entries(meta.hubs)){
-  const hub=new T.Group(),spin=new T.Group();hub.position.set(p[0]*flip,p[1],p[2]*flip);hub.add(spin);root.add(hub);hubs.set(+id,{hub,spin,r:p[3],front:p[2]*flip<0})
+  const hub=new T.Group(),spin=new T.Group();hub.position.set(p[0]*flip,p[1],p[2]*flip);hub.add(spin);root.add(hub);hubs.set(+id,{hub,spin,r:p[3],front:+id!==5&&p[2]*flip<0})
  }
  const vx=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);
  for(const entry of meta.parts){
@@ -87,20 +129,22 @@ function importCar11(car,paint){
   }
   for(let i=0;i<ni;i++){idx[i]=vx.getUint32(off+nv*16+i*4,true);if(idx[i]>=nv)throw new Error('Index 3D invalide')}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setAttribute('normal',new T.BufferAttribute(normal,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();
-  const spec=meta.materials[mat],m=importedMaterial11(spec,car,paint,mat),mesh=new T.Mesh(g,m);
+  const spec=meta.materials[mat],m=importedMaterial11(spec,car,paint,mat,wheel),mesh=new T.Mesh(g,m);
   mesh.name=mat;mesh.userData.car11part=mat;mesh.userData.wheel11=wheel;materials.push(m);
   if(wheel&&hubs.has(wheel))hubs.get(wheel).spin.add(mesh);else root.add(mesh);
   if(!wheel&&m.userData.paint11)paintBodies.push(mesh);
-  if(/rear_light_red|emissivered|taillightinside|phare_ar/i.test(mat))tail.push(m);
-  else if(/front_headlight|emissive01/i.test(mat))head.push(m)
+  if(/rear_light_red|emissivered|taillightinside|phare_ar|chrome_rear_lights|left_rear_light|right_rear_light|breaklight/i.test(mat))tail.push(m);
+  else if(/front_headlight|emissive01|glass_front_lights|left_front_light|right_front_light/i.test(mat))head.push(m)
  }
- shadow(root,meta.dims[0],meta.dims[2]);
+ // Original source units vary: the game shadow must use the car dimensions in meters.
+ shadow(root,car.size[1],car.size[0]);
  root.userData.asset11=tag;root.userData.film10=car.film;root.userData.sourceTriangles11=meta.sourceTris;root.userData.triangles11=meta.triangles;
- root.userData.damageBodies07=paintBodies;root.userData.wheels11=[...hubs.values()];
- if(tag==='mustang'){const lamp=new T.PointLight(0xfff5e1,1.3,1.8,1.8);lamp.position.set(-.2,meta.dims[1]*.82,.05);lamp.visible=false;root.add(lamp);root.userData.sourceCabinLight11=lamp}
+ root.userData.damageBodies07=paintBodies;root.userData.wheels11=[...hubs.entries()].filter(([id])=>id!==5).map(([,h])=>h);root.userData.sourceSteer12=hubs.get(5)||null;
+ if(tag==='mustang'||car.sourceCabin12){const lamp=new T.PointLight(0xfff5e1,car.sourceCabin12?1.5:1.3,2,1.8);lamp.position.set(-.2,car.size[2]*.86,.05);lamp.visible=false;root.add(lamp);root.userData.sourceCabinLight11=lamp}
+ if(tag==='model-y-2021'&&root.userData.sourceSteer12)addWheelBadge12(root.userData.sourceSteer12.spin);
  
  root.userData.update=(steer,v,h,brake,ctrl)=>{
-  for(const k of hubs.values()){if(k.front)k.hub.rotation.y=-steer*.36;k.spin.rotation.x-=v*h/Math.max(.15,k.r)}
+  for(const [id,k] of hubs){if(id===5){k.spin.quaternion.setFromAxisAngle(new T.Vector3(0,.29,.957).normalize(),-steer*1.78);continue}if(k.front)k.hub.rotation.y=-steer*.36;k.spin.rotation.x-=v*h/Math.max(.15,k.r)}
   for(const m of tail){m.emissive.setHex(brake>.05?0xd12618:ctrl?.lamp?0x4b0503:0);m.emissiveIntensity=brake>.05?.7:.3}
   for(const m of head){m.emissive.setHex(ctrl?.lamp?0xeaf5ff:0);m.emissiveIntensity=ctrl?.lamp?1.35:0}
  };

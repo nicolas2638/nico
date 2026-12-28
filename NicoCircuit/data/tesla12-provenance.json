@@ -1,0 +1,35 @@
+[
+  {
+    "key": "model-y-2021",
+    "title": "Tesla Model Y 2021",
+    "author": "763468712",
+    "source": "https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-124/c0a86cac582d4b33aba0fb1b1912d970.glb",
+    "originalSHA256": "fd7826c5e61c7bb601073589ea9bd1c1baabcc466ea6706c7ccb655c5fb46422",
+    "description": "Maillage de base modélisé et publié sous licence CC BY. Adapté par Nico Circuit : normalisation, décimation, séparation roues, matériaux adaptés, compression. Pas un scan constructeur."
+  },
+  {
+    "key": "model3",
+    "title": "Tesla 2018 Model 3",
+    "author": "Ameer Studio",
+    "source": "https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-119/5ef9b845aaf44203b6d04e2c677e444f.glb",
+    "originalSHA256": "d6d78c9bd1bd9c7ca87a07509a2e7b6585995fcbdec054f297167ba7c15cd878",
+    "description": "Maillage de base modélisé et publié sous licence CC BY. Adapté par Nico Circuit : normalisation, décimation, séparation roues, matériaux adaptés, compression. Pas un scan constructeur."
+  },
+  {
+    "key": "models",
+    "title": "Tesla Model-S",
+    "author": "oriolfrancin99",
+    "source": "https://sketchfab.com/3d-models/tesla-model-s-79cc7a8accfb421fa5981d4186fbfd75",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "originalArchive": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-115/79cc7a8accfb421fa5981d4186fbfd75.glb",
+    "originalSHA256": "ae7a998f9ed9779ad013066a876b7b9570c65740815f7bd734d53cb5e5fba113",
+    "description": "Maillage de base modélisé et publié sous licence CC BY. Adapté par Nico Circuit : normalisation, décimation, séparation roues, matériaux adaptés, compression. Pas un scan constructeur."
+  }
+]

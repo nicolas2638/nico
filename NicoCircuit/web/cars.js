@@ -156,3 +156,16 @@ for(const [brand,name,rank,size,vmax,zero,mesh11,filmPaint,shape='R'] of movies1
  const drive11=/GSX|Evolution|Impreza|GT-R R[35]|Gladiator|Murciélago/.test(name)?'AWD':/Civic|Jetta|Eclipse Spyder/.test(name)?'FWD':'RWD';
  cars.push({brand,name,rank,size,vmax,zero,key,id,shape,grip,brake:grip,f1:false,ev:false,mesh11,filmPaint,cinema11:true,drive11});
 }
+
+// Three model-specific Tesla artist assets. Only matching body generations
+// are mapped; Highland, Juniper and Plaid retain their original simulations.
+for(const c of cars){
+ if(c.brand!=='Tesla')continue;
+ if(['Model Y 2023','Model Y Grande Autonomie','Model Y Performance'].includes(c.name)){
+  c.mesh11='model-y-2021';c.sourceBase12='Model Y 2021 · même génération';c.sourceCabin12=true
+ }else if(['Model 3','Model 3 Performance','Model 3 Grande Autonomie'].includes(c.name)){
+  c.mesh11='model3';c.sourceBase12='Model 3 2018 · carrosserie première génération';c.sourceCabin12=true
+ }else if(['Model S 85','Model S P85D'].includes(c.name)){
+  c.mesh11='models';c.sourceBase12='Model S première génération · extérieur';c.sourceCabin12=false
+ }
+}

@@ -103,3 +103,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+1.2 — Modèles Tesla CC BY 4.0
+- Tesla Model Y 2021 par 763468712 — https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Archive de distribution Ai2 Objaverse https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-124/c0a86cac582d4b33aba0fb1b1912d970.glb; SHA-256 original fd7826c5e61c7bb601073589ea9bd1c1baabcc466ea6706c7ccb655c5fb46422.
+- Tesla 2018 Model 3 par Ameer Studio — https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Archive de distribution Ai2 Objaverse https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-119/5ef9b845aaf44203b6d04e2c677e444f.glb; SHA-256 original d6d78c9bd1bd9c7ca87a07509a2e7b6585995fcbdec054f297167ba7c15cd878.
+- Tesla Model-S par oriolfrancin99 — https://sketchfab.com/3d-models/tesla-model-s-79cc7a8accfb421fa5981d4186fbfd75, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Archive de distribution Ai2 Objaverse https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-115/79cc7a8accfb421fa5981d4186fbfd75.glb; SHA-256 original ae7a998f9ed9779ad013066a876b7b9570c65740815f7bd734d53cb5e5fba113.
+Adaptations : géométrie normalisée et optimisée, roues animées, teintes et vitrage, copie de l’affichage simulé du jeu sur les habitacles source. Aucun contenu propriétaire ETS2, aucun fichier de véhicule Tesla officiel importé. Tesla et noms des modèles ne sont que des références aux véhicules, pas d’affiliation.

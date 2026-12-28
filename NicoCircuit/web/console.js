@@ -22,7 +22,7 @@ function accessories(interior,stage){
   dashCam.rotation.set(overhead?-A:-.214,-angle,0,'YXZ');
   dashCam.fov=overhead?46:73;dashCam.updateProjectionMatrix();if(mode===1)dashCam.projectionMatrix.elements[0]*=-1;
   const visible=stage.driver?.visible;
-  if(stage.driver&&overhead)stage.driver.visible=true;
+  if(stage.driver)stage.driver.visible=overhead;
   const shadowUpdate=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(parking);renderer.clear();renderer.render(stage.scene,dashCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=shadowUpdate;
   if(stage.driver)stage.driver.visible=visible
  }
@@ -84,7 +84,8 @@ function accessories(interior,stage){
   previousPosition=[p.x,p.z,a];previous=ctrl.elapsed;
   rear.aspect=target.width/target.height;rear.fov=35;rear.updateProjectionMatrix();rear.projectionMatrix.elements[0]*=-1;
   rear.position.set(p.x-fx*.69,p.y+eyeH+.14,p.z-fz*.69);rear.rotation.set(-p.grade-.041,-a+Math.PI,0,'YXZ');
-  const shadowUpdate=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(target);renderer.clear();renderer.render(stage.scene,rear);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=shadowUpdate
+  const driverVisible=stage.driver?.visible;if(stage.driver)stage.driver.visible=false;
+  const shadowUpdate=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(target);renderer.clear();renderer.render(stage.scene,rear);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=shadowUpdate;if(stage.driver)stage.driver.visible=driverVisible
  }
  function release(){
   if(parking){interior.custom.feed.material.map=null;parking.dispose()}
@@ -92,7 +93,7 @@ function accessories(interior,stage){
   for(const {mirror} of interior.mirrors)mirror.material.map=null;
   target.dispose()
  }
- return {update,release}
+ return {update,release,mirrorTexture:target?.texture,parkingTexture:parking?.texture}
 }
 function playHorn(){
  if(!pref.sound||!audio||sim.control.silent)return;

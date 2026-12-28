@@ -27,7 +27,7 @@ assert(stage.scene.children.some(m=>m.userData.grass09&&m.geometry.attributes.po
 assert.equal(stage.asphalt.customProgramCacheKey(),'asphalt-layered09');
 assert(stage.scene.children.some(m=>m.material?.customProgramCacheKey()==='ground-layered09'));
 for(const car of [cars[0],cars[27]]){
- const root=buildCar(car,'#aa282b');let tires=0;
+ const root=buildCar({...car,mesh11:null},'#aa282b');let tires=0;
  root.traverse(o=>{if(o.userData.tire09)tires++;if(o.geometry?.attributes.position)assert(o.geometry.attributes.position.array.every(Number.isFinite))});
  assert.equal(tires,4);const b=new T.Box3().setFromObject(root);assert(b.max.y>car.size[2]*.86&&b.max.y<car.size[2]*1.18);
  dispose(root);

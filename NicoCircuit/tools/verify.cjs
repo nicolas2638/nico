@@ -21,7 +21,7 @@ const {chromium}=require("playwright-core");
   tab.setDefaultTimeout(60000);
   await tab.goto(pathToFileURL(path.resolve('build/index.html')).href);
   await tab.waitForFunction(()=>typeof room!=='undefined'&&photo06.ready&&room?.car);
-  assert(await tab.evaluate(()=>photo06.images.size===68&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
+  assert(await tab.evaluate(()=>photo06.images.size===89&&room.scene.environment?.isDataTexture),'Matériaux photographiques non chargés');
   await tab.evaluate(()=>{graphics08.scale=.56;resize()});await snap('garage');
   const tapDash=async(key)=>{
    const pt=await tab.evaluate(k=>{
@@ -97,6 +97,10 @@ const {chromium}=require("playwright-core");
    await snap('spa-raidillon');
    await tab.evaluate(()=>{pref.quality='ultra';graphics08.scale=1;graphics08.enabled=false;resize();stage.forest.update(camera,1,true);renderRace(0)});
    assert(await tab.evaluate(()=>renderer.domElement.width===2622&&renderer.domElement.height===1206&&stage.forest.quality==='ultra'&&stage.forest.counts.reduce((a,b)=>a+b,0)>0));await snap('10-ultra-native');
+   await tab.evaluate(()=>{view='source';sim.control.elapsed+=1;renderRace(0)});
+   assert(await tab.evaluate(()=>player.userData.asset11==='model-y-2021'&&player.visible&&player.userData.sourceScreen12.holder.visible));await snap('12-ultra-native-habitacle-source');
+   await tab.evaluate(()=>{view='cockpit';renderRace(0)});
+
    await tab.evaluate(()=>{pref.quality='auto';graphics08.scale=.56;graphics08.enabled=true;resize()});
    await tab.evaluate(()=>{sim.s=120;sim.v=38;paused=false;renderRace(0)});
    await tab.evaluate(()=>{
@@ -177,6 +181,33 @@ const {chromium}=require("playwright-core");
      await snap('11-interieur-source-mustang');
      await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()});
     }
+   }
+  }
+  if(!mobile){
+   for(const [key,name] of [['model-y-2021','Tesla Model Y 2023'],['model3','Tesla Model 3'],['models','Tesla Model S 85']]){
+    await tab.click('#garage');await tab.fill('input[type="search"]',name);
+    await tab.click('#list button:first-child');
+    assert(await tab.evaluate(k=>room.car.userData.asset11===k&&room.car.userData.wheels11.length===4,key),'Tesla '+key);
+    await tab.evaluate(()=>{paused=true;graphics08.enabled=false;graphics08.scale=1;resize();room.car.rotation.y=Math.PI+.64;renderer.clear();renderer.render(room.scene,room.eye)});
+    await snap('12-garage-'+key);
+    await tab.evaluate(()=>{paused=false;pref.track=0;pref.mode='free';pref.quality='high';pref.light='day'});
+    await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+    await tab.evaluate(()=>{paused=true;sim.s=1055;sim.v=24;sim.time=10;sim.control.elapsed=10;view='chase';renderRace(0)});
+    await snap('12-exterieur-'+key);
+    if(key!=='models'){
+     await tab.evaluate(()=>{sim.control.elapsed+=1;view='source';renderRace(0)});
+     assert(await tab.evaluate(()=>player.visible&&player.userData.sourceScreen12.holder.visible&&player.userData.sourceSteer12&&player.userData.sourceScreen12.mirrors.length===3));
+     await snap('12-habitacle-'+key);
+     const hit=await tab.evaluate(()=>{
+      const d=player.userData.sourceScreen12,t=d.art.targets.find(t=>t.key==='climate');
+      if(!t)return null;const p=d.screen.geometry.parameters;
+      const uvx=(t.x+t.a/2)/1152,uvy=1-(t.y+t.b/2)/698;
+      const pt=d.screen.localToWorld(new THREE.Vector3((uvx-.5)*p.width,(uvy-.5)*p.height,0)).project(camera);
+      const h=sourceScreenHit12(pt.x,pt.y);if(!h)return null;useControl(h.key);return {key:h.key,tablet:sim.control.tablet,x:pt.x,y:pt.y}
+     });assert(hit?.key==='climate'&&hit.tablet===3&&Math.abs(hit.x)<1&&Math.abs(hit.y)<1);
+     await tab.evaluate(()=>{sim.control.elapsed+=1;renderRace(0)});await snap('12-climatisation-'+key);
+    }
+    await tab.evaluate(()=>{graphics08.enabled=true;graphics08.scale=.56;resize();home()});
    }
   }
   assert.deepEqual(errors,[]);

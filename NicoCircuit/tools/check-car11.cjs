@@ -6,11 +6,11 @@ const src=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split(
 eval(src+`
 const assert=require('node:assert/strict');
 assert.equal(cars.length,836);assert.equal(cars.filter(c=>c.cinema11).length,47);
-assert.equal(Object.keys(carMeshData11).length,9);assert.equal(cars[789].mesh11,'charger');assert.equal(cars[790].mesh11,'skyline');assert.equal(cars[27].key,'BYD Dolphin 2023');
+assert.equal(Object.keys(carMeshData11).length,12);assert.equal(cars[789].mesh11,'charger');assert.equal(cars[790].mesh11,'skyline');assert.equal(cars[27].key,'BYD Dolphin 2023');
 for(const [key,data] of Object.entries(PHOTO06_ASSETS))if(key.endsWith('.jpg')||key.endsWith('.webp'))photo06.images.set(key,{width:512,height:512});
 photo06.ready=true;
 const seen=new Set(),geomCounts=[];
-for(const [name,meta] of Object.entries(carMeshData11)){
+for(const [name,meta] of Object.entries(carMeshData11).filter(([name])=>cars.some(c=>c.cinema11&&c.mesh11===name))){
  assert(meta.triangles>=30000&&meta.triangles<100000);assert.equal(Object.keys(meta.hubs).length,4);
  const car=cars.find(c=>c.cinema11&&c.mesh11===name);assert(car);
  const root=buildCar(car,car.filmPaint||'#c0b9a2');

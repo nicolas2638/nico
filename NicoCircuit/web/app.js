@@ -71,7 +71,7 @@ function displayHome(reset=true){
  if(reset){galleryAngle=.78;spin=0}
  const c=current(),r=route();$('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
- $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
+ $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.sourceBase12?c.sourceBase12+' · simulation':c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
  $('garage').textContent='Garage  ·  '+cars.length;$('trackName').textContent=r.name;
  $('dist').textContent=(r.length/1000).toFixed(3).replace('.',',')+' km   ·   '+labels[pref.light];
@@ -178,6 +178,7 @@ views23.forEach((v,i)=>btn(i===0?'‹ Route':v,()=>zoomCabin(i),$('viewDock')));
 btn('Repères',()=>useControl('hints'),$('viewDock'));
 $('focusBtn').onclick=()=>zoomCabin(1);
 function inspectAt(e){
+ if(sim&&view==='source'&&!rearView&&!paused){const h=sourceScreenHit12(e.clientX/width*2-1,1-e.clientY/height*2);return h?{key:h.key,label:'Écran central'}:null}
  if(!sim||(!sim.control.model&&!sim.car.film)||view!=='cockpit'||rearView||paused||!interior)return null;
  return interior.probe(2*e.clientX/width-1,1-2*e.clientY/height)
 }
@@ -209,13 +210,14 @@ canvas.onpointerup=e=>{
    else if(hold&&['left','right'].includes(k))useControl('flash');
    else if(hold&&k==='gearPage')useControl('neutral');
    else if(hold&&k==='setCruise')useControl('resumeCruise');
+   else if(view==='source'){const h=sourceScreenHit12(e.clientX/width*2-1,1-e.clientY/height*2);if(h)useControl(h.key)}
    else interior.tap(e.clientX/width*2-1,1-e.clientY/height*2)
   }
  }
  drag=null
 };
 canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
-function cycleCamera(){if(!sim||paused)return;if(sim.control.model)zoomCabin(0);view={cockpit:'chase',chase:'hood',hood:sim.car.mesh11==='mustang'?'source':'cockpit',source:'cockpit'}[view];angleX=angleY=0;message(view==='source'?'Vue de maillage · boutons via Commandes':labels[view])}
+function cycleCamera(){if(!sim||paused)return;if(sim.control.model)zoomCabin(0);view={cockpit:'chase',chase:'hood',hood:(sim.car.mesh11==='mustang'||sim.car.sourceCabin12)?'source':'cockpit',source:'cockpit'}[view];angleX=angleY=0;message(view==='source'?(sim.car.sourceCabin12?'Habitacle maillage · écran tactile simulé':'Vue de maillage · boutons via Commandes'):labels[view])}
 function resetCar(){if(sim&&!paused){sim.resetLine();sim.control.cruise=false;message('Replacé sur la piste · tour invalidé',2)}}
 function message(s,t=1.5){$('notice').textContent=s;msgUntil=performance.now()+t*1000}
 $('camera').innerHTML=icon('camera');$('backLook').innerHTML=icon('backLook');
@@ -264,7 +266,7 @@ function inputs(){
 }
 function freeWorld(){
  if(!stage)return;
- kit?.release();kit=null;stage.geo?.texture?.dispose();dispose(stage.scene);dispose(interior.scene);stage=interior=null;player=null;rivals=[];sim=null
+ if(player?.userData.sourceScreen12){for(const m of player.userData.sourceScreen12.mirrors)m.material.map=null;if(player.userData.sourceScreen12.feed)player.userData.sourceScreen12.feed.material.map=null}kit?.release();kit=null;stage.geo?.texture?.dispose();dispose(stage.scene);dispose(interior.scene);stage=interior=null;player=null;rivals=[];sim=null
 }
 function home(){
  mute();freeWorld();paused=false;clearInput();modalType='';$('modal').hidden=true;$('hud').hidden=true;$('home').hidden=false;
@@ -277,7 +279,7 @@ function startGame(visit=false){
   try{
    freeWorld();if(room){dispose(room.scene);room=null}
    const track=buildTrack(route()),car=current();sim=new Session(track,car,visiting?{...pref,mode:'free'}:pref);sim.control.mirror=pref.mirror;stage=world(track,pref.light==='dusk',pref.quality);
-   interior=cockpit(car,color(),track,useControl);cabinShadows08(interior,pref.quality);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;markCarShadow06(player);
+   interior=cockpit(car,color(),track,useControl);cabinShadows08(interior,pref.quality);kit=accessories(interior,stage);player=buildCar(car,color());stage.scene.add(player);stage.driver=player;markCarShadow06(player);if(car.sourceCabin12)attachSourceScreen12(player,car,track,color(),kit);
    rivals=sim.bots.map((bot,i)=>{const m=buildCar(bot.car,paints[(pref.paint+1+i)%paints.length],true);stage.scene.add(m);return m});
    view=visiting?'cockpit':pref.view;prevLap=0;carry=0;lastFrame=performance.now();paused=false;
    $('hud').hidden=false;$('home').hidden=true;$('loading').hidden=true;
@@ -320,15 +322,15 @@ function renderRace(h){
  const custom=inside&&sim.control.model;
  $('hud').classList.toggle('zoomed',!!(custom&&sim.control.focus));$('hud').classList.toggle('inspecting',!!custom);
  $('focusBtn').hidden=!custom||!!sim.control.focus;$('viewDock').hidden=!custom||!sim.control.focus;
- player.visible=follow||sourceInside;if(player.userData.sourceCabinLight11)player.userData.sourceCabinLight11.visible=sourceInside;moveCar(player,sim,h);
+ player.visible=follow||sourceInside;if(player.userData.sourceCabinLight11)player.userData.sourceCabinLight11.visible=sourceInside;updateSourceScreen12(player,sim,sourceInside);moveCar(player,sim,h);
  rivals.forEach((m,i)=>{const b=sim.bots[i];m.visible=Math.abs(mod(b.s-s+t.length/2,t.length)-t.length/2)<440;if(m.visible)moveCar(m,b,h)});
  if(!drag&&!(visiting&&Math.abs(v)<.2&&inside)){angleX=ease(angleX,0,8,h);angleY=ease(angleY,0,7,h)}
  if(sourceInside){
   // Physically place the camera on the actual imported seat and use its
   // source model, not the existing procedural cockpit. Controls remain in the menu.
-  const sh=carMeshData11[car.mesh11].dims[1],sx=-.40,sz=.48;
-  camera.position.set(p.x+sx*Math.cos(a)-fx*sz,p.y+sh*.77+sz*Math.sin(p.grade),p.z+sx*Math.sin(a)-fz*sz);
-  camera.rotation.set(p.grade-.12+angleY,-a-angleX,0,'YXZ');
+  const eye=sourceEye12(car),sx=eye[0],sz=eye[2];
+  camera.position.set(p.x+sx*Math.cos(a)-fx*sz,p.y+eye[1]+sz*Math.sin(p.grade),p.z+sx*Math.sin(a)-fz*sz);
+  camera.rotation.set(p.grade-.165+angleY,-a-angleX,0,'YXZ');
  }else if(follow){
   const z=car.size[0]*.61+3.45;
   camera.position.set(p.x-fx*z,p.y+car.size[2]+2.14-z*Math.sin(p.grade),p.z-fz*z);
@@ -346,10 +348,10 @@ function renderRace(h){
   camera.zoom=sim.control.focus?Math.tan(camera.fov*Math.PI/360)/Math.tan(interior.eye.fov*Math.PI/360):1;
   camera.updateProjectionMatrix()
  }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
- stage.sun.castShadow=sim.params.light!=='night'&&pref.quality!=='eco'&&(follow||['high','ultra'].includes(pref.quality)||graphics08.scale>.72);
+ stage.sun.castShadow=!sourceInside&&sim.params.light!=='night'&&pref.quality!=='eco'&&(follow||['high','ultra'].includes(pref.quality)||graphics08.scale>.72);
  stage.sky.position.copy(camera.position);positionSun06(stage.sun,p.x,p.y,p.z,sim.params.light==='dusk');
  updateWorld07(stage,sim,camera,inside);stage.forest?.update(camera,graphics08.scale);
- kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside);
+ kit.update(renderer,rearCamera,p,a,eyeH,sim.control,inside||sourceInside);
  renderer.setViewport(0,0,width,height);renderer.setScissorTest(false);renderer.clear();renderer.render(stage.scene,camera);
  if(inside){
   cockpitLight07(interior,sim);if(interior.light08)interior.light08.castShadow=sim.params.light!=='night'&&graphics08.scale>.58;renderer.clearDepth();if(!sim.control.model)interior.update(sim,camera,angleX,angleY);renderer.render(interior.scene,interior.eye)
