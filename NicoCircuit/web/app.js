@@ -12,7 +12,8 @@ const pref={car:0,track:0,paint:0,mode:'race',laps:1,assist:'guide',view:'cockpi
 function getData(k){try{return JSON.parse(localStorage.getItem('nc01.'+k))}catch{return null}}
 function putData(k,v){try{localStorage.setItem('nc01.'+k,JSON.stringify(v))}catch{}}
 let wheelMap07=getData('wheel07');Object.assign(pref,getData('pref')||{});const save=()=>putData('pref',pref);
-const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>current().film==='charger'?'#161819':current().film==='skyline'?'#b9bec5':current().filmPaint||paints[pref.paint];
+const paintFor=(car,i)=>car.plaid16&&i===4?'#84a4bf':paints[i];
+const current=()=>cars[pref.car],route=()=>ROUTES[pref.track],color=()=>current().film==='charger'?'#161819':current().film==='skyline'?'#b9bec5':current().filmPaint||paintFor(current(),pref.paint);
 let renderer;
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -29,6 +30,8 @@ function resize(){
  if(room)setRoomCamera()
 }
 addEventListener('resize',resize);resize();
+function hasStudio(car){return !!(car.plaid16||car.sourceBase12||car.dolphin15)}
+function hasDedicatedBody(car){return !!(car.mesh11||car.dolphin15||car.plaid16)}
 function setRoomCamera(){
  const eye=room.eye;eye.aspect=width/height;eye.fov=28;
  if(room.inspect){
@@ -39,8 +42,8 @@ function setRoomCamera(){
   eye.lookAt(0,heightM*.47,0);eye.updateProjectionMatrix();return
  }
  eye.setViewOffset(width,height,-.132*width,.046*height,width,height);
- const sz=current().size,dist=(sz[0]*.91+sz[1]*.27)/(Math.min(width/height,1.94)*.235)*((current().mesh11||current().dolphin15)?.83:1);
- eye.position.set(0,sz[2]*.49+dist*((current().sourceBase12||current().dolphin15)?.146:.208),dist);eye.lookAt(0,sz[2]*.47,0);eye.updateProjectionMatrix()
+ const sz=current().size,dist=(sz[0]*.91+sz[1]*.27)/(Math.min(width/height,1.94)*.235)*(hasDedicatedBody(current())?.83:1);
+ eye.position.set(0,sz[2]*.49+dist*(hasStudio(current())?.146:.208),dist);eye.lookAt(0,sz[2]*.47,0);eye.updateProjectionMatrix()
 }
 function garageScene(){
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(28,1,.1,95);
@@ -78,7 +81,7 @@ function displayHome(reset=true){
  if(room.car)dispose(room.car);
  room.car=buildCar(current(),color());room.scene.add(room.car);markCarShadow06(room.car);setRoomCamera();
  if(reset){galleryAngle=.78;spin=0}
- const c=current(),r=route(),studio=!!(c.sourceBase12||c.dolphin15);
+ const c=current(),r=route(),studio=hasStudio(c);
  room.scene.environment=environment06(studio?'studio14':'forest');
  room.studioFloor.visible=studio;room.plane.visible=room.wall.visible=!studio;
  if(room.markings)room.markings.visible=!studio;
@@ -87,14 +90,17 @@ function displayHome(reset=true){
  $('showroom').hidden=!studio;
  $('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;
  $('carName').style.fontSize=c.name.length>26?'min(2.87vw,5.1vh)':c.name.length>14?'min(3.47vw,6.1vh)':'';
- $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.sourceBase12?c.sourceBase12+' · simulation':c.dolphin15?'Modèle 3D dédié · habitacle 2023':c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
+ $('className').textContent=types[c.shape]+'   ·   '+(c.ev?'Électrique':'Thermique / hybride')+'   ·   '+(c.plaid16?'3 moteurs · 1 020 ch · Pack circuit':c.sourceBase12?c.sourceBase12+' · simulation':c.dolphin15?'Modèle 3D dédié · habitacle 2023':c.mesh11?'Modèle 3D dédié · habitacle simulé':c.cinema11?'Cinéma · modèle provisoire':c.film?'Livrée cinéma · performances estimées':model23(c)?'Habitacle 2023 détaillé':isMini24(c)?'Habitacle MINI 2024 détaillé':cockpitTitles[cabinType(c)]+' · stylisé');
  $('top').textContent=c.vmax;$('accel').textContent=c.vmax>=100?c.zero.toFixed(1).replace('.',','):'–';
  $('garage').textContent='Garage  ·  '+cars.length;$('trackName').textContent=r.name;
  $('dist').textContent=(r.length/1000).toFixed(3).replace('.',',')+' km   ·   '+labels[pref.light];
  $('modeName').textContent=labels[pref.mode];$('modeDetails').textContent=(pref.mode==='free'?'Illimité':pref.laps+' tour'+(pref.laps>1?'s':''))+'   ·   '+labels[pref.assist];
  $('sound').innerHTML=icon(pref.sound?'on':'off');
  const g=$('preview').getContext('2d');g.clearRect(0,0,216,130);drawMap(g,{data:r},null,0,0,216,130,6);
- [...$('paints').children].forEach((el,i)=>el.classList.toggle('active',i===pref.paint));save()
+ [...$('paints').children].forEach((el,i)=>{
+  el.classList.toggle('active',i===pref.paint);
+  if(i===4){el.style.setProperty('--paint',paintFor(c,i));el.ariaLabel=c.plaid16?'Bleu givré':'Ciel'}
+ });save()
 }
 function btn(text,fn,parent,cls=''){
  const e=document.createElement('button');e.textContent=text;e.className=cls;e.onclick=fn;parent.append(e);return e
@@ -121,12 +127,16 @@ function picker(isCar){
   const q=norm(search.value).trim();list.replaceChildren();list.scrollTop=0;
   items.forEach((it,i)=>{
    if(isCar&&brands.selectedIndex>0&&it.brand!==brands.value)return;
-   if(!norm(isCar?it.key+(it.cinema11?' Fast Furious cinema':'')+(it.mesh11||it.dolphin15?' modele 3d detaille':''):it.name+' '+it.full+' '+it.id).includes(q))return;
+   if(!norm(isCar?it.key+(it.cinema11?' Fast Furious cinema':'')+(hasDedicatedBody(it)?' modele 3d detaille':''):it.name+' '+it.full+' '+it.id).includes(q))return;
    const b=btn('',()=>{if(isCar)pref.car=i;else pref.track=i;dismiss();displayHome()},list,i===(isCar?pref.car:pref.track)?'chosen':'');
+   if(isCar&&it.plaid16){
+    // Put the refresh first in search results without changing stored vehicle indices.
+    b.classList.add('plaid');if(q||brands.selectedIndex>0)list.prepend(b)
+   }
    if(!isCar){let m=document.createElement('canvas');m.width=348;m.height=138;b.append(m);drawMap(m.getContext('2d'),{data:it},null,0,0,348,138,5)}
    const caption=document.createElement('small'),title=document.createElement('b'),ex=document.createElement('em');
-   caption.textContent=isCar?it.brand:it.id.slice(0,2).toUpperCase()+'  ·  '+(it.length/1000).toFixed(3).replace('.',',')+' km';
-   title.textContent=it.name;ex.textContent=isCar?types[it.shape]+'  ·  '+it.vmax+' km/h  ·  '+(it.mesh11||it.dolphin15?'Modèle 3D dédié':it.cinema11?'Cinéma · provisoire':model23(it)?'Habitacle 2023 détaillé':cockpitTitles[cabinType(it)]):it.full;b.append(caption,title,ex)
+   caption.textContent=isCar?(it.plaid16?'Tesla  ·  Nouveauté':it.brand):it.id.slice(0,2).toUpperCase()+'  ·  '+(it.length/1000).toFixed(3).replace('.',',')+' km';
+   title.textContent=it.name;ex.textContent=isCar?types[it.shape]+'  ·  '+it.vmax+' km/h  ·  '+(hasDedicatedBody(it)?'Modèle 3D dédié':it.cinema11?'Cinéma · provisoire':model23(it)?'Habitacle 2023 détaillé':cockpitTitles[cabinType(it)]):it.full;b.append(caption,title,ex)
   });if(!list.childElementCount)note('Aucun résultat pour cette recherche.')
  }
  search.oninput=fill;brands.onchange=fill;fill()
@@ -150,7 +160,7 @@ function settings(event){
   group('Touches à l’écran','touch',[['auto','Auto'],['yes','Oui'],['no','Non']]);
   group('Rétroviseurs','mirror',[[true,'Oui'],[false,'Non']]);group('Immersion Tesla (HUD réduit)','immersive14',[[true,'Oui'],[false,'Non']]);
   note('Flèches, ZQSD ou WASD pour piloter. O ouvre les commandes. À l’arrêt, sélectionne R puis accélère pour reculer. Les touches 1 à 4 sélectionnent P, R, N et D. C change la caméra, V regarde derrière, R remet en piste et Échap ouvre la pause. Fais glisser la vue pour tourner la tête. Touche l’écran du tableau de bord pour afficher le chrono. Manette standard avec stick gauche et gâchettes.');
-  note('Model Y 2023 et Dolphin 2023 · choisis Habitacle puis Zoom +. Sur PC, E change la zone et Échap revient à la route. Fais glisser le sélecteur vers le bas pour D ou vers le haut pour R. Un appui long sur les essuie-glaces déclenche le lavage.');
+  note('Model Y, Model 3, Model S Plaid 2026 et Dolphin 2023 · choisis Habitacle puis Zoom +. Sur PC, E change la zone et Échap revient à la route. Fais glisser le sélecteur vers le bas pour D ou vers le haut pour R. Un appui long sur les essuie-glaces déclenche le lavage.');
   note('Les véhicules, les habitacles et les performances sont des interprétations de jeu. Les tracés suivent des coordonnées géographiques. La largeur, le relief, les obstacles et les décors sont simplifiés. Jeu indépendant sans affiliation aux marques ou aux championnats.');
   const d=document.createElement('details');d.innerHTML='<summary>Crédits et licences</summary><pre></pre>';d.lastChild.textContent=CREDITS;$('list').append(d)
  }

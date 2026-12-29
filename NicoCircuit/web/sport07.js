@@ -3,7 +3,7 @@ const tyre07={soft:{grip:1.07,wear:1.6,wet:.54},medium:{grip:1,wear:1,wet:.63},h
 function raceState07(car,params={}){
  return {weather:params.weather||'dry',weatherClock:0,override:null,rainfall:params.weather==='rain'?1:0,water:params.weather==='rain'?.86:0,
   tyre:'medium',tread:1,temp:70,damage:0,impact:0,hydro:0,energy:model23(car)?.82:1,used:0,regen:0,
-  fuelCapacity:car.ev?Math.max(32,car.shape==='Y'?75:60):car.f1?110:52,
+  fuelCapacity:car.plaid16?100:car.ev?Math.max(32,car.shape==='Y'?75:60):car.f1?110:52,
   lapDistance:0,pitRequested:false,pitPhase:'none',pitElapsed:0,pitCount:0,nextTyre:'medium',pitMessage:'',manualGear:0,clutch:0};
 }
 function weather07(r,dt){
@@ -143,7 +143,7 @@ function damageVisual07(mesh,r){
    if(!body?.geometry?.attributes.position)continue;
    if(!body.userData.original07){
     body.userData.original07=body.geometry.attributes.position.array.slice();
-    if(mesh.userData.exterior15||mesh.userData.dolphin15)body.userData.normal07=body.geometry.attributes.normal.array.slice()
+    if(mesh.userData.exterior15||mesh.userData.dolphin15||mesh.userData.plaid16)body.userData.normal07=body.geometry.attributes.normal.array.slice()
    }
    const a=body.geometry.attributes.position,orig=body.userData.original07;
    for(let i=0;i<a.count;i++){const x=orig[i*3],y=orig[i*3+1],z=orig[i*3+2],zone=Math.exp(-((x+.48)**2/.25+(y-.45)**2/.16+(z+2.0)**2/.55));a.setXYZ(i,x+level*zone*.08,y-level*zone*.10,z+level*zone*.31)}

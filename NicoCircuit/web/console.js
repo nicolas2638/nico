@@ -121,7 +121,7 @@ function controlMenu(tab=0){
  paused=true;mute();const c=sim.control;
  dialog('controls',sim.car.key+' · '+c.gear);
  const nav=$('filters');
- (c.model?['Conduite','Visibilité','Confort','Détails 2023']:['Conduite','Visibilité','Confort']).forEach((value,i)=>btn(value,()=>controlMenu(i),nav,tab===i?'chosen':''));
+ (c.model?['Conduite','Visibilité','Confort',sim.car.plaid16?'Détails Plaid':'Détails 2023']:['Conduite','Visibilité','Confort']).forEach((value,i)=>btn(value,()=>controlMenu(i),nav,tab===i?'chosen':''));
  btn('Reprendre',resume,nav,'go');
  $('list').className='console';
  const on=b=>b?'Actif':'Arrêt';

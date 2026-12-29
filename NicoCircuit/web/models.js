@@ -92,6 +92,7 @@ function shadow(parent,w,l){
  panel(parent,0,.026,0,w*1.72,l*1.52,texture).rotation.x=-A
 }
 function buildCar(car,paint,cheap=false){
+ if(car.plaid16&&!cheap){const detail=buildPlaid16(car,paint);if(detail)return detail}
  if(car.dolphin15&&!cheap){const detail=buildDolphin15(car,paint);if(detail)return detail}
  if(car.mesh11&&!cheap){const detail=importCar11(car,paint);if(detail)return detail}
  if(car.film&&!cheap)return filmCar10(car,paint);

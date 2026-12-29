@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),THREE=require('../web/three.min.js');
 const code=['tracks','cars','systems23','commands','sport07','engine','models','coachwork'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
 const {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}=new Function('THREE',code+'\nreturn {cars,ROUTES,Session,buildTrack,chassis,roadForces,availableGrip,SPA_ELEVATION,spaGroundElevation}')(THREE);
-assert.equal(cars.length,836);assert.equal(ROUTES.length,40);
+assert.equal(cars.length,837);assert.equal(ROUTES.length,40);
 assert.equal(SPA_ELEVATION.length,88);
 const raw=fs.readFileSync('data/spa-elevation-spw.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(';').slice(0,2).map(Number));
 assert.deepEqual(SPA_ELEVATION,raw);
@@ -42,4 +42,32 @@ for(let i=0;i<1200;i++)sim.tick(1/120,{gas:1,brake:0,steer:0});
 assert.ok(Number.isFinite(sim.v)&&sim.v>=0&&sim.v<=dolphin.vmax/3.6);
 for(let i=0;i<1200;i++)sim.tick(1/120,{gas:0,brake:1,steer:0});
 assert.ok(sim.v<.1);
-console.log('Physique: 836 profils, 40 circuits fermés, adhérence mouillée, freinage et paramètres BYD.');
+console.log('Physique: 837 profils, 40 circuits fermés, adhérence mouillée, freinage et paramètres BYD.');
+
+// Plaid refresh: a separate vehicle and a straight, level test for the drive unit.
+// No tyre, brake or acceleration changes to the first Plaid.
+const plaid=cars[836],oldPlaid=cars[15];
+assert.equal(oldPlaid.key,'Tesla Model S Plaid');
+assert(!oldPlaid.plaid16);
+assert.equal(plaid.key,'Tesla Model S Plaid 2026');
+assert.equal(cars.filter(c=>c.plaid16).length,1);
+assert.deepEqual(plaid.size,[5.046,1.987,1.430]);
+const chassisP=chassis(plaid);
+assert.equal(chassisP.mass,2197);assert.equal(chassisP.drive,'AWD');
+assert.equal(chassisP.wheelbase,2.96);assert.equal(chassisP.power,760600);
+const straight={...t,atS:()=>({k:0,grade:0}),limits:()=>()=>plaid.vmax/3.6};
+const run=new Session(straight,plaid,{mode:'free',laps:1,assist:'normal',light:'day'});
+let sprint=0,peakKW=0;
+for(let i=1;i<=3600;i++){
+ run.tick(1/120,{gas:1,brake:0,steer:0});
+ if(!sprint&&run.v*3.6>=100)sprint=i/120;
+ peakKW=Math.max(peakKW,run.control.powerKW)
+}
+assert(sprint>=2&&sprint<2.3);
+assert(peakKW>740&&peakKW<761);
+assert(Math.abs(run.v*3.6-322)<.001);
+assert(run.control.battery<82&&run.control.battery>75);
+const restored=run.control.restored;
+for(let i=0;i<1200;i++)run.tick(1/120,{gas:0,brake:1,steer:0});
+assert.equal(run.v,0);assert(run.control.restored>restored);
+console.log(plaid.key,'0–100 km/h simulé',sprint.toFixed(2),'s, pointe de 322 km/h, régénération et freinage validés');

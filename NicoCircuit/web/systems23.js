@@ -1,5 +1,5 @@
 // Profils 2023, conduite à gauche. Toutes les mesures sont celles du jeu.
-function model23(car){return (car.key==='Tesla Model Y 2023'||car.sourceCabin12&&car.brand==='Tesla')?'Y':car.key==='BYD Dolphin 2023'?'D':''}
+function model23(car){return (car.plaid16||car.key==='Tesla Model Y 2023'||car.sourceCabin12&&car.brand==='Tesla')?'Y':car.key==='BYD Dolphin 2023'?'D':''}
 function setup23(car){
  const model=model23(car);if(!model)return {};
  return {model,cam:0,tabMenu:false,computer:0,extra:0,brightness:1,seats:[0,0],heatedWheel:false,autoAir:true,recirc:false,
@@ -133,12 +133,14 @@ function tick23(sim,dt){
  c.rearFog=ease(c.rearFog,c.rearHeat||c.rearWiper?0:c.rain?.43:0,c.rearHeat?1.8:.12,dt);
  const v=Math.abs(sim.v),km=v*dt/1000; c.odo+=km;c.trip+=km;
  const base=(c.air?.26*c.fan:0)+.11*(c.seats[0]+c.seats[1])+.18*c.heatedWheel+.41*c.rearHeat+.4*c.demist+.09*c.lamp+.12;
- const pull=sim.gas*(v+.43)*((c.model==='Y'?10:8)*(1-v/sim.car.vmax*2.1));
+ // The Plaid's power display follows the tractive force from the previous physics step.
+ const plaid=sim.car.plaid16;
+ const pull=plaid?(sim.tractionKW||0):sim.gas*(v+.43)*((c.model==='Y'?10:8)*(1-v/sim.car.vmax*2.1));
  const restore=Math.min(v*(sim.decel*6.4+(!sim.gas?[.45,1.17,2.38][c.regen]:0)),c.model==='Y'?72:54)*clamp((100-c.battery)/5,0,1);
- c.powerKW=c.on?clamp(pull+base-restore,-80,c.model==='Y'?220:150):0;
+ c.powerKW=c.on?clamp(pull+base-restore,-80,plaid?sim.dynamics.power/1000:c.model==='Y'?220:150):0;
  const delta=c.powerKW*dt/3600;
  c.used+=Math.max(0,delta);c.restored-=Math.min(0,delta);
- c.battery=clamp(c.battery-100*delta/(c.model==='Y'?60:60.48),0,100);
+ c.battery=clamp(c.battery-100*delta/(plaid?sim.sport.fuelCapacity:c.model==='Y'?60:60.48),0,100);
  c.wear=100-c.battery;
  if(c.elapsed-c.lastSample>.45){c.energyLog.shift();c.energyLog.push(c.powerKW);c.lastSample=c.elapsed}
 }

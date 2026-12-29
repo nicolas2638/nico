@@ -9,6 +9,8 @@ function clock(seconds){
 // Force model in SI units. Known dimensions/power are separated from estimated chassis parameters.
 const G=9.81, RHO=1.225;
 const exactDynamics={
+ // Track hardware. Power from 1,020 hp. Frontal area and peak traction are game estimates.
+ 'Tesla Model S Plaid 2026':{mass:2197,wheelbase:2.960,power:760600,drive:'AWD',cda:.23*2.35,mu:1.38,label:'Plaid · 3 moteurs · configuration circuit'},
  'Dodge Charger R/T 1970 · Dom':{mass:1750,wheelbase:2.972,power:395000,drive:'RWD',label:'Version cinéma inspirée, performances estimées'},
  'Nissan Skyline GT-R R34 · 2 Fast 2 Furious':{mass:1560,wheelbase:2.665,power:260000,drive:'AWD',label:'R34 V-spec II comme base, préparation cinéma estimée'},
  'BYD Dolphin 2023':{mass:1658,wheelbase:2.7,power:150000,drive:'FWD',label:'BYD Europe 60 kWh, Comfort/Design'},
@@ -22,13 +24,13 @@ function chassis(car){
  const mass=override.mass??Math.round(baseMass+(car.ev&&shape!=='F'?130:0)+(car.id%91-45));
  const wheelbase=override.wheelbase??car.size[0]*(car.f1?.66:shape==='R'?.59:.61);
  const drive=override.drive??car.drive11??(car.f1?'RWD':/Model Y Grande Autonomie|Performance|ALL4|AWD|4MATIC|Plaid|Quattro|GT-R|Evolution|Impreza|Cybertruck|Model X/.test(car.name)?'AWD':/Tesla/.test(car.brand)||shape==='R'||shape==='S'&&rank>=2?'RWD':'FWD');
- const mu=car.f1?1.57:clamp(car.grip/G*.86,.78,1.30);
+ const mu=override.mu??(car.f1?1.57:clamp(car.grip/G*.86,.78,1.30));
  const cda=car.f1?1.05:({M:.64,U:.77,C:.65,R:.65,S:.62,W:.72,Y:.83,T:1.04}[shape]||.7);
  const cg=car.f1?.29:car.ev?.43:/[YUT]/.test(shape)?.68:.52;
  const target=27.7778/car.zero;
  const launch=clamp(target*(car.f1?1.41:1.24),1.2,car.f1?17:14);
  const power=override.power??Math.max(mass*target*24.5,(.5*RHO*cda*(car.vmax/3.6)**3+mass*G*.013*(car.vmax/3.6))*1.16);
- return {mass,wheelbase,drive,mu,cda,cg,launch,power,downforce:car.f1?2.45:shape==='R'&&rank>=3?.21:0,label:override.label||'paramètres estimés'};
+ return {mass,wheelbase,drive,mu,cda:override.cda??cda,cg,launch,power,downforce:car.f1?2.45:shape==='R'&&rank>=3?.21:0,label:override.label||'paramètres estimés'};
 }
 function availableGrip(p,speed,wet,off){
  return p.mu*(wet?.70:1)*(off?.59:1)*(G+Math.min(G*2.7,.5*RHO*p.downforce*speed*speed/p.mass));
@@ -148,6 +150,7 @@ class Session{
   const f=roadForces(p,car,speed,idle?0:this.gas,this.decel,desiredLat,false,off,seg.grade,ctrl);
   const oldV=this.v, direction=Math.sign(this.v)||dir;
   let drive=reverse?Math.min(f.drive,4)*Math.max(0,1-speed/12):f.drive;
+  if(car.plaid16)this.tractionKW=drive*p.mass*speed/940;
   let propelled=this.v+(dir*drive-f.grade)*h;
   const loss=(f.drag+f.roll+f.regen+f.stop)*h;
   propelled=Math.sign(propelled)*Math.max(0,Math.abs(propelled)-loss);

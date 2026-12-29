@@ -1,6 +1,18 @@
-# Nico Circuit 1.5 TEST
+# Nico Circuit 1.5.1 TEST
 
-Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 836 entrées, variantes et concepts compris. Treize maillages automobiles dédiés servent 26 entrées ; les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 837 entrées, variantes et concepts compris. Quatorze maillages automobiles dédiés servent 27 entrées. Les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 1.5.1 — Tesla Model S Plaid 2026
+
+Ouvre **Garage** et recherche **Plaid**. Choisis **Model S Plaid 2026** en tête des résultats. L’ancienne Model S Plaid conserve sa place et ses chronos. La nouvelle entrée est ajoutée à la fin de la liste de sauvegarde. Depuis la Model Y 2023, le bouton « voiture précédente » y mène aussi directement.
+
+- **Vue rapprochée** permet de faire le tour du modèle. La carrosserie du restylage, ses boucliers, son becquet et ses feux sont créés dans Blender. Les jantes de 21 pouces, les pneus différenciés et les étriers rouges sont modélisés dans le jeu. La pastille bleu clair applique une teinte bleu givré.
+- **Habitacle** donne accès au volant Yoke, au combiné et à l’écran central horizontal de 17 pouces. Utilise Zoom + pour examiner l’écran ou le volant. Sur Windows, la touche E parcourt ces vues.
+- Le jeu simule la configuration circuit à trois moteurs avec le matériel pour 322 km/h. Les 2,1 s annoncées pour le 0 à 100 km/h sont une valeur de référence. Sur une Plaid réelle, Tesla indique 262 km/h sans la mise à niveau matérielle. L’adhérence, la surface frontale et la capacité de batterie utilisée par la simulation restent estimées.
+
+Données de référence consultées sur [Tesla France](https://www.tesla.com/fr_fr/models) et dans le [manuel du constructeur](https://www.tesla.com/ownersmanual/models/fr_fr/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html). Le jeu reprend la longueur spécifique de 5,046 m, la largeur hors rétroviseurs de 1,987 m, la hauteur de 1,43 m, l’empattement de 2,96 m et la masse à vide de 2 197 kg. Le millésime sert à distinguer le restylage dans le garage. La modélisation reste une interprétation indépendante.
+
+Pour reproduire la carrosserie depuis le dossier NicoCircuit, lancer `blender -b --factory-startup --python-exit-code 1 -P tools/plaid16.py`. Le jeu embarque le maillage compressé hors ligne.
 
 ## Version 1.5 — carrosseries et habitacles
 

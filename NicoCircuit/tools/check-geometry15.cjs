@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
 for(const k of Object.keys(PHOTO06_ASSETS))if(k.endsWith('.jpg')||k.endsWith('.webp'))photo06.images.set(k,{width:512,height:512});
 photo06.ready=true;
 assert.deepEqual(cars.filter(c=>c.dolphin15).map(c=>c.key),['BYD Dolphin 2023']);
-assert.equal(cars.filter(c=>c.mesh11||c.dolphin15).length,26);
+assert.equal(cars.filter(c=>c.mesh11||c.dolphin15||c.plaid16).length,27);
 const track=buildTrack(ROUTES[0]),paint='#89221a';
 function validate(root){
  let triangles=0;
@@ -24,7 +24,7 @@ function validate(root){
  });
  return triangles
 }
-for(const [id,kind] of [[0,'y'],[6,'y'],[11,'s'],[27,'d']]){
+for(const [id,kind] of [[0,'y'],[6,'y'],[11,'s'],[27,'d'],[836,'plaid']]){
  const car=cars[id],root=buildCar(car,paint),wheels=root.userData.wheels11;
  const tris=validate(root);
  assert(tris>50000&&tris<300000);
@@ -34,9 +34,19 @@ for(const [id,kind] of [[0,'y'],[6,'y'],[11,'s'],[27,'d']]){
   assert(w.spin.rotation.x<0);assert.equal(w.hub.rotation.y<0,w.front);
   if(kind==='s')assert(w.hub.children.some(m=>m.name==='exterior15_caliper'))
  }
- if(kind==='d'){
-  assert.equal(root.userData.dolphin15,true);
-  assert(Math.abs(wheels[2].hub.position.z-wheels[0].hub.position.z-2.7)<1e-5);
+ if(kind==='d'||kind==='plaid'){
+  assert.equal(kind==='d'?root.userData.dolphin15:root.userData.plaid16,true);
+  const axles=wheels.map(w=>w.hub.position.z);
+  assert(Math.abs(Math.max(...axles)-Math.min(...axles)-chassis(car).wheelbase)<1e-5);
+  if(kind==='plaid'){
+   assert(root.getObjectByName('plaid16_PLAID'));
+   for(const {spin,hub} of wheels){
+    assert(spin.getObjectByName('plaid16_velarium'));
+    assert(hub.getObjectByName('plaid16_caliper')&&!spin.getObjectByName('plaid16_caliper'));
+    assert(Math.abs(Math.abs(hub.position.x)-.845)<1e-5)
+   }
+   assert(root.getObjectByName('brake').material.emissiveIntensity>0)
+  }
   assert(root.getObjectByName('left').material.emissiveIntensity>0);
   assert.equal(root.getObjectByName('right').material.emissiveIntensity,0)
  }else{
@@ -55,10 +65,15 @@ for(const [id,kind] of [[0,'y'],[6,'y'],[11,'s'],[27,'d']]){
  damageVisual07(root,{damage:0});
  assert.deepEqual(body.geometry.attributes.position.array,pos);assert.deepEqual(body.geometry.attributes.normal.array,norm);
  const rival=buildCar(car,paint,true);
- assert(!rival.userData.exterior15&&!rival.userData.dolphin15);
+ assert(!rival.userData.exterior15&&!rival.userData.dolphin15&&!rival.userData.plaid16);
  dispose(rival);dispose(root);
  const cab=cockpit(car,paint,track,noop);
- assert(cab.scene.getObjectByName('dash15-'+kind+'-grain'));
+ if(kind==='plaid'){
+  assert.equal(cab.displays[0].format,'tesla');
+  assert.equal(cab.displays[1].format,'cluster');
+  const panel=cab.displays[0].screen.geometry.parameters;
+  assert(panel.width>panel.height&&Math.abs(Math.hypot(panel.width,panel.height)-.432)<.01)
+ }else assert(cab.scene.getObjectByName('dash15-'+kind+'-grain'));
  if(kind==='s'){
   assert.equal(cab.displays[0].format,'vertical');
   assert.equal(cab.displays[1].format,'cluster');

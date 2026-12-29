@@ -158,7 +158,7 @@ for(const [brand,name,rank,size,vmax,zero,mesh11,filmPaint,shape='R'] of movies1
 }
 
 // Three model-specific Tesla artist assets. Only matching body generations
-// are mapped; Highland, Juniper and Plaid retain their original simulations.
+// are mapped. The refreshed Plaid uses its own body, independent of these meshes.
 for(const c of cars){
  if(c.key==='BYD Dolphin 2023')c.dolphin15=true;
  if(c.brand!=='Tesla')continue;
@@ -169,4 +169,11 @@ for(const c of cars){
  }else if(['Model S 85','Model S P85D'].includes(c.name)){
   c.mesh11='models';c.sourceBase12='Model S première génération';c.sourceCabin12=false
  }
+}
+
+// Append to keep the 836 existing saved indices and lap records intact.
+{
+ const brand='Tesla',name='Model S Plaid 2026',key=brand+' '+name;
+ cars.push({brand,name,key,id:seedFor(key),shape:'S',rank:4,f1:false,ev:true,
+  plaid16:true,size:[5.046,1.987,1.430],vmax:322,zero:2.1,grip:15.5,brake:13.6});
 }

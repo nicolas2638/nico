@@ -5,7 +5,7 @@ const document={createElement:()=>({getContext:()=>new Proxy({
 const src=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0];
 eval(src+`
 const assert=require('node:assert/strict');
-assert.equal(cars.length,836);assert.equal(cars.filter(c=>c.mesh11).length,25);assert.equal(Object.keys(carMeshData11).length,12);
+assert.equal(cars.length,837);assert.equal(cars.filter(c=>c.mesh11).length,25);assert.equal(Object.keys(carMeshData11).length,12);
 assert.equal(cars[0].mesh11,'model-y-2021');assert.equal(cars[27].mesh11,undefined);
 assert(cars.filter(c=>/Juniper|Highland|Plaid/.test(c.name)).every(c=>!c.sourceBase12));
 for(const [key,data] of Object.entries(PHOTO06_ASSETS))if(key.endsWith('.jpg')||key.endsWith('.webp'))photo06.images.set(key,{width:512,height:512});photo06.ready=true;

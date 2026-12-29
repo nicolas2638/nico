@@ -6,7 +6,7 @@ const document={createElement:()=>({getContext:()=>new Proxy({
 const source=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0]
 try{eval(source+`
 const track=buildTrack(ROUTES[0]),paint='#812730';
-for(const id of [0,27]){
+for(const id of [0,27,cars.findIndex(c=>c.plaid16)]){
  const car=cars[id],s=new Session(track,car,{mode:'free',light:'day'});
  if(!s.control.model)throw Error(car.key);
  let cmd='';const v=cockpit(car,paint,track,key=>{cmd=key});
@@ -36,7 +36,7 @@ for(const id of [0,27]){
  let tests=0;
  for(const d of v.displays){
   const c=s.control;
-  for(const rotated of id===0?[false]:[false,true])for(let n=0;n<11;n++){
+  for(const rotated of s.control.model==='Y'?[false]:[false,true])for(let n=0;n<11;n++){
    c.rotated=rotated;c.tablet=n;d.art.render(s);
    for(const t of d.art.targets){
     const x=(t.x+t.a/2)/(d.format==='cluster'?854:rotated?698:1152),y=(t.y+t.b/2)/(d.format==='cluster'?328:rotated?1152:698);
@@ -55,7 +55,7 @@ for(const id of [0,27]){
  const c=s.control,d=v.displays[0];c.focus=2;
  for(const aspect of [874/402,1366/768]){
  const cam=new T.PerspectiveCamera(62,aspect,.075,1000);
- for(const rotated of id===0?[false]:[false,true]){
+ for(const rotated of s.control.model==='Y'?[false]:[false,true]){
  let misses={},tests=0; c.rotated=rotated;c.rotateAngle=+rotated;
  for(let n=0;n<11;n++){
   c.tablet=n;

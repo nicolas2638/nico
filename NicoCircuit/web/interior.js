@@ -401,6 +401,7 @@ function cockpit(car,paint,track,execute){
  const pedals=[-.083,.147].map((x,i)=>{
   const pg=new T.Group();scene.add(pg);pg.position.set(x,-.604,-.754);
   const w=i?.069:.124,h=i?.161:.079;
+  if(car.plaid16)pathTube(pg,charcoal,[[0,-.03,-.014],[0,.068,-.048],[0,.128,-.139]],.012,10);
   molded(pg,metal,0,-.032,0,w,h,.018,.012);
   for(let j=0;j<5;j++)molded(pg,charcoal,0,-.032+(j-2)*h/6,.011,w*.815,.007,.006,.003);
   return pg

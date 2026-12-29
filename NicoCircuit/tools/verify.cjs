@@ -191,6 +191,21 @@ const {chromium}=require("playwright-core");
    }
   }
   if(!mobile){
+   // Select the refresh by name through the same list that the player uses.
+   await tab.click('#garage');
+   await tab.fill('input[type="search"]','Plaid');
+   await tab.click('#list button:first-child');
+   assert(await tab.evaluate(()=>current().plaid16&&room.car.userData.plaid16&&$('carName').textContent==='Model S Plaid 2026'));
+   await tab.click('#showroom');
+   await tab.evaluate(()=>{paused=true;room.car.rotation.y=Math.PI+.78;renderer.clear();renderer.render(room.scene,room.eye)});
+   await snap('151-plaid');
+   await tab.click('#showroom');
+   await tab.evaluate(()=>{paused=false;pref.mode='free';pref.track=0;pref.light='day'});
+   await tab.click('#visit');await tab.waitForFunction(()=>sim!==null&&!paused);
+   assert(await tab.evaluate(()=>player.userData.plaid16&&interior.displays[1].format==='cluster'&&interior.displays[0].format==='tesla'));
+   await tab.evaluate(()=>{sim.green=1;sim.s=610;sim.v=24;sim.time=10;sim.started=true;sim.control.elapsed=10;paused=true;renderRace(0)});
+   await snap('151-plaid-habitacle');
+   await tab.evaluate(()=>home());
    for(const [key,name] of [['model-y-2021','Tesla Model Y 2023'],['model3','Tesla Model 3'],['models','Tesla Model S 85']]){
     await tab.click('#garage');await tab.fill('input[type="search"]',name);
     await tab.click('#list button:first-child');

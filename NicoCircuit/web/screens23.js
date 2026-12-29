@@ -1,6 +1,6 @@
 // Une seule grille sert à la fois au dessin des pages et à leur détection tactile.
 function cockpitDisplay23(car,track,paint,cluster=false){
- const Y=model23(car)==='Y', W=cluster?854:1152,H=cluster?328:698;
+ const Y=model23(car)==='Y',plaid=car.plaid16,W=cluster?854:1152,H=cluster?328:698;
  const tex=sheet(W,H),g=tex.ctx,inkLight='#1c293a';
  tex.texture.generateMipmaps=false;tex.texture.minFilter=T.LinearFilter;
  const targets=[];let w=W,h=H,portrait=false,ink,muted,active,paper,card,hot;
@@ -69,6 +69,45 @@ function cockpitDisplay23(car,track,paint,cluster=false){
   if(s.lamp||s.highFlash)textAt(s.lamp===2||s.highFlash?'MAX':'ON',110,29,25,s.lamp===2?'#4191ff':'#13ca76',700);
   if(s.parking)textAt('(P)',w-98,29,27,'#ed4d3e',700)
  }
+ // Les deux afficheurs de la Plaid reprennent les limites de la simulation.
+ function plaidGauge(sim,x,y,width,height,fg,bg){
+  const k=sim.control.powerKW,zero=x+width*.2;
+  box(x,y,width,height,bg,height*.5);
+  const fraction=clamp(k/(k<0?72:sim.dynamics.power/1000),-1,1);
+  box(zero,y,width*(k<0?.2:.8)*fraction,height,k<0?'#29ce8b':fg);
+  box(zero-1,y-3,2,height+6,fg)
+ }
+ function plaidCluster(sim,v,gear){
+  const c=sim.control,white='#f6f7fa',gray='#b3bcc9',blue='#6db6ff',green='#4ee6a4';
+  box(0,0,w,h,'#07090e');
+  if(!c.on){
+   textAt('M O D E L   S',w/2,125,52,white,600);
+   textAt('P L A I D',w/2,202,36,gray,600);zone('power',0,0,w,h);return
+  }
+  const tone=[green,blue,'#ff554c'][c.driveMode];
+  textAt(c.cruise?'ACC  '+Math.round(c.target*(c.units?.621371:1)):'P L A I D',w/2,38,28,tone,700);
+  textAt(v,w/2,141,158,white,600);
+  textAt(c.units?'mi/h':'km/h',w/2,239,36,gray);
+  for(let i=0;i<4;i++){
+   const k='PRND'[i],x=88+43*i;
+   if(gear===k)box(x-20,79,40,47,white,9);
+   textAt(k,x,104,34,gear===k?'#080b10':gray,600)
+  }
+  const soc=clamp(c.battery/100,0,1);
+  box(62,157,72,35,gray,5);box(135,167,5,15,gray);box(65,160,66,29,'#07090e',4);
+  box(68,163,soc*60,23,soc<.15?'#ff6348':green,2);
+  textAt(Math.round(c.battery)+' %',208,177,38,white,600);
+  textAt(c.odo.toFixed(1)+' km',161,232,31,gray);
+  const title=['TRAJET','ÉNERGIE','TEMPÉRATURE','CHRONO'][c.computer];
+  const value=[c.trip.toFixed(2)+' km',c.used.toFixed(2)+' kWh',c.airTemp.toFixed(1)+' °C',clock(sim.lapTime)][c.computer];
+  textAt(c.tabMenu?title:'PUISSANCE',688,97,26,gray,600);
+  textAt(c.tabMenu?value:c.powerKW.toFixed(1)+' kW',688,163,46,c.powerKW<0&&!c.tabMenu?green:white,600,'center',244);
+  textAt(c.tabMenu?'‹     '+(c.computer+1)+' / 4     ›':c.holding?'HOLD':modeNames[c.driveMode].toUpperCase(),688,230,30,tone,600);
+  plaidGauge(sim,108,284,638,10,white,'#3b4149');
+  meters(c,v,gear);
+  zone('computer',0,0,w,h);
+  if(c.tabMenu){zone('prev',560,50,128,220);zone('next',688,50,128,220)}
+ }
  function clusterView(sim,v,gear){
   const c=sim.control;box(0,0,W,H,'#06101c');
   const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#123746');sky.addColorStop(.4,'#0b263e');sky.addColorStop(1,'#04101e');box(6,5,W-12,H-12,sky,21);
@@ -104,13 +143,14 @@ function cockpitDisplay23(car,track,paint,cluster=false){
   const v=Math.round(Math.abs(sim.v)*(c.units?2.23694:3.6)),gear=c.gear;
   g.save();if(portrait){g.translate(W,0);g.rotate(A)}
   box(0,0,w,h,paper);
-  if(cluster)clusterView(sim,v,gear);
+  if(cluster&&plaid)plaidCluster(sim,v,gear);
+  else if(cluster)clusterView(sim,v,gear);
   else if(!c.on){textAt(Y?'T E S L A':'BYD',w/2,h*.45,85,ink,600);textAt('Mettre le contact',w/2,h*.61,38,muted);zone('power',0,0,w,h)}
   else{
    const status=50,foot=h-89;
    if(!Y){const grad=g.createLinearGradient(0,0,w*.5,h);grad.addColorStop(0,light?'#d7eaff':'#0c3359');grad.addColorStop(1,paper);box(0,0,w,h,grad)}
    const cut=Y?409:0;
-   textAt(Y?'NICO   /   '+track.data.name:'BYD    '+track.data.name,151,27,23,ink,600,'left',w*.45);
+   textAt(plaid?'MODEL S   /   PLAID':Y?'NICO   /   '+track.data.name:'BYD    '+track.data.name,151,27,23,ink,600,'left',w*.45);
    textAt(c.airTemp.toFixed(1)+' °C    '+Math.round(c.battery)+' %',w-116,27,23,muted,600,'right');
    textAt(clock(sim.time).split('.')[0],w*.625,27,24,ink,600);
    if(Y){
@@ -121,7 +161,8 @@ function cockpitDisplay23(car,track,paint,cluster=false){
     textAt(c.locked?'FERMÉ':'OUVERT',314,81,21,muted,600);zone('lock',253,53,144,61);
     textAt(v,186,178,132,ink,600);textAt(c.units?'mi/h':'km/h',186,255,31,muted);
     if(c.cruise){circle(343,169,39,active);textAt(c.target,343,169,28,'white',700)}
-    box(36,287,337,6,paper);box(156,287,clamp(c.powerKW,-72,220)*.85,6,c.powerKW<0?'#2ac489':ink);
+    if(plaid)plaidGauge(sim,36,287,337,6,ink,paper);
+    else{box(36,287,337,6,paper);box(156,287,clamp(c.powerKW,-72,220)*.85,6,c.powerKW<0?'#2ac489':ink)}
     outline(c,206,434,.9);zone('vehicle',45,298,317,235);
     textAt(c.openDoor?'Porte ouverte':c.holding?'HOLD':c.centering?'Centrage actif':modeNames[c.driveMode],201,575,28,c.openDoor?'#ff6348':muted,600);
    }
@@ -140,10 +181,14 @@ function cockpitDisplay23(car,track,paint,cluster=false){
      textAt(sim.results.length?'Dernier  '+clock(sim.results.at(-1).time):track.data.name,x+a/2,top+B*.64,37,ink,600,'center',ww*.78);
      tile(ax,top+B*.79,ww/2,B*.21,'energy','Énergie');tile(ax+ww/2,top+B*.79,ww/2,B*.21,'pit','Stands')
     }else if(page===2){
-     const cy=top+B*.45;
+     const cy=top+B*(plaid?.53:.45);
      textAt(c.powerKW.toFixed(1)+' kW',ax+15,top+42,53,hot,700,'left');textAt(c.battery.toFixed(1)+' %',w-32,top+42,45,ink,700,'right');
      stroke([[ax,cy],[ax+ww,cy]],muted,1);
-     for(const [i,k] of c.energyLog.entries()){let v=-k*B*.0013;box(ax+i*ww/52,cy,ww/52-2,v,k>=0?active:'#20c992')}
+     const scale=plaid?.34/(sim.dynamics.power/1000):.0013;
+     for(const [i,k] of c.energyLog.entries()){
+      const height=-k*B*scale;
+      box(ax+i*ww/52,cy,ww/52-2,height,k>=0?active:'#20c992')
+     }
      textAt(c.trip.toFixed(2)+' km    /    +'+c.restored.toFixed(2)+' kWh récupérés',ax+ww/2,top+B*.686,30,ink,600,'center',ww-20);
      tile(ax,top+B*.79,ww/2,B*.21,'tripReset','Remise à zéro');tile(ax+ww/2,top+B*.79,ww/2,B*.21,'pitReset','Recharge')
     }else if(page===3){

@@ -1,7 +1,7 @@
 // Habitacles 2023. Coordonnées locales en mètres depuis le point de vue du conducteur.
 function makeCabin23(o){
  const {scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill}=o;
- const Y=car.brand==='Tesla',rand=randomStream(357),callbacks=[],lightButtons=[],doors=[],switches=[],mirrorHinges=[];
+ const Y=car.brand==='Tesla',S=car.plaid16,rand=randomStream(357),callbacks=[],lightButtons=[],doors=[],switches=[],mirrorHinges=[];
  const noir=coat(0x0b0e13,0x141519,16),satin=coat(0x888d94,0x939998,68),alum=coat(0xd0d5da,0xe3e8ec,93);
  const soft=coat(0x2b2e31,0x22262a,19),blue=coat(0x436684,0x292f33,32),haze=coat(0x84a8c4,0x2d353b,28),deep=coat(0x1d2c3a,0x22262a,19);
  const rubber=coat(0x101419,0x121414,10),piano=coat(0x0c1118,0x52596c,61),pale=coat(0x999995,0x262727,8);
@@ -49,7 +49,7 @@ function makeCabin23(o){
   }
   const m=coat(white,0x24201b,38);m.map=texture;m.bumpMap=texture;m.bumpScale=.00035;return m
  }
- const wood=Y?stripWood():haze;
+ const wood=S?plaidWeave16(1,.08):Y?stripWood():haze;
  if(photo06.ready){soft.bumpMap=photoTexture06('leather-normal.jpg',true,6,6);soft.bumpScale=.0006;}
  function tag(parent,key,caption,x,y,z,w,h,part=null){
   const p=pin(part,caption,key,x,y,z,w,h,parent);p.userData.section=parent.userData.section||'habitacle';return p
@@ -103,6 +103,10 @@ function makeCabin23(o){
   molded(door,inner,0,-.466,.605,.126,.49,1.408,.065);
   molded(door,grain,-d*.008,-.227,.61,.112,.077,1.37,.032);
   const fascia=molded(door,Y?wood:blue,-d*.059,-.271,.53,.019,.066,.969,.022);
+  if(S){
+   tube(door,accent,[[-d*.065,-.235,.046],[-d*.073,-.235,.32],[-d*.073,-.235,1.08]],.0015);
+   tube(door,satin,[[-d*.072,-.305,.05],[-d*.072,-.305,1.03]],.0015)
+  }
   const speaker=group(door,-d*.068,-.55,.29,-d*A);
   molded(speaker,rubber,0,0,0,.146,.094,.007,.022,.0014);
   const perforated=new Batch();
@@ -164,12 +168,12 @@ function makeCabin23(o){
  const central=quadMesh(centerMirror,new T.ShapeGeometry(smoothRect(.254,.073,.018)),solid(white),0,0,.013);
  mirrors.push({mirror:central,d:0});tag(centerMirror,'mirror','Rétroviseurs',0,0,.019,.259,.081);
  callbacks.push(c=>centerMirror.visible=c.mirror);
- const ceiling=Y?pale:deep;
+ const ceiling=S?grain:Y?pale:deep;
  if(Y){
   // Panoramic roof: thin structural rails, tinted laminated glass lets sky remain visible.
   for(const d of [-1,1]){
    const x=d<0?-.49:1.24;
-   tube(scene,pale,[[x,.41,-.94],[x,.488,-.43],[x,.49,.35]],.059,25,14);
+   tube(scene,ceiling,[[x,.41,-.94],[x,.488,-.43],[x,.49,.35]],.059,25,14);
    tube(scene,noir,[[x-d*.055,.422,-.93],[x-d*.055,.49,-.40],[x-d*.055,.50,.35]],.013,25,9);
   }
   gridSkin(scene,new T.MeshPhysicalMaterial({color:0x68839b,metalness:0,roughness:.18,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide,envMapIntensity:.22}),30,20,(u,v)=>[mix(-.44,1.19,u),.485+.055*Math.sin(Math.PI*u),mix(-.91,.73,v)]);
@@ -204,14 +208,14 @@ function makeCabin23(o){
  const sz=x=>-.874+.102*(x-.35)**2;
  const level=x=>-.192+.016*Math.cos(x*3.67);
  const top=(u,v)=>{const x=-.538+1.87*u;return [x,mix(-.201,level(x),v)+.021*Math.sin(v*Math.PI)+.001,mix(-1.438,sz(x)-.045,v)]};
- dashMesh15(scene,Y?'y':'d');
+ if(!S)dashMesh15(scene,Y?'y':'d');
  box(noir,.389,-.5,Y?-1.12:-1.008,1.9,.406,Y?.35:.379,.078);
  if(Y){
   const carpet=photoMaterial06('leather',{color:0x737373,repeatX:4,repeatY:4,normal:.21,env:.07});
   box(carpet,.38,-.788,-.13,1.76,.05,1.82,.05);
   // Footwell details are modeled, not a flat image. No new simulated controls.
   const floorPan=group(scene,0,-.696,-.87,0,-.3);
-  for(const [x,w,h] of [[-.092,.075,.075],[.052,.044,.123]]){
+  if(!S)for(const [x,w,h] of [[-.092,.075,.075],[.052,.044,.123]]){
    molded(floorPan,rubber,x,0,0,w,h,.018,.009,.003);
    for(let j=0;j<7;j++)molded(floorPan,soft,x,(-.41+j/7)*h,.012,w*.83,.004,.004,.001,.0005)
   }
@@ -243,7 +247,9 @@ function makeCabin23(o){
    box(alum,x,-.676,.01,.056,.008,.38,.003)
   }
  }
- if(Y){
+ if(S){
+  plaidDashboard16({scene,display,group,grain,noir,soft,satin,inner,tube,accent,tag,callbacks})
+ }else if(Y){
   const belt=(u,v)=>{const x=-.539+1.914*u;return [x,level(x)-.069-v*.059,sz(x)+v*.016+.013]};
   const slit=Array.from({length:60},(_,i)=>{const p=belt(i/59,0);p[1]+=.019;p[2]+=.002;return p});
   tube(scene,noir,slit,.005,60,8);
@@ -312,7 +318,9 @@ function makeCabin23(o){
  box(soft,0,-.358,-.85,.161,.136,.328,.04);
 
  // The Y and 3 share the fitted steering geometry with their in-car cameras.
- if(Y){
+ if(S){
+  plaidYoke16({wheel,shape,tube,roller,lettering,tag,callbacks,grip,piano,rubber,satin,soft,group})
+ }else if(Y){
   addSteering15(wheel);
   for(const d of [-1,1]){
    const k=d*.0985;
@@ -354,7 +362,7 @@ function makeCabin23(o){
   lettering(wheel,'AIRBAG',0,-.038,.055,.043,.009,'#87949d',500);
   tag(wheel,'horn','Klaxon',0,0,.06,.147,.122)
  }
- for(const d of [-1,1]){
+ if(!S)for(const d of [-1,1]){
   const a=group(scene,d*.057,-.262,-.734);
   const l=d>0?Y?.14:.151:.213,offset=d>0?Y?-.029:.056:.002;
   tube(a,rubber,[[0,0,0],[d*.062,.008,0],[d*l,.018,offset]],.011,18,12);
@@ -379,20 +387,20 @@ function makeCabin23(o){
   }
   callbacks.push(c=>a.rotation.z=left?(Math.abs(c.ind)===1?c.ind*.14:0):Y?(c.gear==='R'?.12:c.gear==='D'?-.115:0):c.wipeOnce?.08:0)
  }
- const fixedViews=[[0,0,0],[0,-.434,39],[.515,-.273,26],[.638,-.692,47],[-.849,-.578,43],[.37,.412,29],[.938,-.25,43]];
+ const fixedViews=S?[[0,0,0],[0,-.377,36],[.524,-.305,28],[.638,-.692,47],[-.849,-.578,43],[.37,.412,29],[.938,-.25,43]]:[[0,0,0],[0,-.434,39],[.515,-.273,26],[.638,-.692,47],[-.849,-.578,43],[.37,.412,29],[.938,-.25,43]];
  let previous=-1,blend=[0,-.15,65],activeFocus;
  function update(sim,view,lookX,lookY){
   const c=sim.control;
   const dt=previous<0?1:clamp(c.elapsed-previous,0,.12);previous=c.elapsed;
   const item=fixedViews[c.focus]||fixedViews[0];
-  const pose=c.focus?[item[0],item[1],c.focus===2&&c.rotated?32:item[2]]:[lookX,-.167-Math.max(0,65-view.fov)*.004+lookY,view.fov];
+  const pose=c.focus?[item[0],item[1],c.focus===2&&c.rotated?32:item[2]]:[lookX,(S?-.187:-.167)-Math.max(0,65-view.fov)*.004+lookY,view.fov];
   for(let i=0;i<3;i++)blend[i]=ease(blend[i],pose[i],dt===1?100:12,dt);
   eye.rotation.set(blend[1],-blend[0],0,'YXZ');eye.fov=blend[2];eye.updateProjectionMatrix();
-  frame.position.y=-.307+c.headHeight;
+  frame.position.y=(S?-.312:-.307)+c.headHeight;
   const day=sim.params.light==='day',brightness=day?1:.5;
   ambient.intensity=brightness*1.52+(c.light?1.29:0)+(c.reading[0]?.55:0)+(c.reading[1]?.43:0);
   daylight.intensity=day?2.45:.97;fill.intensity=.87+(c.ambient?.214:0);
-  accent.color.set(!c.ambient?0x182732:[0x60bba2,0x528cc4,0xda6243][c.driveMode]);
+  accent.color.set(!c.ambient?0x182732:S?[0x3ae7ca,0x68b4ff,0xff3a48][c.driveMode]:[0x60bba2,0x528cc4,0xda6243][c.driveMode]);
   doors[0].rotation.y=-c.doorAngle*.825;
   for(let j=0;j<2;j++)mirrorHinges[j].rotation.y=(j?1:-1)*(-.365+1.23*c.foldAmt);
   boxLid.rotation.x=.88*c.boxAngle;slider.position.z=-.119+c.coverSlide*.194;
