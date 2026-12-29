@@ -1,0 +1,65 @@
+name: Nico iPhone USB Control 0.1 TEST
+on:
+  push:
+    branches: [nico-iphone-usb-control-0-1-test]
+    paths:
+      - "NicoIPhoneUSBControl/**"
+      - ".github/workflows/nico-iphone-usb-control.yml"
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13.12'
+          architecture: x64
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Prepare embedded runtime and test on Windows
+        working-directory: NicoIPhoneUSBControl
+        shell: pwsh
+        run: |
+          python prepare_runtime.py
+          if ($LASTEXITCODE -ne 0) { throw "Runtime failed" }
+      - name: Build and verify self-contained EXE
+        working-directory: NicoIPhoneUSBControl
+        shell: pwsh
+        run: |
+          $env:CGO_ENABLED = "0"
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          New-Item -ItemType Directory ../out -Force | Out-Null
+          go build -trimpath -ldflags "-s -w" -o ../out/Nico-iPhone-USB-Control-0.1.0-Windows-x64-TEST.exe .
+          if ($LASTEXITCODE -ne 0) { throw "Go build failed" }
+          $exe = (Get-Item ../out/*.exe).FullName
+          $f = [IO.File]::OpenRead($exe)
+          $r = [IO.BinaryReader]::new($f)
+          try {
+            if ($r.ReadUInt16() -ne 0x5A4D) {throw "Not PE"}
+            $f.Position = 60
+            $offset = $r.ReadInt32()
+            $f.Position = $offset
+            if ($r.ReadUInt32() -ne 0x4550 -or $r.ReadUInt16() -ne 0x8664) {throw "Not x64 PE"}
+          } finally { $r.Dispose(); $f.Dispose() }
+          & $exe --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Packaged EXE self-test failed" }
+          Copy-Item LIRE-MOI.txt ../out/
+          Copy-Item runtime-dependencies.txt ../out/
+          python -c "import urllib.request,hashlib,pathlib; u='https://pypi.org/pypi/pymobiledevice3/11.84.0/json'; import json; data=json.load(urllib.request.urlopen(u)); p=next(x for x in data['urls'] if x['filename']=='pymobiledevice3-11.84.0.tar.gz'); b=urllib.request.urlopen(p['url']).read(); assert hashlib.sha256(b).hexdigest()=='8460af3587b48ee4dbc7d0b217bb665da997177de6964dd4285d2056a719158c'; pathlib.Path('../out/pymobiledevice3-11.84.0.tar.gz').write_bytes(b)"
+          if ($LASTEXITCODE -ne 0) { throw "Source archive verification failed" }
+          Get-ChildItem ../out -File | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nico-iPhone-USB-Control-0.1.0-Windows-TEST
+          path: out/
+          retention-days: 2
+          if-no-files-found: error
+          compression-level: 0

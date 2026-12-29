@@ -1,0 +1,26 @@
+NICO IPHONE USB CONTROL 0.1.0 TEST
+Windows 10/11 x64 — iPhone iOS 27 ou ultérieur.
+Le EXE contient le moteur Python embarqué et pymobiledevice3 11.84.0 (GPL-3.0-or-later).
+Aucun jailbreak, aucune IPA, aucun compte ni abonnement.
+1. Installe « Appareils Apple » (Microsoft Store) pour le pilote USB Apple.
+2. Sur ton iPhone déverrouillé, active Réglages > Confidentialité et sécurité > Mode développeur, redémarre et confirme.
+3. Branche un seul iPhone, avec un câble de données. Accepte Faire confiance à cet ordinateur.
+4. Lance le EXE, puis Entrée. La première préparation de l'image développeur Apple
+   peut nécessiter Internet et peut recommencer après un redémarrage du téléphone.
+5. Le navigateur ouvre une adresse 127.0.0.1. Utilise nico et le code temporaire affiché dans la console.
+6. Clique sur l'écran pour toucher une icône ; glisse pour faire défiler, clique dans l'écran
+   avant de taper au clavier. Home / Ctrl+H pour revenir à l'accueil.
+7. Ctrl+C dans la console ou débranche le câble pour arrêter. Ferme le navigateur.
+   Désactive le mode développeur quand tu n'en as plus besoin. Ne fais confiance qu'à ton PC.
+Le flux écran et les commandes passent par le câble USB. Pas de connexion distante, serveur
+local authentifié uniquement ; aucun enregistrement automatique ni synchronisation presse-papiers
+par défaut. Le moteur peut proposer des outils supplémentaires dans l'interface : ne les utilise
+pas si tu ne souhaites pas changer les réglages de l'iPhone. Le mode développeur réduit certaines
+protections ; ne supprime pas le code, Face ID ou le chiffrement.
+Limites TEST : iOS 26 et inférieur ne fournissent pas ce flux vidéo ; certaines apps sécurisées,
+la caméra et le micro peuvent bloquer le flux. Edge/Chrome doit prendre en charge le décodage HEVC
+WebCodecs (au besoin installer le codec compatible depuis une source officielle).
+Pas de garantie de FPS ni de compatibilité physique avant essai sur iPhone.
+Moteur : https://github.com/doronz88/pymobiledevice3 (GPL-3.0-or-later), source exacte :
+https://pypi.org/project/pymobiledevice3/11.84.0/
+Python : https://www.python.org/ ; licences intégrées dans le runtime.
