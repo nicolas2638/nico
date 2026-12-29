@@ -128,6 +128,7 @@ function truck17(root,q,car,p,m,low){
    for(const s of [-1,1]){
     const turn=s<0?'left':'right',left=[s*.711,.526,z+sign*.026],right=[s*.953,.526,z+sign*.026];
     q.rod(front?'head':'ruby',.023,left,right,9);
+    if(!front)q.rod('reverseLens',.016,[s*.551,.526,z+.026],[s*.683,.526,z+.026]);
     q.rod(turn,.012,[s*.851,lampY,z+.018*sign],[s*.944,lampY,z+.018*sign]);
     if(!low){
      block('edge',[s*.856,.43,z+.032*sign],[.126,.067,.042],.31);
@@ -220,6 +221,7 @@ function truck17(root,q,car,p,m,low){
    block('edge',[s*.932,1.098,zr+.504],[.321,.036,1.132]);
    block('trim',[s*.902,.623,R-.147],[.317,.136,.075]);
    block('tail',[s*.913,.657,R-.067],[.224,.058,.017]);
+   block('reverseLens',[s*.804,.562,R-.067],[.103,.026,.015]);
    if(!low){
     for(let i=0;i<4;i++)block('trim',[s*1.219,.426+i*.19,-.794],[.046,.044,.46]);
     block('black',[s*1.318,1.932,-1.883],[.08,.14,.12],.55);

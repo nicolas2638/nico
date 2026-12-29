@@ -74,7 +74,10 @@ function act(sim,key){
   case 'rotate':
    if(car.brand!=='BYD')return 'Écran fixe';
    s.rotated=!s.rotated;return s.rotated?'Écran vertical':'Écran horizontal';
-  case 'screen':s.tablet=(s.tablet+1)%3;return ['Navigation','Chronométrage','Énergie et température'][s.tablet];
+  case 'screen':
+   s.tablet=(s.tablet+1)%3;
+   if(car.mesh11==='skyline')return ['Télémétrie','Tour et carburant','Climatisation'][s.tablet];
+   return ['Navigation','Chronométrage','Énergie et température'][s.tablet];
   case 'mirror':s.mirror=!s.mirror;return s.mirror?'Rétroviseurs actifs':'Rétroviseurs masqués';
   case 'cabin':s.light=!s.light;return s.light?'Plafonnier allumé':'Plafonnier éteint';
   case 'hints':s.showHints=!s.showHints;return s.showHints?'Repères de commande activés':'Repères masqués';

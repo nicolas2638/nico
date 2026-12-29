@@ -66,6 +66,7 @@ function finishes17(paint,car,p,low){
  finish('upholstery',historic?0x664a37:0x292d32,.72);finish('mirror',0xb7c1ce,.085,.96);
  finish('optic',0x202935,.13,.67);finish('head',0xbac8d4,.13,.55);finish('running',0xd6e8f4,.14,.38);
  finish('ruby',0x57040d,.17,.33);finish('tail',0xb80919,.21,.23);finish('stop',0x8e121a,.2,.26);
+ finish('reverseLens',0xb2b8c2,.17,.53);
  for(const side of ['left','right'])finish(side,historic?0xe46713:0x8d8985,.19,.3);
  return m
 }
@@ -100,15 +101,32 @@ function wheels17(root,car,p,m,low){
    }
    turn('rubber',[[-x,bead],[-x+.005,bead*.87],[x*.5,bead*.87],[x-.006,bead*.94]]);
    turn('disc',[[x-.047,.001],[x-.05,rotor*.47],[x-.055,rotor*.52],[x-.055,rotor],[x-.076,rotor],[x-.076,.001]]);
+   if(!vintage&&!formula&&(wide||car.rank>=3)){
+    // Two staggered rows of drilled holes sit just above the rotor face.
+    // They spin with the wheel, while the caliper stays on the knuckle.
+    const holes=24;
+    for(let i=0;i<holes;i++)for(let row=0;row<2;row++){
+     const a=TAU*(i+row*.36)/holes;
+     const radius=rotor*(.712+row*.169);
+     const y=radius*Math.sin(a),z=radius*Math.cos(a);
+     parts.grid('liner',2,2,(u,v)=>{
+      const b=2*u-1,c=2*v-1;
+      return [x-.0543,y+.0034*b*Math.sqrt(1-c*c/2),z+.0034*c*Math.sqrt(1-b*b/2)]
+     })
+    }
+    turn('trim',[[x-.053,rotor*.531],[x-.053,rotor*.558]]);
+    turn('chrome',[[x-.054,rotor*.978],[x-.054,rotor]])
+   }
    turn('spoke',[[x-.018,bead*.925],[x-.004,bead*.94],[x+.001,bead*.974],[x+.003,bead]]);
    turn('chrome',[[x+.003,bead*.98],[x+.005,bead],[x+.001,bead*1.017]]);
    turn('spoke',[[x-.013,.003],[x-.014,bead*.29],[x-.022,bead*.37],[x-.044,bead*.39]]);
    turn('black',[[x-.009,.001],[x-.01,.028],[x-.015,.031]],32);
    turn('chrome',[[x-.011,.026],[x-.01,.027],[x-.013,.029]],32);
-   const n=vintage?5:car.brand==='BMW'||car.brand==='Audi'?5:car.brand==='MINI'?8:formula?9:wide?6:suv?7:car.ev?5:8;
-   const split=!vintage&&p.era>=2005&&!car.ev&&car.rank>1;
+   const classicFive=vintage||p.type==='muscle'||car.brand==='Porsche'||car.brand==='Lamborghini';
+   const n=classicFive||car.brand==='BMW'||car.brand==='Audi'?5:car.brand==='MINI'?8:formula?9:wide?6:suv?7:car.ev?5:8;
+   const split=p.era>=2005&&!car.ev&&(car.rank>1||wide)&&p.type!=='muscle';
    for(let j=0;j<n;j++)for(const branch of (split?[-1,1]:[0])){
-    const width=split?.052:car.ev?.253:vintage?.168:.11;
+    const width=split?.069:car.ev?.253:classicFive?.18:.11;
     const profile=[[-1,-.027],[-1,-.004],[-.83,-.001],[-.65,0],[.68,-.001],[1,-.006],[1,-.027]];
     const point=(u,k)=>{
      const [d,b]=profile[k],radius=bead*(.27+.705*u);
@@ -163,6 +181,7 @@ function finishCar17(root,panels,car,p,m,low){
   const stop=brake>.05;
   lamp('head',0xe8f7ff,ctrl?.lamp===2?3:ctrl?.lamp?1.52:0);
   lamp('running',0xd6f4ff,ctrl?.on===false||p.era<2006?0:.68);
+  lamp('reverseLens',0xe6e9f1,ctrl?.gear==='R'?1.65:0);
   lamp('tail',0xf60c11,stop?1.69:ctrl?.lamp?.89:.32);lamp('stop',0xff0908,stop?2.16:0);
   for(const side of [-1,1])lamp(side<0?'left':'right',0xff6900,ctrl?.pulse&&(ctrl.ind===2||ctrl.ind===side)?2.4:0)
  };

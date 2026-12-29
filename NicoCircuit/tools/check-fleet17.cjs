@@ -91,7 +91,10 @@ function checkMotion(root,p){
   assert(root.getObjectByName('reverseLens').material.emissive.r>0);
   for(const w of wheels)assert(w.hub.getObjectByName(root.userData.hero17+'_caliper')?.parent===w.hub)
  }
+ const reverse=root.userData.coach17&&p.type!=='formula';
+ if(reverse)assert(root.getObjectByName('coach17_reverseLens').material.emissiveIntensity>1);
  update(0,-11,1/60,0,{gear:'D'});
+ if(reverse)assert.equal(root.getObjectByName('coach17_reverseLens').material.emissiveIntensity,0);
  for(const w of wheels)assert(Math.abs(w.spin.rotation.x)<1e-8&&w.hub.rotation.y===0);
  if(root.userData.hero17)assert.equal(root.getObjectByName('reverseLens').material.emissive.r,0)
 }

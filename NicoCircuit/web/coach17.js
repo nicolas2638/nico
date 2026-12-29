@@ -22,7 +22,11 @@ const sections17={
 function bodyProfile17(car,p){
  const {type}=p,name=car.name;
  let a=sections17[type].slice();
- if(car.brand==='Porsche'&&/911|959/.test(name))a=[.285,.445,.582,.915,.604,.573,.731,.396];
+ if(car.brand==='Porsche'&&/911|959/.test(name))a=[.296,.475,.552,.873,.613,.568,.724,.411];
+ if(car.brand==='Chevrolet'&&/^Camaro/.test(name))a=[.313,.455,.655,.809,.676,.714,.749,.152];
+ if(car.brand==='Dodge'&&name.startsWith('Challenger'))a=[.319,.423,.671,.804,.647,.689,.805,.102];
+ if(car.brand==='Audi'&&type==='wagon')a=[.244,.429,.775,.935,.597,.648,.802,.208];
+ if(car.brand==='Aston Martin'&&type==='gt')a=[.338,.502,.59,.854,.65,.656,.719,.331];
  if(car.brand==='Bugatti')a=[.231,.399,.586,.796,.632,.663,.724,.342];
  if(car.brand==='Lamborghini'&&type==='super')a=[.163,.42,.558,.819,.629,.727,.699,.205];
  if(car.brand==='MINI'&&type!=='suv')a=[.261,.361,.814,.946,.595,.621,.839,.164];
@@ -51,7 +55,9 @@ function buildFleet17(car,paint,low=false){
  const square=['box','van','truck','pickup'].includes(type),raised=square||type==='suv'||angular;
  const soft=type==='roadster',sill=tractor?.33:raised?.202:sport?.113:.148;
  const a=p.front,b=a+p.wb,arch=R+(raised?.061:sport?.031:.039);
- const cf=angular?.12:mini?.41:round,frontH=Math.max(.48,H*(scuttle-(supercar?.191:sport&&!old?.116:square?.038:.09)));
+ const cf=angular?.12:mini?.41:round;
+ const noseDrop=supercar?.234:porsche&&sport?.186:sport&&!old?.116:square?.038:.09;
+ const frontH=Math.max(.435,H*(scuttle-noseDrop));
  const rearH=H*(boot+(sport?.011:.015));
  const bump=u=>Math.exp(-u*u);
  const sat=t=>clamp(t,0,1),smooth=t=>sat(t)**2*(3-2*sat(t));
@@ -72,7 +78,8 @@ function buildFleet17(car,paint,low=false){
   return X*taper(t)*x
  };
  function station(t,u,k,extrude=0){
-  const lip=(1-k)**6*.031+.017*bump((k-.4)/.144)+.043*k**10;
+  const lean=supercar?.104:porsche&&sport?.087:.043;
+  const lip=(1-k)**6*.031+.017*bump((k-.4)/.144)+lean*k**10;
   return [u*waist(t,k),mix(sill,belt(t),k),(t-.5)*L+stepZ(t)*(depth(u)+lip-extrude)]
  }
  function flank(t,s,k,out=0){const pt=station(t,s,k);pt[0]+=s*out;return pt}
@@ -93,7 +100,12 @@ function buildFleet17(car,paint,low=false){
  // Crowd the samples against both rolled edges.
  const deckT=t=>t*.28+.72*(1-Math.cos(t*Math.PI))*.5;
  body.grid('paint',low?26:104,low?12:48,(t,u)=>deck(deckT(t),u*2-1));
- body.grid('liner',1,1,(t,u)=>[(u-.5)*X*1.65,sill+.005,(t-.5)*L*.92]);
+ // Follow the bumper returns so the floor never sticks through a curved nose.
+ body.grid('liner',low?4:10,low?4:12,(t,u)=>{
+  const pt=station(t,(u-.5)*1.78,0);
+  pt[1]+=.008;pt[2]+=.012*(1-2*t);
+  return pt
+ });
  for(const s of [-1,1]){
   // Each arch is cut into the side skin. The inner return has a dark
   // wheelhouse, a vertical stop at both ends, and a rolled outer edge.
@@ -141,6 +153,10 @@ function buildFleet17(car,paint,low=false){
     const t=mix(a+arch,b-arch,u)/L;return flank(t,s,v*.159,.006+.035*(1-v)**3)
    });
    if(old||square)body.cord('trim',.009,35,u=>flank(mix(.02,.98,u),s,.771,.009));
+   if(type==='muscle'||supercar){
+    body.grid('trim',24,3,(u,v)=>flank(mix(a+arch,b-arch,u)/L,s,.029*v,.018+.041*(1-v)));
+    body.cord('edge',.003,28,u=>deck(mix(.016,foot-.01,u),s*(.237+.206*u),.003))
+   }
    body.cord('trim',.004,27,u=>flank(mix((a+arch+.014)/L,(b-arch-.014)/L,u),s,.153+.095*u**4,.003));
    for(const t of [(a-arch-.063)/L,(b+arch+.063)/L])if(t>.012&&t<.989){
     body.cord('edge',.0028,14,u=>flank(t+(t<.5?-1:1)*.056*u,s,.735+.024*u,.002))
@@ -202,7 +218,8 @@ function buildFleet17(car,paint,low=false){
   return deck(zGlass(z,k),k,.003)
  };
  body.grid('liner',low?5:42,low?6:23,base17);
- const cutFront=foot+.028,cutBack=back-(square?.03:sport?.072:.058);
+ const rearPillar=porsche&&sport?.149:supercar?.129:type==='muscle'?.111:square?.03:sport?.072:.058;
+ const cutFront=foot+.028,cutBack=back-rearPillar;
  const post=mix(cutFront,cutBack,p.doors===4?.49:.692);
  for(const s of [-1,1]){
   const side=(lo,hi,material)=>body.grid(material,low?5:18,low?2:6,(u,v)=>windowSide(mix(lo,hi,u),s,v));
@@ -221,7 +238,7 @@ function buildFleet17(car,paint,low=false){
     const pillars=[post];
     if(['wagon','suv','box','van'].includes(type))pillars.push(mix(post,cutBack,.68));
     for(const t of pillars)body.grid(old?'trim':'edge',4,7,(u,v)=>windowSide(t+(u-.5)*.084/L+(v-.5)*.009,s,v,.007));
-    if(['wagon','suv','box'].includes(type)){
+    if(['wagon','suv','box'].includes(type)&&!allGlass){
      body.cord('trim',.022,24,u=>pane(mix(crown,bend,u),s*.883,.045));
      for(const t of [crown,bend])body.rod('black',.028,pane(t,s*.883,.045),pane(t,s*.883,-.01))
     }

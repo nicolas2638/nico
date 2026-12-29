@@ -332,7 +332,7 @@ function makeHeroCabin17(o){
   molded(fixed,m.black,0,-.246,-.836,.498,.208,.084,.066,.013);
   pod17(fixed,m,0,-.256,-.865,.249,.121,true);
   get(-.079,-.251,.0635,300,'km/h',speed);get(.079,-.251,.0635,9,'×1000',s=>s.rpm*9);
-  get(-.193,-.244,.034,100,'FUEL',left);get(.193,-.244,.034,100,'°C',temp);
+  get(-.193,-.244,.034,100,'FUEL',left);get(.193,-.244,.034,120,'PNEUS',temp);
   monitor34(o,m);
   const stack=cabinGroup17(scene,cx,-.387,-.689);stack.rotation.set(-.19,.106,0,'YXZ');
   molded(stack,matte,0,0,-.067,.319,.295,.144,.032,.006);
@@ -362,7 +362,7 @@ function makeHeroCabin17(o){
   molded(fixed,m.black,.002,-.248,-.761,.539,.117,.012,.016,.003);
   molded(fixed,m.hide,.013,-.179,-.842,.606,.037,.239,.014,.005);
   get(-.076,-.251,.055,260,'km/h',speed,-.75);get(.055,-.251,.055,8,'×1000',s=>s.rpm*8,-.75);
-  get(-.206,-.251,.039,100,'FUEL',left,-.75);get(.19,-.251,.039,100,'TEMP',temp,-.75);
+  get(-.206,-.251,.039,100,'FUEL',left,-.75);get(.19,-.251,.039,120,'PNEUS',temp,-.75);
   const tachX=-.238;
   drum17(fixed,m.chrome,tachX,-.105,-.992,.059,.129,.054);
   get(tachX,-.105,.050,8,'RPM',s=>s.rpm*8,-.916);
