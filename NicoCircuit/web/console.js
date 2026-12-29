@@ -63,15 +63,15 @@ function accessories(interior,stage){
   if(!target)return;
   for(const {mirror,d} of interior.mirrors){
    mirror.visible=ctrl.mirror;
-   if(!ctrl.model)continue;
    if(d===0){
     if(!mirror.userData.center){
      const pos=mirror.geometry.attributes.position,uv=mirror.geometry.attributes.uv;
      for(let i=0;i<pos.count;i++)uv.setXY(i,.5+pos.getX(i)/.254*.79,.5+pos.getY(i)/.073*.77);
      uv.needsUpdate=true;mirror.userData.center=true
     }
-    mirror.material.color.setScalar(1-.8*ctrl.rearFog);continue
+    mirror.material.color.setScalar(1-.8*(ctrl.rearFog||0));continue
    }
+   if(!ctrl.model)continue;
    const [mx,my]=ctrl.angles[d<0?0:1],pos=mirror.geometry.attributes.position,uv=mirror.geometry.attributes.uv;
    if(mirror.userData.mx!==mx||mirror.userData.my!==my){
     for(let i=0;i<pos.count;i++)uv.setXY(i,(d<0?.125:.525)+mx*.48+(pos.getX(i)/.211+.5)*.352,.158+my*.9+(pos.getY(i)/.106+.5)*.684);

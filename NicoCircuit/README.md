@@ -1,6 +1,16 @@
-# Nico Circuit 1.5.1 TEST
+# Nico Circuit 1.5.2 TEST
 
-Prototype indépendant de course 3D hors ligne. Les noms identifient les véhicules et les circuits. Le garage regroupe 837 entrées, variantes et concepts compris. Quatorze maillages automobiles dédiés servent 27 entrées. Les autres carrosseries restent paramétriques et stylisées. Les 21 profils du garage partagent des éléments et des habitacles 3D stylisés. Ils évoquent des familles de modèles et n’ont pas la fidélité de répliques constructeur. Le niveau de détail est réduit pour les adversaires. Performances de jeu approximatives, sans validation constructeur. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+Jeu de course 3D hors ligne. Le garage regroupe 837 entrées, variantes et concepts compris. Les performances sont approximatives. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 1.5.2 — carrosseries et habitacles du garage
+
+Dans **Réglages → Carrosseries**, choisis **Créations du jeu** pour utiliser les carrosseries originales sur les 837 entrées. **Sélection du garage** privilégie aussi les maillages détaillés sous licence disponibles pour 21 entrées. Le choix est mémorisé. La **Vue rapprochée** est disponible pour chaque voiture.
+
+- Recherche **Charger** ou **R34** dans le garage. La Dodge Charger R/T 1970 et les trois Nissan Skyline GT-R R34 utilisent deux nouveaux modèles Blender. Observe le compresseur de la Charger et les feux circulaires de la Nissan. Passe en **Habitacle** pour comparer le tableau de bord en bois et la conduite à droite.
+- Les carrosseries se déclinent selon 17 silhouettes et 786 combinaisons de paramètres. La longueur, la largeur, la hauteur, les essieux, les jantes, les vitrages, les optiques et les boucliers varient selon le profil. Certaines versions partagent leur géométrie. Ces interprétations visuelles restent approximatives. Les adversaires utilisent des maillages allégés.
+- Les 21 familles d’habitacles partagent des composants 3D. Sur les modèles qui disposent aussi d’une caméra dans le maillage détaillé, changer de caméra permet de la retrouver avec les deux réglages de carrosserie.
+
+Depuis le dossier NicoCircuit, lance `blender -b --factory-startup --python-exit-code 1 -P tools/heroes17.py` avec Blender 4.3 pour reconstruire les maillages. Ajoute `-- /chemin/vers/dossier` pour enregistrer les fichiers de travail. Après `python3 tools/pack.py`, lance `node tools/check-fleet17.cjs` pour vérifier la liste du garage, les circuits et les géométries joueur et adversaire du jeu compilé.
 
 ## Version 1.5.1 — Tesla Model S Plaid 2026
 

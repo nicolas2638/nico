@@ -143,7 +143,7 @@ function damageVisual07(mesh,r){
    if(!body?.geometry?.attributes.position)continue;
    if(!body.userData.original07){
     body.userData.original07=body.geometry.attributes.position.array.slice();
-    if(mesh.userData.exterior15||mesh.userData.dolphin15||mesh.userData.plaid16)body.userData.normal07=body.geometry.attributes.normal.array.slice()
+    if(mesh.userData.coach17||mesh.userData.charger17||mesh.userData.skyline17||mesh.userData.exterior15||mesh.userData.dolphin15||mesh.userData.plaid16)body.userData.normal07=body.geometry.attributes.normal.array.slice()
    }
    const a=body.geometry.attributes.position,orig=body.userData.original07;
    for(let i=0;i<a.count;i++){const x=orig[i*3],y=orig[i*3+1],z=orig[i*3+2],zone=Math.exp(-((x+.48)**2/.25+(y-.45)**2/.16+(z+2.0)**2/.55));a.setXYZ(i,x+level*zone*.08,y-level*zone*.10,z+level*zone*.31)}

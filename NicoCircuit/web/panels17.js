@@ -1,0 +1,170 @@
+// Nico Circuit body shop. Metres, X across, Y up, nose along -Z.
+// Surfaces share vertices inside a patch. Separate patches meet at hard
+// edges (folds, lamp bezels, wheel rims). Batch by finish to keep draw calls low.
+class Panels17 {
+ constructor(){this.parts=new Map()}
+ grid(finish,n,m,point){
+  let group=this.parts.get(finish);
+  if(!group)this.parts.set(finish,group={positions:[],indices:[]});
+  const {positions:p,indices:i}=group;
+  for(let u=0;u<=n;u++)for(let v=0;v<=m;v++){
+   const k=p.length/3;
+   p.push(...point(u/n,v/m,u,v));
+   if(u&&v)i.push(k-m-2,k-1,k,k-m-2,k,k-m-1)
+  }
+ }
+ // Parallel transport keeps a tube's seam from twisting around tight corners.
+ cord(finish,radius,n,fn,sides=5){
+  const rings=[];
+  let x=new V(1,0,0);
+  for(let i=0;i<=n;i++){
+   const v=i/n,p=new V(...fn(v));
+   const t=new V(...fn(Math.min(1,v+.001))).sub(new V(...fn(Math.max(0,v-.001)))).normalize();
+   if(Math.abs(x.dot(t))>.98)x=Math.abs(t.y)<.9?new V(0,1,0):new V(0,0,1);
+   const y=new V().crossVectors(t,x).normalize();x=new V().crossVectors(y,t).normalize();
+   rings.push([p,x,y])
+  }
+  this.grid(finish,n,sides,(u,v,i)=>{
+   const [p,x,y]=rings[i];
+   return p.clone().addScaledVector(x,radius*Math.cos(v*TAU)).addScaledVector(y,radius*Math.sin(v*TAU)).toArray()
+  })
+ }
+ rod(finish,r,a,b,sides=7){this.cord(finish,r,1,t=>a.map((v,i)=>mix(v,b[i],t)),sides)}
+ // Rounded solids for headrests, mirror caps, knuckles and brake castings.
+ volume(finish,center,radii,squareness=.48,tilt=0,steps=16){
+  const sp=x=>Math.sign(x)*Math.pow(Math.abs(x),squareness);
+  this.grid(finish,steps,Math.floor(steps/2),(u,v)=>{
+   const a=TAU*u,b=(v-.5)*Math.PI;
+   const q=sp(Math.cos(b)),x=radii[0]*q*sp(Math.cos(a)),y=radii[1]*sp(Math.sin(b)),z=radii[2]*q*sp(Math.sin(a));
+   return [center[0]+x,center[1]+y*Math.cos(tilt)-z*Math.sin(tilt),center[2]+z*Math.cos(tilt)+y*Math.sin(tilt)]
+  })
+ }
+ attach(parent,materials){
+  for(const [name,{positions,indices}] of this.parts){
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+   g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+   const mesh=new T.Mesh(g,materials[name]);mesh.name='coach17_'+name;parent.add(mesh)
+  }
+ }
+}
+
+function finishes17(paint,car,p,low){
+ const m={},historic=p.era<1990,fast=car.rank>=3;
+ const finish=(key,color,roughness,metalness=0,alpha=1)=>{
+  const opts={color,roughness,metalness,side:T.DoubleSide,envMapIntensity:.91,opacity:alpha,transparent:alpha<1,depthWrite:alpha===1};
+  const mat=!low&&key==='paint'?new T.MeshPhysicalMaterial({...opts,clearcoat:1,clearcoatRoughness:.135}):new T.MeshStandardMaterial(opts);
+  mat.name='coach17_'+key;m[key]=mat
+ };
+ finish('paint',paint,.25,.38);m.paint.userData.paint11=true;
+ finish('glass',0x101923,.115,.22,low?1:.73);
+ finish('black',0x0c1015,.23,.22);finish('edge',0x121418,.52,.06);
+ finish('chrome',0xd1d7de,.177,.86);finish('trim',historic?0xbfcacf:0x282e36,historic?.22:.32,.66);
+ finish('tyre',0x202125,.77);finish('rubber',0x141518,.92);finish('liner',0x080a0c,.97);
+ finish('disc',0x77797c,.44,.69);finish('spoke',historic?0xbfc5cd:fast?0x585f67:0x9ca5af,.245,.74);
+ finish('brakes',fast?0xc1190f:0x43484d,.34,.33);
+ finish('upholstery',historic?0x664a37:0x292d32,.72);finish('mirror',0xb7c1ce,.085,.96);
+ finish('optic',0x202935,.13,.67);finish('head',0xbac8d4,.13,.55);finish('running',0xd6e8f4,.14,.38);
+ finish('ruby',0x57040d,.17,.33);finish('tail',0xb80919,.21,.23);finish('stop',0x8e121a,.2,.26);
+ for(const side of ['left','right'])finish(side,historic?0xe46713:0x8d8985,.19,.3);
+ return m
+}
+
+function wheels17(root,car,p,m,low){
+ const wheels=[],r=p.wheel,wide=/super|gt|muscle|coupe|roadster/.test(p.type);
+ const suv=/suv|pickup|box|cyber|van|truck/.test(p.type),formula=car.f1;
+ const vintage=p.era<1988,dim=p.era<2000;
+ const ratio=formula?.66:vintage?.55:dim?.62:suv?.646:wide?.764:.692;
+ const bead=r*ratio,axle=p.front-p.l/2;
+ for(const front of [true,false]){
+  const half=formula?front?.157:.202:clamp(r*(wide?!front?.432:.37:suv?.354:.327),.076,.164);
+  const x=half-.008,rotor=bead*(front?.81:.74),z=axle+(front?0:p.wb);
+  const spinTemplate=new T.Group(),parts=new Panels17();
+  function turn(name,profile,n=low?16:56){
+   parts.grid(name,n,profile.length-1,(u,v,i,j)=>{
+    const [dx,radius]=profile[j];
+    return [dx,radius*Math.sin(u*TAU),radius*Math.cos(u*TAU)]
+   })
+  }
+  const shoulder=[[x-.004,bead*.975],[x+.003,bead*1.04],[half,bead*.52+r*.48],[half-.003,r*.936],[x-.005,r*.979],[half-.028,r*.997]];
+  const tread=[];
+  if(!low&&!formula)for(const dist of [.64,.205,-.205,-.64]){
+   const b=dist*(half-.029);
+   tread.push([b+.005,r],[b+.003,r-.005],[b-.003,r-.005],[b-.005,r])
+  }
+  turn('tyre',low?[[x,bead],[x,r*.92],[x-.02,r],[.02-x,r],[-x,r*.92],[-x,bead]]:[...shoulder,...tread,...shoulder.slice().reverse().map(([d,b])=>[-d,b])]);
+  if(!low){
+   for(const d of [.26,.82]){
+    const radius=mix(bead,r,d);
+    turn('rubber',[[half-.001,radius-.003],[half+.0004,radius],[half-.001,radius+.003]])
+   }
+   turn('rubber',[[-x,bead],[-x+.005,bead*.87],[x*.5,bead*.87],[x-.006,bead*.94]]);
+   turn('disc',[[x-.047,.001],[x-.05,rotor*.47],[x-.055,rotor*.52],[x-.055,rotor],[x-.076,rotor],[x-.076,.001]]);
+   turn('spoke',[[x-.018,bead*.925],[x-.004,bead*.94],[x+.001,bead*.974],[x+.003,bead]]);
+   turn('chrome',[[x+.003,bead*.98],[x+.005,bead],[x+.001,bead*1.017]]);
+   turn('spoke',[[x-.013,.003],[x-.014,bead*.29],[x-.022,bead*.37],[x-.044,bead*.39]]);
+   turn('black',[[x-.009,.001],[x-.01,.028],[x-.015,.031]],32);
+   turn('chrome',[[x-.011,.026],[x-.01,.027],[x-.013,.029]],32);
+   const n=vintage?5:car.brand==='BMW'||car.brand==='Audi'?5:car.brand==='MINI'?8:formula?9:wide?6:suv?7:car.ev?5:8;
+   const split=!vintage&&p.era>=2005&&!car.ev&&car.rank>1;
+   for(let j=0;j<n;j++)for(const branch of (split?[-1,1]:[0])){
+    const width=split?.052:car.ev?.253:vintage?.168:.11;
+    const profile=[[-1,-.027],[-1,-.004],[-.83,-.001],[-.65,0],[.68,-.001],[1,-.006],[1,-.027]];
+    const point=(u,k)=>{
+     const [d,b]=profile[k],radius=bead*(.27+.705*u);
+     const a=TAU*j/n+(vintage?0:car.ev?-.28:-.106)*u*u+(branch*(.017+.148*u)+d*width*(1.6-.81*u));
+     return [x-.021*(1-u)**1.5+b,radius*Math.sin(a),radius*Math.cos(a)]
+    };
+    parts.grid('spoke',7,profile.length-1,(u,v,i,k)=>point(u,k));
+    if(!vintage&&!formula)parts.grid('chrome',7,1,(u,v)=>{
+     const q=point(u,2+v);q[0]+=.0006;return q
+    })
+   }
+   for(let j=0;j<5;j++){
+    const a=TAU*j/5;
+    parts.volume('trim',[x-.013,.047*Math.sin(a),.047*Math.cos(a)],[.005,.007,.007],.72,0,8)
+   }
+  }else{
+   turn('spoke',[[x,0],[x-.014,bead*.81],[x,bead]]);
+   for(let i=0;i<5;i++)parts.grid('black',1,1,(u,v)=>{
+    const dist=bead*(.29+u*.53),a=TAU*i/5+v*.74;
+    return [x+.001,dist*Math.sin(a),dist*Math.cos(a)]
+   })
+  }
+  parts.attach(spinTemplate,m);
+  const casting=new Panels17();
+  if(!low)casting.volume('brakes',[x-.041,.015,(front?1:-1)*rotor*.84],[.014,rotor*.5,rotor*.21],.52);
+  for(const side of [-1,1]){
+   const hub=new T.Group(),spin=spinTemplate.clone();
+   const fixed=new T.Group();casting.attach(fixed,m);
+   spin.scale.x=fixed.scale.x=side;
+   hub.position.set(side*(p.w*.5-half-(formula?0:.019)),r,z);
+   hub.add(spin,fixed);root.add(hub);
+   wheels.push({hub,spin,front,r})
+  }
+ }
+ return wheels
+}
+
+function finishCar17(root,panels,car,p,m,low){
+ panels.attach(root,m);
+ const wheels=wheels17(root,car,p,m,low);
+ const bodies=root.children.filter(b=>b.isMesh);
+ const dims=[p.l,p.w,p.h];shadow(root,p.w,p.l);
+ let triangles=0;
+ root.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});
+ Object.assign(root.userData,{coach17:true,low17:low,visual17:dims,triangles11:triangles,damageBodies07:bodies,wheels11:wheels});
+ function lamp(key,col,intensity){m[key].emissive.setHex(col);m[key].emissiveIntensity=intensity}
+ root.userData.update=(steer,v,h,brake,ctrl)=>{
+  for(const w of wheels){
+   if(w.front)w.hub.rotation.y=-steer*.36;
+   w.spin.rotation.x-=v*h/w.r
+  }
+  const stop=brake>.05;
+  lamp('head',0xe8f7ff,ctrl?.lamp===2?3:ctrl?.lamp?1.52:0);
+  lamp('running',0xd6f4ff,ctrl?.on===false||p.era<2006?0:.68);
+  lamp('tail',0xf60c11,stop?1.69:ctrl?.lamp?.89:.32);lamp('stop',0xff0908,stop?2.16:0);
+  for(const side of [-1,1])lamp(side<0?'left':'right',0xff6900,ctrl?.pulse&&(ctrl.ind===2||ctrl.ind===side)?2.4:0)
+ };
+ root.userData.update(0,0,0,0);return root
+}

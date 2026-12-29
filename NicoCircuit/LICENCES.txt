@@ -126,3 +126,7 @@ Carrosserie, vitrages et optiques créés dans Blender pour le jeu avec tools/pl
 
 Références de style et de performance https://www.tesla.com/models et https://www.tesla.com/fr_fr/models
 Dimensions du véhicule https://www.tesla.com/ownersmanual/models/fr_fr/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html
+
+Nico Circuit 1.5.2 — garage et habitacles
+
+Les maillages charger17.mesh et skyline17.mesh sont des créations originales réalisées dans Blender avec tools/heroes17.py. Les surfaces, vitrages, feux, roues et habitacles de cette mise à jour sont modélisés pour le jeu. Les scripts de construction et les profils visuels figurent dans web/ (fichiers portant le suffixe 17.js). Les matériaux et les maillages antérieurs encore utilisés gardent les attributions et les licences indiquées plus haut. Les véhicules sont des interprétations indépendantes. Les noms et les marques restent la propriété de leurs titulaires.

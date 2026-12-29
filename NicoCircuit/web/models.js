@@ -91,7 +91,17 @@ function shadow(parent,w,l){
  const {ctx,texture}=sheet(128,128);let g=ctx.createRadialGradient(64,64,5,64,64,64);g.addColorStop(0,'rgba(2,7,13,0.99)');g.addColorStop(.59,'rgba(2,7,13,.83)');g.addColorStop(1,'rgba(2,7,13,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
  panel(parent,0,.026,0,w*1.72,l*1.52,texture).rotation.x=-A
 }
-function buildCar(car,paint,cheap=false){
+function hero17(car){return car.mesh11==='charger'||car.mesh11==='skyline'}
+function buildCar(car,paint,cheap=false,original=false){
+ // Each on-track opponent has a lighter version of its own body, with
+ // the same proportions and moving wheels. Preserve the earlier fallback.
+ if(typeof buildFleet17==='function'&&typeof profile17==='function'){
+  if(cheap)return buildFleet17(car,paint,true);
+  if(hero17(car)){
+   const hero=buildHero17(car,paint);if(hero)return hero
+  }
+  if(!car.dolphin15&&!car.plaid16&&(original||(!car.mesh11&&!car.sourceBase12)))return buildFleet17(car,paint)
+ }
  if(car.plaid16&&!cheap){const detail=buildPlaid16(car,paint);if(detail)return detail}
  if(car.dolphin15&&!cheap){const detail=buildDolphin15(car,paint);if(detail)return detail}
  if(car.mesh11&&!cheap){const detail=importCar11(car,paint);if(detail)return detail}

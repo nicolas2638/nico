@@ -33,7 +33,8 @@ function studioShadows15(root,car){
  const shadow=root.children.find(m=>m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.rotation.x===-A);
  if(!shadow)return;
  const {ctx:g,texture}=sheet(256,512);
- g.translate(128,256);g.scale(256/(1.72*car.size[1]),512/(1.52*car.size[0]));
+ const [length,span]=root.userData.visual17||car.size;
+ g.translate(128,256);g.scale(256/(1.72*span),512/(1.52*length));
  // Densest under the sills and at each actual tyre contact patch.
  function oval(x,z,w,h,alpha){
   g.save();g.translate(x,z);g.scale(w,h);
@@ -41,7 +42,7 @@ function studioShadows15(root,car){
   c.addColorStop(0,'rgba(2,5,8,'+alpha+')');c.addColorStop(.47,'rgba(3,6,9,'+alpha*.83+')');c.addColorStop(1,'rgba(5,9,14,0)');
   g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore()
  }
- for(let i=-3;i<=3;i++)oval(0,car.size[0]*i*.112,car.size[1]*.735,car.size[0]*.317,.72);
+ for(let i=-3;i<=3;i++)oval(0,length*i*.112,span*.735,length*.317,.72);
  for(const {hub} of root.userData.wheels11){
   const {x,z}=hub.position;oval(x,z,.37,.53,.85);oval(x,z,.19,.26,1)
  }

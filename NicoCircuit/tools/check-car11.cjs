@@ -13,7 +13,8 @@ const seen=new Set(),geomCounts=[];
 for(const [name,meta] of Object.entries(carMeshData11).filter(([name])=>cars.some(c=>c.cinema11&&c.mesh11===name))){
  assert(meta.triangles>=30000&&meta.triangles<100000);assert.equal(Object.keys(meta.hubs).length,4);
  const car=cars.find(c=>c.cinema11&&c.mesh11===name);assert(car);
- const root=buildCar(car,car.filmPaint||'#c0b9a2');
+ // Verify the licensed source meshes independently of the 1.5.2 replacements.
+ const root=importCar11(car,car.filmPaint||'#c0b9a2');
  assert.equal(root.userData.asset11,name);assert.equal(root.userData.wheels11.length,4);assert(!seen.has(root.userData.triangles11+':'+meta.dims.join(',')));seen.add(root.userData.triangles11+':'+meta.dims.join(','));
  let tris=0;root.traverse(o=>{if(o.userData.car11part){
   const g=o.geometry;assert(g.attributes.position.array.every(Number.isFinite));assert(g.attributes.normal.array.every(Number.isFinite));assert(g.attributes.uv.array.every(Number.isFinite));assert(g.index.array.every(v=>v<g.attributes.position.count));
