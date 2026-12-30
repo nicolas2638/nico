@@ -16,7 +16,7 @@ function fronts17(body,car,p,station,belt,sill,low){
  const front=station.bind(null,0),rear=station.bind(null,1);
  for(const face of [front,rear]){
   body.grid('paint',low?14:56,low?5:21,(u,v)=>face(2*u-1,v));
-  const finish=historic?'chrome':'edge';
+  const finish=panda==='p80'?'rubber':historic?'chrome':'edge';
   const lip=(x,v)=>face(x,v*(sport?.118:.135),.016+.015*Math.sin(v*Math.PI));
   body.grid(finish,low?12:36,3,(u,v)=>lip(2*u-1,v));
   // Wrap the projecting lower lip around each corner into the sill trim.
@@ -92,11 +92,25 @@ function fronts17(body,car,p,station,belt,sill,low){
   // grille, 319 squircle bumper and the pixel-lit Grande Panda.
   if(panda==='p80'){
    at(front,'rubber',0,.305,.955,.265,.17,.017);
-   at(front,'paint',0,.791,.92,.16,.18,.011);
+   at(front,'paint',0,.791,.92,.16,.18,.006);
    for(let i=0;i<14;i++)at(front,'liner',.06+i*.038,.79,.011,.123,.36,.025);
    stripe(front,'edge',-.9,.9,.345,.042,.034);
    for(let i=0;i<8;i++)at(front,'liner',-.8+i*.23,.252,.073,.023,.34,.026);
-   at(front,'chrome',-.253,.807,.063,.029,.25,.025)
+   at(front,'chrome',-.253,.807,.063,.029,.25,.017);
+   if(!low)for(let i=0;i<6;i++)stripe(front,'edge',-.925,.925,.122+i*.032,.007,.023);
+  }else if(panda==='p03'){
+   // 169: straight bonnet edge; broad, shallow horizontal upper grille with
+   // narrow dark grille slots and two bars. Body-coloured bumper separated
+   // by a black rubbed strip, unlike the big rounded 319 lower intake.
+   at(front,'black',0,.755,.474,.068,.25,.012);
+   for(let j=0;j<3;j++)stripe(front,'trim',-.455,.455,.717+j*.035,.010,.018);
+   at(front,'ruby',0,.782,.047,.048,.8,.025);
+   stripe(front,'edge',-.932,.932,.518,.052,.016);
+   for(const side of [-1,1]){
+    grillePanel(side*.663,.277,.234,.107,.22);
+    at(front,'ruby',side*.79,.272,.008,.008,.8,.024);
+   }
+   duct(0,.205,.168,[.39,.42,.45,.46,.45,.41],'edge');
   }else if(panda==='pg'){
    at(front,'black',0,.778,.958,.164,.27,.013);
    for(let i=-13;i<=13;i++)for(let row=0;row<3;row++){
@@ -110,7 +124,11 @@ function fronts17(body,car,p,station,belt,sill,low){
    stripe(front,'chrome',-.33,.33,.768,.024,.029);
    at(front,'ruby',0,.778,.049,.048,.8,.034);
    duct(0,.194,panda==='p03'?.235:.315,[.39,.465,.50,.525,.54,.508],panda==='p26'?'chrome':'trim');
-   if(panda==='p26')stripe(front,'chrome',-.61,.61,.103,.08,.04);
+   if(panda==='p26'){
+    stripe(front,'chrome',-.61,.61,.103,.08,.032);
+    at(front,'rubber',0,.418,.91,.068,.18,.012);
+    for(const side of [-1,1])at(front,'edge',side*.742,.289,.188,.139,.23,.018);
+   }
    for(const side of [-1,1]){
     at(front,'black',side*.761,.277,.137,.113,.44,.017);
     at(front,'head',side*.757,.277,.054,.066,.99,.029);
@@ -250,12 +268,27 @@ function fronts17(body,car,p,station,belt,sill,low){
   };
   if(panda){
    if(panda==='p80'){
-    at(front,'optic',s*.741,.79,.158,.146,.19,.021);
-    at(front,'head',s*.741,.79,.141,.129,.19,.024);
+    at(front,'rubber',s*.741,.79,.167,.151,.105,.010);
+    at(front,'optic',s*.741,.79,.158,.137,.13,.016);
+    at(front,'head',s*.741,.79,.135,.117,.18,.021);
+    const xc=s*.741;
+    at(front,'mirror',xc,.79,.086,.084,.88,.025);
+    at(front,'head',xc,.79,.077,.075,.94,.027);
     for(let i=0;i<6;i++)stripe(front,'trim',s*(.612+.044*i),s*(.62+.044*i),.79,.215,.027);
     at(front,ind,s*.927,.79,.039,.127,.17,.027)
+   }else if(panda==='p03'){
+    // High squared vertical lamp housing and distinctive stacked reflector
+    // sections from the Fiat 169 manual, not the later squircle projector.
+    const x=.758,y=.816,w=.196,h=.177;
+    at(front,'edge',s*x,y,w+.009,h+.012,.21,.010,s*.035);
+    at(front,'optic',s*x,y,w,h,.23,.014,s*.035);
+    at(front,'mirror',s*(x-.027),y+.052,w*.66,h*.49,.89,.018,s*.018);
+    at(front,'head',s*(x-.027),y+.054,w*.57,h*.41,.91,.021,s*.018);
+    at(front,'reverseLens',s*(x+.035),y-.066,w*.65,h*.31,.33,.021,s*.03);
+    at(front,ind,s*(x+w*.74),y-.008,w*.13,h*.65,.22,.022,s*.025);
+    if(!low)stripe(front,'chrome',s*(x-w*.72),s*(x+w*.62),y-.012,.009,.025);
    }else if(panda!=='pg'){
-    const x=.748,y=.804,w=panda==='p03'?.17:.19,h=panda==='p03'?.109:.13;
+    const x=.748,y=.804,w=.19,h=.13;
     at(front,'edge',s*x,y,w+.011,h+.013,.41,.012,s*.02);
     at(front,'optic',s*x,y,w,h,.47,.02,s*.025);
     at(front,'head',s*(x-.027),y,w*.63,h*.72,.66,.025,s*.018);
@@ -322,7 +355,7 @@ function fronts17(body,car,p,station,belt,sill,low){
   }
   at(rear,'reverseLens',s*.477,.531,.063,.023,.47,.026);
   if(panda){
-   const x=panda==='pg'?.849:.873,y=panda==='p80'?.706:.834,w=panda==='pg'?.086:.073,h=panda==='p80'?.174:.139;
+   const x=panda==='pg'?.849:.873,y=panda==='p80'?.706:panda==='p03'?.897:.834,w=panda==='pg'?.086:panda==='p03'?.086:.073,h=panda==='p80'?.174:panda==='p03'?.223:.139;
    at(rear,'edge',s*x,y,w+.014,h+.009,.23,.012);
    at(rear,'ruby',s*x,y,w,h,.26,.02);
    if(panda==='pg'){

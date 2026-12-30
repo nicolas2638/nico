@@ -9,10 +9,25 @@ const pandaRefs19={
  pg:{top:[[0,.55],[.05,.64],[.205,.686],[.26,.704],[.35,.90],[.43,.97],[.8,.965],[.87,.923],[.95,.735],[1,.52]],belt:[[0,.56],[.09,.654],[.23,.686],[.4,.697],[.72,.695],[.88,.707],[1,.649]],rail:[.259,.398,.821,.971,.682,.692,.85,.115],src:'Fiat Grande Panda electric gallery & La Prima technical dimensions'}
 };
 function pandaReference19(c){return pandaRefs19[pandaGeneration19(c)]||null}
+// Fine molded-plastic micrograin generated deterministically, no photographs
+// embedded as fake cockpit backgrounds. Texture data is shared across parts.
+let pandaGrain20=null;
+function grainPanda20(){
+ if(pandaGrain20)return pandaGrain20;
+ const n=128,a=new Uint8Array(n*n*4);let seed=37209;
+ for(let i=0;i<n*n;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const grain=210+((seed>>>25)&31),k=i*4;
+  a[k]=a[k+1]=a[k+2]=grain;a[k+3]=255;
+ }
+ const tex=new T.DataTexture(a,n,n,T.RGBAFormat);tex.wrapS=tex.wrapT=T.RepeatWrapping;
+ tex.repeat.set(3,3);tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
+ pandaGrain20=tex;return tex;
+}
 function makePandaCabin19(o){
  const {scene,wheel,car,track,paint,bodyColor,mirrors,hits,displays,pin,box,lettering,display,base,leather,metal,steel,knob,push,round}=o;
  const gen=pandaGeneration19(car),old=gen==='p80',second=gen==='p03',modern=gen==='p26'||gen==='pg',grande=gen==='pg';
- const m=(color,rough=.7,metalness=.06)=>new T.MeshStandardMaterial({color,roughness:rough,metalness,side:T.DoubleSide});
+ const m=(color,rough=.7,metalness=.06)=>new T.MeshStandardMaterial({color,roughness:rough,metalness,side:T.DoubleSide,...(rough>.55?{bumpMap:grainPanda20(),bumpScale:.0018,map:grainPanda20()}:{}),envMapIntensity:rough>.55?.24:.55});
  const black=m(0x151719),graphite=m(0x383c3c),silver=m(0xa6a7a5,.39,.39),tan=m(0xb39465,.91),brown=m(0x715741,.91),ivory=m(0xe1dfd0,.58),yellow=m(0xd5cc32,.54),blue=m(0x304360,.83);
  const textile=photo06.ready?photoMaterial06('leather',{color:old?0xa38b70:0xc2c0b9,repeatX:5,repeatY:4,normal:.17,roughness:.92,env:.13}):old?tan:graphite;
  const root=new T.Group();root.name='panda19-cabin-'+gen;scene.add(root);const windows=[];
@@ -23,9 +38,17 @@ function makePandaCabin19(o){
  // generic luxury-car dashboard. The renderer uses driver-local coordinates.
  const cx=old?.33:.36,W=old?1.52:second?1.65:1.75,edge=cx-W/2,right=cx+W/2;
  const dashY=old?-.248:second?-.237:-.241;
- const shell=old?tan:grande?blue:graphite;
- gridSkin(root,shell,56,19,(u,v)=>[edge+W*u,dashY+.026*Math.sin(Math.PI*u)-.114*v*v,-1.23+.46*v]);
+ const shell=old?tan:grande?blue:black;
+ gridSkin(root,shell,56,19,(u,v)=>[edge+W*u,dashY+.028*Math.sin(Math.PI*u)-.114*v*v,-1.23+.46*v+.035*Math.cos(Math.PI*u)**2]);
+ if(!old){
+  const seam=Array.from({length:13},(_,i)=>[edge+.033+(W-.066)*i/12,dashY-.014+.025*Math.sin(Math.PI*i/12),-.834+.035*Math.cos(Math.PI*i/12)**2]);
+  cord(root,graphite,seam,.0027);
+  for(let i=0;i<23;i++)mold(root,graphite,edge+.17+(W-.34)*i/22,dashY-.008,-1.12,.025,.004,.044,.001);
+ }
  mold(root,old?brown:black,cx,-.451,-.959,W,.32,.28,.05);
+ if(old){
+  for(const d of [-1,1])for(let i=0;i<3;i++){const x=cx+d*(W/2-.06),y=-.325-i*.028;mold(root,graphite,x,y,-.746,.015,.013,.008,.003);}
+ }
  // Rectangular air louvres for p80 and Grande Panda. The 2003 Panda uses
  // four round vents, and the 2012 generation uses rounded square shapes.
  function vent(x,y,z,w,h,circular=false){
@@ -93,10 +116,18 @@ function makePandaCabin19(o){
   mold(root,tan,cx,-.316,-.754,W,.122,.084,.013);
   gridSkin(root,textile,52,15,(u,v)=>[edge+.018+(W-.036)*u,-.36-.146*Math.sin(v*Math.PI*.75),-.82+.249*v]);
   cord(root,tan,[[edge,-.436,-.60],[cx,-.443,-.589],[right,-.436,-.60]],.024);
-  gauges(0,-.216,-.72,.30,.139);
+  // Fiat brochure's wide single black console: instruments on the driver
+  // side, coloured heater slides recessed on the right, embossed pouch ribbing.
+  mold(root,black,.073,-.264,-.746,.492,.237,.077,.022);
+  gauges(-.018,-.224,-.703,.277,.133);
+  mold(root,graphite,.249,-.234,-.699,.136,.132,.029,.006);
   vent(edge+.092,-.243,-.722,.105,.041);vent(right-.10,-.243,-.722,.111,.041);
-  vent(cx+.26,-.279,-.715,.255,.033);
-  for(let i=0;i<3;i++){mold(root,black,.196+i*.046,-.25,-.701,.031,.111,.027,.005);mold(root,i===0?silver:i===1?m(0x278fc5):m(0xc14b2d),.196+i*.046,-.259,-.679,.008,.076,.008,.002);pin(null,['Ventilation','Froid','Chaud'][i],['fan','cool','warm'][i],.196+i*.046,-.25,-.669,.038,.12,root)}
+  vent(cx+.18,-.249,-.715,.118,.023);vent(cx+.314,-.249,-.715,.118,.023);
+  for(let i=0;i<3;i++){mold(root,black,.208+i*.039,-.235,-.677,.026,.101,.012,.003);mold(root,i===0?silver:i===1?m(0x278fc5):m(0xc14b2d),.208+i*.039,-.242,-.666,.005,.076,.006,.002);pin(null,['Ventilation','Froid','Chaud'][i],['fan','cool','warm'][i],.208+i*.039,-.235,-.657,.032,.106,root)}
+  const pouch=photo06.ready?photoMaterial06('leather',{color:0x9e795c,repeatX:3,repeatY:2,normal:.16,roughness:.94,env:.12}):brown;
+  gridSkin(root,pouch,44,20,(u,v)=>[.341+(right-.361)*u,-.300-.146*v,-.724+.009*Math.sin(v*Math.PI*20)]);
+  for(let i=0;i<6;i++)cord(root,brown,[[.341,-.312-i*.021,-.711],[right-.020,-.312-i*.021,-.711]],.002,18,6);
+
   gear(.31,-.625,-.403);push(root,.17,-.321,-.695,.038,.036,'△','hazards','Détresse');
  }else if(second){
   // 2003/169: tall central silver pod, radio high, two circular vents,
@@ -110,12 +141,17 @@ function makePandaCabin19(o){
    round(x,y,-.624,.038,knob,root,.021);lettering(root,txt,x,y,-.606,.052,.026);pin(null,txt,key,x,y,-.595,.081,.081,root)
   }
   push(root,.375,-.325,-.613,.032,.031,'△','hazards','Détresse');
-  gear(.375,-.514,-.595);mold(root,graphite,.797,-.361,-.717,.374,.123,.039,.037)
+  gear(.375,-.514,-.595);mold(root,black,.797,-.361,-.717,.374,.123,.039,.037);
+  mold(root,graphite,.797,-.368,-.693,.332,.092,.019,.027);
+  mold(root,black,.797,-.324,-.678,.093,.017,.007,.006)
  }else if(grande){
   // 2025 La Prima: dual digital display in dark rounded oblong, bamboo
   // coloured wrap, yellow trim and horizontal rectangles beneath display.
   mold(root,ivory,cx,-.31,-.747,W,.20,.074,.042);
   mold(root,blue,.31,-.213,-.73,.865,.183,.072,.077);
+  const bamboo=photo06.ready?photoMaterial06('wood',{color:0xc9a66c,repeatX:2.5,repeatY:1,normal:.16,roughness:.83,env:.14}):tan;
+  mold(root,bamboo,.88,-.308,-.699,.451,.125,.027,.039);
+  for(let i=0;i<6;i++)mold(root,blue,.70+.069*i,-.308,-.681,.0028,.098,.003,.001);
   mold(root,yellow,.31,-.211,-.693,.842,.165,.018,.062);
   mold(root,black,.31,-.211,-.682,.824,.151,.02,.057);
   gauges(0,-.209,-.648,.244,.118);
@@ -132,6 +168,8 @@ function makePandaCabin19(o){
   // factory digital instrument cluster and 7-inch touchscreen.
   mold(root,ivory,cx,-.318,-.746,W,.236,.065,.088);
   mold(root,black,.812,-.316,-.704,.435,.130,.026,.054);
+  mold(root,graphite,.812,-.315,-.688,.399,.106,.017,.043);
+  mold(root,black,.812,-.318,-.678,.372,.080,.009,.033);
   gridSkin(root,black,32,8,(u,v)=>[.603+.416*u,-.325-.065*v,-.715+.065*v]);
   gauges(0,-.211,-.704,.276,.133);
   vent(edge+.084,-.316,-.691,.069,.151);vent(right-.084,-.316,-.691,.069,.151);
@@ -158,7 +196,8 @@ function makePandaCabin19(o){
   mold(p,old?graphite:grande?silver:knob,0,0,0,.136,.043,.022,.010)
  }
  mold(wheel,old?graphite:knob,0,-.009,.028,old?.103:.144,old?.082:.115,.046,old?.016:.049);
- round(0,0,.052,old?.028:.034,old?black:m(0x9c2025,.43,.32),wheel,.009);
+ if(old)mold(wheel,black,0,0,.054,.064,.043,.012,.004);
+ else round(0,0,.052,.034,m(0x9c2025,.43,.32),wheel,.009);
  lettering(wheel,'FIAT',0,0,.059,.055,.024,'#e9e9e9',700);
  pin(null,'Klaxon','horn',0,0,.063,.113,.109,wheel);
  for(const d of [-1,1]){
@@ -171,9 +210,12 @@ function makePandaCabin19(o){
  for(const d of [-1,1]){
   const x=d<0?edge-.018:right+.018;
   mold(root,old?tan:graphite,x,-.449,-.342,.105,.445,1.42,.046);
-  cord(root,black,[[x,-.212,-1.145],[x,.047,-.813],[x,.424,-.27]],old?.025:.043);
-  cord(root,old?tan:graphite,[[x+d*.015,-.206,-1.14],[x+d*.015,.053,-.81],[x+d*.015,.431,-.27]],.025);
+  cord(root,black,[[x,-.212,-1.145],[x,.047,-.813],[x,.424,-.27]],old?.017:.028);
+  cord(root,old?tan:graphite,[[x+d*.015,-.206,-1.14],[x+d*.015,.053,-.81],[x+d*.015,.431,-.27]],.017);
   mold(root,old?brown:textile,x-d*.049,-.356,-.414,.021,.18,.77,.018);
+  for(let i=0;i<19;i++){const z=-.751+i*.035; cord(root,old?tan:black,[[x-d*.064,-.434,z],[x-d*.064,-.434,z+.012]],.0012,2,4);}
+  mold(root,black,x-d*.059,-.439,-.31,.016,.079,.55,.013);
+  mold(root,old?tan:graphite,x-d*.072,-.291,-.45,.027,.064,.39,.015);
   cord(root,old?black:silver,[[x-d*.064,-.302,-.613],[x-d*.079,-.305,-.465],[x-d*.059,-.312,-.401]],.012);
   const window=quadMesh(root,new T.PlaneGeometry(.91,.42),new T.MeshBasicMaterial({color:0xb5cddc,transparent:true,opacity:.08,depthWrite:false,side:T.DoubleSide}),x+d*.015,.005,-.438);
   window.rotation.y=A;windows.push(window);

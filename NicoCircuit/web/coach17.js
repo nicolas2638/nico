@@ -113,7 +113,7 @@ function buildFleet17(car,paint,low=false){
  const soft=type==='roadster',sill=panda==='p80'?.123:panda==='p03'||panda==='p12'?.145:panda?.176:tractor?.33:raised?.202:sport?.113:.148;
  const a=p.front,b=a+p.wb,arch=R+(raised?.061:sport?.031:.039);
  const contour=bodyContour18(car,p,round);
- const cf=panda==='p80'?.082:panda==='pg'?.119:panda?.15:angular?.12:contour.corner;
+ const cf=panda==='p80'?.041:panda==='p03'?.073:panda==='pg'?.080:panda?.117:angular?.12:contour.corner;
  const aerodynamicTesla=car.brand==='Tesla'&&/^Model [Y3SX]/.test(car.name);
  const noseDrop=supercar?.234:porsche&&sport?.186:aerodynamicTesla?.19:sport&&!old?.123:square?.044:.112;
  const frontH=Math.max(.435,H*(scuttle-noseDrop));
@@ -132,7 +132,7 @@ function buildFleet17(car,paint,low=false){
   return Math.max(sculpt,required?required+clearance:0)
  };
  const taper=t=>1-(square?.024:cf*.34)*bump(t/.11)-(square?.018:cf*.215)*bump((1-t)/.103);
- const depth=u=>Math.min((panda==='p80'?.061:.167)+cf*.65,(Math.min(a,L-b)-arch*.84)*.508)*(u*u*.49+u**8*.51);
+ const depth=u=>Math.min((panda==='p80'?.024:panda==='p03'?.057:panda==='pg'?.045:panda?.089:.167)+cf*.65,(Math.min(a,L-b)-arch*.84)*.508)*(u*u*.49+u**8*.51);
  const stepZ=t=>smooth(1-t*L/(a-arch*.88))-smooth(1-(1-t)*L/(L-b-arch*.88));
  const waist=(t,k)=>{
   const blister=shoulders(t);
@@ -141,13 +141,13 @@ function buildFleet17(car,paint,low=false){
  };
  function station(t,u,k,extrude=0){
   const lean=supercar?.104:porsche&&sport?.087:.043;
-  const lip=(1-k)**6*.031+.017*bump((k-.4)/.144)+lean*k**10+(j01&&t<.5?.24*k**2.5:panda&&t<.5?(panda==='p80'?.066:.135)*k**3:0);
+  const lip=(1-k)**6*(panda?.018:.031)+(panda?.009:.017)*bump((k-.4)/.144)+(panda==='p80'?.009:panda==='pg'?.019:lean)*k**10+(j01&&t<.5?.24*k**2.5:panda&&t<.5?(panda==='p80'?.013:panda==='p03'?.057:panda==='pg'?.027:.081)*k**3:0);
   return [u*waist(t,k),mix(sill,belt(t),k),(t-.5)*L+stepZ(t)*(depth(u)+lip-extrude)]
  }
  function flank(t,s,k,out=0){const pt=station(t,s,k);pt[0]+=s*out;return pt}
  function deck(t,u,dy=0){
   const pt=station(t,u,1);
-  const relief=.029*(1-u*u)+(.022+cf*.064)*(1-u**12);
+  const relief=panda==='p80'?(.006*(1-u*u)+.007*(1-u**12)):panda==='pg'?(.011*(1-u*u)+.010*(1-u**12)):panda==='p03'?(.014*(1-u*u)+.017*(1-u**12)):.029*(1-u*u)+(.022+cf*.064)*(1-u**12);
   const shoulder=(.010+(sport?.025:.014)*shoulders(t))*bump((Math.abs(u)-.79)/.164);
   const dent=(supercar||porsche)?.062*bump((t-.151)/.143)*(1-u*u):0;
   // Roll the hood and deck down to the shared end section so that neither
@@ -209,7 +209,7 @@ function buildFleet17(car,paint,low=false){
   }
   if(!low){
    // Rocker return, cut lines on bonnet and boot, flank accent.
-   body.cord('edge',.0028,32,u=>deck(mix(.022,foot+.042,u),s*(.635+.135*u),.001));
+   body.cord('edge',panda?.0016:.0028,32,u=>deck(mix(.022,foot+.042,u),s*(.635+.135*u),.001));
    body.cord('edge',.0034,20,u=>deck(mix(back-.033,.994,u),s*(.702-.058*u),.002));
    body.grid(raised||mini?'rubber':'paint',24,6,(u,v)=>{
     const t=mix(a+arch,b-arch,u)/L;return flank(t,s,v*.159,.006+.035*(1-v)**3)
@@ -218,7 +218,7 @@ function buildFleet17(car,paint,low=false){
     // Wide protective rub strips: original Panda's lower corrugated
     // black panels, and the 169/319 bumper-side mouldings.
     const lo=(a+arch+.014)/L,hi=(b-arch-.014)/L;
-    body.grid('rubber',30,5,(u,v)=>flank(mix(lo,hi,u),s,panda==='p80'?.03+.39*v:panda==='pg'||panda==='p26'?.055+.205*v:.225+.155*v,.008+.005*Math.sin(v*Math.PI)));
+    body.grid('rubber',30,5,(u,v)=>flank(mix(lo,hi,u),s,panda==='p80'?.03+.39*v:panda==='pg'||panda==='p26'?.055+.205*v:panda==='p03'?.34+.083*v:.30+.095*v,.008+.005*Math.sin(v*Math.PI)));
     if(panda==='p80')for(let j=0;j<5;j++)body.cord('edge',.003,30,u=>flank(mix(lo,hi,u),s,.047+j*.052,.015));
     if(panda==='pg'||panda==='p26')for(const ax of [a,b])body.cord('rubber',.014,32,u=>yz((ax+(arch+.031)*Math.cos(u*Math.PI))/L,s,R+(arch+.031)*Math.sin(u*Math.PI),.012));
    }else if(old||square)body.cord('trim',.009,35,u=>flank(mix(.02,.98,u),s,.771,.009));
@@ -243,7 +243,7 @@ function buildFleet17(car,paint,low=false){
  }
  // Canopy loft: sloping end panes meet a curved roof. The top rail and
  // lower glass seal share actual skin coordinates with the window patches.
- const zGlass=(t,u)=>t+(.15*bump((t-foot)/.121)-.115*bump((t-back)/.133))*u*u/L;
+ const zGlass=(t,u)=>t+((panda==='p80'?.047:panda==='pg'?.071:.15)*bump((t-foot)/.121)-(panda==='p80'?.034:panda==='pg'?.062:.115)*bump((t-back)/.133))*u*u/L;
  const rounded=(u,f)=>angular?u:glassRise18(u,f);
  function rise(t){
   if(t<crown)return rounded(sat((t-foot)/(crown-foot)),angular?0:round*.92);
@@ -254,8 +254,9 @@ function buildFleet17(car,paint,low=false){
   const z=zGlass(t,u),rising=rise(t),across=u*(.931+(roofWidth-.931)*rising);
   const line=deck(z,across);
   const slope=Math.min(1,Math.abs((t-(crown+bend)/2)/(bend-crown))*2);
-  const top=H-(angular?0:contour.crownDrop*slope**2+contour.roofArc*u*u+.010*u**8);
-  const shape=photo?Math.max(line[1]-.01,H*photoCurve19(photo.top,t)-contour.roofArc*u*u-.010*u**8):null;
+  const roofArc=panda==='p80'?.011:panda==='pg'?.017:contour.roofArc,roofLip=panda==='p80'?.004:panda==='pg'?.006:.010;
+  const top=H-(angular?0:contour.crownDrop*slope**2+roofArc*u*u+roofLip*u**8);
+  const shape=photo?Math.max(line[1]-.01,H*photoCurve19(photo.top,t)-roofArc*u*u-roofLip*u**8):null;
   const height=photo?mix(mix(line[1]-.01,top,rising),shape,Math.sin(Math.PI*clamp((t-foot)/(back-foot),0,1))**.35):mix(line[1]-.01,top,rising);
   return [u*mix(.913*X*taper(z),roofWidth*X,rising),height,(z-.5)*L]
  }
@@ -296,14 +297,14 @@ function buildFleet17(car,paint,low=false){
     const tSeal=u=>windowSide(mix(foot,back,u),s,.046,.006);
     body.cord(old?'chrome':'trim',.012,44,tSeal);
     const upper=u=>windowSide(mix(foot,back,u),s,.986,.006);
-    body.cord(allGlass||mini?'black':'paint',.024,64,upper,8);
+    body.cord(allGlass||mini?'black':'paint',panda==='p80'?.011:panda?.017:.024,64,upper,8);
     body.cord(old||mini?'chrome':'trim',.005,48,u=>windowSide(mix(cutFront,cutBack,u),s,.931,.019));
     body.cord('edge',.009,64,u=>windowSide(mix(cutFront,cutBack,u),s,.914,.009));
     for(const t of [cutFront,cutBack])body.cord('edge',.009,9,u=>windowSide(t,s,u,.007));
     const pillars=[post];
     if(['wagon','suv','box','van'].includes(type)||panda&&panda!=='p80')pillars.push(mix(post,cutBack,.68));
-    for(const t of pillars)body.grid(old?'trim':'edge',4,7,(u,v)=>windowSide(t+(u-.5)*.084/L+(v-.5)*.009,s,v,.007));
-    if(['wagon','suv','box'].includes(type)&&!allGlass){
+    for(const t of pillars)body.grid(old?'trim':'edge',4,7,(u,v)=>windowSide(t+(u-.5)*(panda==='p80'?.048:panda?.071:.084)/L+(v-.5)*.009,s,v,.007));
+    if(['wagon','suv','box'].includes(type)&&!allGlass&&panda!=='p80'){
      body.cord('trim',.022,24,u=>pane(mix(crown,bend,u),s*.883,.045));
      for(const t of [crown,bend])body.rod('black',.028,pane(t,s*.883,.045),pane(t,s*.883,-.01))
     }
@@ -326,19 +327,19 @@ function buildFleet17(car,paint,low=false){
      if(y>belt(t))return [mix(p0[0],windowSide(start,s,0)[0],sat((y-belt(t))/(windowSide(start,s,0)[1]-belt(t)))),y,p0[2]];
      return p0
     };
-    body.cord('edge',.0035,26,stop);
+    body.cord('edge',panda?.002:.0035,26,stop);
     if(idx&& !tractor){
      const t=start-.045,handlePt=flank(t,s,.85,.009);
      body.volume('edge',handlePt,[.011,.019,.084],.66);
-     body.volume(old?'chrome':car.ev?'trim':'paint',[handlePt[0]+s*.012,handlePt[1]+.003,handlePt[2]],[.015,.014,.078],.5)
+     body.volume(panda==='p80'||panda==='p03'?'rubber':old?'chrome':car.ev?'trim':'paint',[handlePt[0]+s*.012,handlePt[1]+.003,handlePt[2]],[.015,.014,panda==='p80'?.056:.078],panda==='p80'?.23:.5)
     }
    });
    const mirrorT=foot+.069,rootPt=windowSide(mirrorT,s,.092);
-   const stalk=[s*(X+.044),rootPt[1]+.067,rootPt[2]-.028];
-   body.rod('edge',.021,rootPt,stalk,10);
-   body.volume('black',stalk,[.125,.058,.081],.62);
-   body.volume(old?'chrome':sport?'black':'paint',[stalk[0],stalk[1]+.018,stalk[2]-.011],[.126,.05,.077],.66);
-   body.volume('mirror',[stalk[0],stalk[1]+.003,stalk[2]+.066],[.105,.043,.012],.57)
+   const stalk=[s*(X+(panda==='p80'?.031:.044)),rootPt[1]+(panda==='p80'?.044:.067),rootPt[2]-.028];
+   body.rod('edge',panda==='p80'?.014:.021,rootPt,stalk,10);
+   body.volume('black',stalk,panda==='p80'?[.084,.044,.036]:[.125,.058,.081],panda==='p80'?.26:.62);
+   body.volume(panda==='p80'||panda==='p03'?'rubber':old?'chrome':sport?'black':'paint',[stalk[0],stalk[1]+.018,stalk[2]-.011],panda==='p80'?[.085,.037,.034]:[.126,.05,.077],panda==='p80'?.27:.66);
+   body.volume('mirror',[stalk[0],stalk[1]+.003,stalk[2]+(panda==='p80'?.034:.066)],panda==='p80'?[.071,.032,.006]:[.105,.043,.012],panda==='p80'?.22:.57)
   }
  }
  if(!low){
@@ -347,8 +348,8 @@ function buildFleet17(car,paint,low=false){
   for(const s of [-1,1]){
    body.cord('edge',.006,16,u=>pane(mix(foot,crown,.081+u*.049),s*.5+(u-.5)*.77,.008));
    const t=mix(crown,bend,soft?.61:.405),y=belt(t)+.114,z=(t-.5)*L;
-   body.volume('upholstery',[s*.44*X,y,z],[.237,.172,.078],.56,.18);
-   body.volume('upholstery',[s*.44*X,Math.min(H-.141,y+.205),z+.025],[.136,.09,.069],.55,.18)
+   body.volume('upholstery',[s*.44*X,y,z],panda==='p80'?[.205,.139,.043]:[.237,.172,.078],.56,.18);
+   body.volume('upholstery',[s*.44*X,Math.min(H-.141,y+(panda==='p80'?.159:.205)),z+.025],panda==='p80'?[.103,.051,.041]:[.136,.09,.069],.55,.18)
   }
   if(pickup||tractor){
    body.grid('liner',12,12,(u,v)=>deck(mix(back+.014,.96,u),(v*2-1)*.845,.012));

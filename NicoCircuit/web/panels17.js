@@ -50,21 +50,21 @@ class Panels17 {
 }
 
 function finishes17(paint,car,p,low){
- const m={},historic=p.era<1990,fast=car.rank>=3,j01=photoReference19(car)===photoProfiles19.miniJ01;
+ const m={},historic=p.era<1990,fast=car.rank>=3,j01=photoReference19(car)===photoProfiles19.miniJ01,panda=pandaGeneration19(car);
  const finish=(key,color,roughness,metalness=0,alpha=1)=>{
   const opts={color,roughness,metalness,side:T.DoubleSide,envMapIntensity:.91,opacity:alpha,transparent:alpha<1,depthWrite:alpha===1};
-  const mat=!low&&key==='paint'?new T.MeshPhysicalMaterial({...opts,clearcoat:1,clearcoatRoughness:.135}):new T.MeshStandardMaterial(opts);
+  const mat=!low&&key==='paint'?new T.MeshPhysicalMaterial({...opts,clearcoat:panda==='p80'?.54:panda?.83:1,clearcoatRoughness:panda==='p80'?.23:panda?.16:.135}):new T.MeshStandardMaterial(opts);
   mat.name='coach17_'+key;m[key]=mat
  };
- finish('paint',paint,.25,.38);m.paint.userData.paint11=true;
- finish('glass',0x101923,.115,.22,low?1:.73);
+ finish('paint',paint,panda==='p80'?.36:panda?.28:.25,panda==='p80'?.09:panda?.29:.38);m.paint.userData.paint11=true;
+ finish('glass',panda?0x344653:0x101923,panda?.085:.115,panda?.24:.22,low?1:panda==='p80'?.44:panda?.53:.73);
  finish('black',0x0c1015,.23,.22);finish('edge',0x121418,.52,.06);
  finish('chrome',0xd1d7de,.177,.86);finish('trim',historic?0xbfcacf:0x282e36,historic?.22:.32,.66);
  finish('tyre',0x202125,.77);finish('rubber',0x141518,.92);finish('liner',0x080a0c,.97);
  finish('disc',0x77797c,.44,.69);finish('spoke',historic?0xbfc5cd:fast?0x585f67:0x9ca5af,.245,.74);
  finish('brakes',fast?0xc1190f:0x43484d,.34,.33);
  finish('upholstery',historic?0x664a37:0x292d32,.72);finish('mirror',0xb7c1ce,.085,.96);
- finish('optic',0x202935,.13,.67);finish('head',0xbac8d4,.13,.55);finish('running',0xd6e8f4,.14,.38);
+ finish('optic',panda==='p80'||panda==='p03'?0x586371:0x202935,.13,.67);finish('head',0xbac8d4,.13,.55);finish('running',0xd6e8f4,.14,.38);
  finish('ruby',0x57040d,.17,.33);finish('tail',0xb80919,.21,.23);finish('stop',0x8e121a,.2,.26);
  finish('reverseLens',0xb2b8c2,.17,.53);
  for(const side of ['left','right'])finish(side,historic?0xe46713:0x8d8985,.19,.3);
@@ -77,7 +77,7 @@ function finishes17(paint,car,p,low){
 function wheelFit18(car,p,front){
  const name=car.name;
  const panda=pandaGeneration19(car);
- if(panda==='p80')return {track:front?1.254:1.249,width:.150};
+ if(panda==='p80')return {track:front?1.254:1.249,width:.135};
  if(panda==='p03')return {track:front?1.366:1.357,width:.155};
  if(panda==='p12')return {track:front?1.409:1.407,width:.175};
  if(car.brand==='Tesla'&&/^Model Y (2023|Grande Autonomie|Performance)$/.test(name)){
@@ -91,15 +91,17 @@ function wheelFit18(car,p,front){
  if(car.brand==='Nissan'&&name==='Skyline GT-R R34')return {track:front?1.480:1.490,width:.245};
  return null
 }
+// Nominal rim-seat radii: original 135 SR13, 155/80 R13, 175/65 R14, 185/55 R15, 205/50 R17.
+const pandaRims20={p80:[.1651,.135],p03:[.1651,.155],p12:[.1778,.175],p26:[.1905,.185],pg:[.2159,.205]};
 function wheels17(root,car,p,m,low){
  const wheels=[],panda=pandaGeneration19(car),j01=photoReference19(car)===photoProfiles19.miniJ01,r=p.wheel,wide=/super|gt|muscle|coupe|roadster/.test(p.type);
  const suv=/suv|pickup|box|cyber|van|truck/.test(p.type),formula=car.f1;
  const vintage=p.era<1988,dim=p.era<2000;
  const ratio=formula?.66:vintage?.55:dim?.62:suv?.646:wide?.764:.692;
- const bead=r*ratio,axle=p.front-p.l/2;
+ const fit=pandaRims20[panda],bead=fit?fit[0]:r*ratio,axle=p.front-p.l/2;
  for(const front of [true,false]){
   const spec=wheelFit18(car,p,front);
-  const half=spec?spec.width*.5:formula?front?.157:.202:clamp(r*(wide?!front?.432:.37:suv?.354:.327),.076,.164);
+  const half=fit?fit[1]*.5:spec?spec.width*.5:formula?front?.157:.202:clamp(r*(wide?!front?.432:.37:suv?.354:.327),.076,.164);
   const x=half-.008,rotor=bead*(front?.81:.74),z=axle+(front?0:p.wb);
   const spinTemplate=new T.Group(),parts=new Panels17();
   function turn(name,profile,n=low?16:56){
@@ -146,7 +148,25 @@ function wheels17(root,car,p,m,low){
    const classicFive=vintage||p.type==='muscle'||car.brand==='Porsche'||car.brand==='Lamborghini';
    const n=panda==='p80'?8:panda==='pg'?4:panda==='p03'||panda==='p12'?8:j01?6:classicFive||car.brand==='BMW'||car.brand==='Audi'?5:car.brand==='MINI'?8:formula?9:wide?6:suv?7:car.ev?5:8;
    const split=p.era>=2005&&!car.ev&&(car.rank>1||wide)&&p.type!=='muscle';
-   for(let j=0;j<n;j++)for(const branch of (split?[-1,1]:[0])){
+   // Fiat Panda 30 and 169 base trim stamped steel wheels. An authentic
+   // flattened dished rim uses the original circular ventilation holes instead
+   // of the modern race-style spoke pattern on the previous test.
+   if(panda==='p80'||panda==='p03'){
+    const outer=bead*(panda==='p80'?.725:.78);
+    turn('spoke',[[x-.026,0],[x-.025,bead*.28],[x-.030,bead*.42],[x-.017,bead*.68],[x-.009,bead*.845],[x-.001,bead*.95]],56);
+    const holes=panda==='p80'?8:12;
+    for(let i=0;i<holes;i++){
+     const a=TAU*i/holes;
+     const cy=outer*Math.sin(a),cz=outer*Math.cos(a);
+     parts.grid('liner',8,6,(u,v)=>{
+      const b=2*u-1,c=2*v-1,rad=bead*.101,tan=bead*(panda==='p80'?.115:.077);
+      const q=rad*b*Math.sqrt(1-c*c*.5),j=tan*c*Math.sqrt(1-b*b*.5);
+      return [x-.008,cy+Math.sin(a)*q+Math.cos(a)*j,cz+Math.cos(a)*q-Math.sin(a)*j]
+     })
+    }
+    turn('spoke',[[x-.003,0],[x-.003,bead*.18],[x-.008,bead*.26],[x-.018,bead*.30]],40);
+    turn('black',[[x+.001,0],[x+.001,bead*.141],[x-.003,bead*.17]],32)
+   }else for(let j=0;j<n;j++)for(const branch of (split?[-1,1]:[0])){
     const width=panda==='p80'?.31:panda==='pg'?.24:j01?.16:split?.069:car.ev?.253:classicFive?.18:.11;
     const profile=[[-1,-.027],[-1,-.004],[-.83,-.001],[-.65,0],[.68,-.001],[1,-.006],[1,-.027]];
     const point=(u,k)=>{
@@ -159,8 +179,8 @@ function wheels17(root,car,p,m,low){
      const q=point(u,2+v);q[0]+=.0006;return q
     })
    }
-   for(let j=0;j<5;j++){
-    const a=TAU*j/5;
+   for(let j=0,jmax=panda==='p80'||panda==='p03'?4:5;j<jmax;j++){
+    const a=TAU*j/jmax;
     parts.volume('trim',[x-.013,.047*Math.sin(a),.047*Math.cos(a)],[.005,.007,.007],.72,0,8)
    }
   }else{
@@ -179,7 +199,7 @@ function wheels17(root,car,p,m,low){
    spin.scale.x=fixed.scale.x=side;
    hub.position.set(side*(spec?spec.track*.5:p.w*.5-half-(formula?0:.019)),r,z);
    hub.add(spin,fixed);root.add(hub);
-   wheels.push({hub,spin,front,r})
+   wheels.push({hub,spin,front,r,rim:bead,width:half*2})
   }
  }
  return wheels

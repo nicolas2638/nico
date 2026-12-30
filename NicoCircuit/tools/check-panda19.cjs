@@ -14,7 +14,7 @@ const track=buildTrack(ROUTES[0]),get=k=>cars.find(c=>c.key===k),entries=[
 for(const [key,gen,cotes] of entries){
  const c=get(key),p=profile17(c);assert.equal(pandaGeneration19(c),gen);assert.deepEqual([...c.size,chassis(c).wheelbase],cotes);assert.deepEqual([p.l,p.w,p.h,p.wb],cotes);
  for(const low of [false,true]){
-  const body=buildCar(c,'#eece83',low);assert(body.userData.photoRef19);const w=body.userData.wheels11;assert.equal(w.length,4);assert(Math.abs(Math.max(...w.map(k=>k.hub.position.z))-Math.min(...w.map(k=>k.hub.position.z))-p.wb)<1e-6);
+  const body=buildCar(c,'#eece83',low);assert(body.userData.photoRef19);const w=body.userData.wheels11;assert.equal(w.length,4);const rim=[.1651,.1651,.1778,.1905,.2159][entries.findIndex(e=>e[1]===gen)];const width=[.135,.155,.175,.185,.205][entries.findIndex(e=>e[1]===gen)];assert(w.every(k=>Math.abs(k.rim-rim)<1e-8&&Math.abs(k.width-width)<1e-8),key+' nominal wheel rim and width');assert(Math.abs(Math.max(...w.map(k=>k.hub.position.z))-Math.min(...w.map(k=>k.hub.position.z))-p.wb)<1e-6);
   body.userData.update(.4,5,.016,0,{lamp:1});assert(w.every(k=>k.spin.rotation.x<0));
   body.traverse(o=>{if(o.isMesh)for(const a of Object.values(o.geometry.attributes))assert(a.array.every(Number.isFinite),key+' '+o.name)});dispose(body)
  }

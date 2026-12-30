@@ -29,7 +29,7 @@ for(const c of cars){
  assert(Math.abs(archEnvelope18(p.front,p.front,r,arch)-r-arch)<1e-8);
  assert.equal(archEnvelope18(p.front+arch+.01,p.front,r,arch),0);
  for(const front of [true,false]){
-  const spec=wheelFit18(c,p,front);if(spec){verifiedWheels++;assert(spec.track>1&&spec.track<p.w&&spec.width>(c.brand==='Fiat'&&c.name.startsWith('Panda')?.14:.17)&&spec.width<.30)}
+  const spec=wheelFit18(c,p,front);if(spec){verifiedWheels++;assert(spec.track>1&&spec.track<p.w&&spec.width>(c.brand==='Fiat'&&c.name.startsWith('Panda')?.13:.17)&&spec.width<.30)}
  }
 }
 assert.equal(roads+special,840);

@@ -1,4 +1,4 @@
-name: Nico Circuit 1.5.4 TEST
+name: Nico Circuit 1.5.5 TEST
 on:
   push:
     branches: [nico-circuit-0-1-test]
@@ -78,7 +78,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/verify-shapes18.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/verify-photo19.cjs
+          node tools/verify-photo20.cjs
       - name: Ouvrir le jeu dans le moteur WebView2 de Windows
         if: always()
         run: ./windows/check.ps1
