@@ -3,7 +3,7 @@ function makeCabin23(o){
  const {scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill}=o;
  const Y=car.brand==='Tesla',S=car.plaid16,rand=randomStream(357),callbacks=[],lightButtons=[],doors=[],switches=[],mirrorHinges=[];
  const noir=coat(0x0b0e13,0x141519,16),satin=coat(0x888d94,0x939998,68),alum=coat(0xd0d5da,0xe3e8ec,93);
- const soft=coat(0x2b2e31,0x22262a,19),blue=coat(0x436684,0x292f33,32),haze=coat(0x84a8c4,0x2d353b,28),deep=coat(0x1d2c3a,0x22262a,19);
+ const soft=coat(0x2b2e31,0x22262a,19),blue=coat(0x34383b,0x292f33,21),haze=coat(0x626568,0x2d353b,25),deep=coat(0x202327,0x22262a,19);
  const rubber=coat(0x101419,0x121414,10),piano=coat(0x0c1118,0x52596c,61),pale=coat(0x999995,0x262727,8);
  const red=solid(0xec4e38),lamp=solid(0xf5ebca);
  function group(parent,x,y,z,ry=0,rx=0,rz=0){
@@ -35,7 +35,7 @@ function makeCabin23(o){
   m.bumpMap=a.texture;m.bumpScale=.0007;
   return m
  }
- const grain=cloth('#191d22',.14),grip=cloth('#15181a',.19),inner=cloth(Y?'#27292b':'#253444',.13,true);
+ const grain=cloth('#191d22',.14),grip=cloth('#15181a',.19),inner=cloth(Y?'#27292b':'#292b2d',.13,true);
  function stripWood(){
   if(typeof photo06!=='undefined'&&photo06.ready)return photoMaterial06('wood',{color:0xeed4b7,repeatX:1,repeatY:.13,normal:.32,roughness:.84,env:.22,physical:true});
   const {texture,ctx:g}=sheet(1536,180);
@@ -124,7 +124,7 @@ function makeCabin23(o){
   const handle=group(door,-d*.074,Y?-.31:-.264,Y?.446:.422,-d*A,-.134);
   if(!Y){
    quadMesh(handle,new T.SphereGeometry(.019,18,14),haze,-.185,-.018,.006);tube(handle,haze,[[-.185,-.018,.006],[-.086,-.043,.005],[.009,-.015,.026],[.041,.03,.021],[.079,.041,.002]],.019);
-   tube(handle,alum,[[-.141,-.031,.017],[-.066,-.03,.026],[.003,.003,.042],[.021,.034,.032]],.008);
+   tube(handle,alum,[[-.141,-.031,.017],[-.066,-.03,.026],[.003,.003,.042],[.021,.034,.032]],.0048);
    round(.139,.021,.005,.054,rubber,handle,.009);ring(handle,satin,.139,.021,.015,.05,.002);
    for(let j=1;j<8;j++)ring(handle,deep,.139,.021,.013,.0057*j,.00125)
   }else{
@@ -272,21 +272,31 @@ function makeCabin23(o){
   for(const x of [-.351,.201,.652,1.007]){
    const vent=group(scene,x,-.205+(x<0?-.024:0),sz(x)+.087,-.066,-.12);
    round(0,0,0,.059,metal,vent,.026);round(0,0,.012,.054,rubber,vent,.023);
-   ring(vent,alum,0,0,.026,.052,.002);
-   ring(vent,coat(0xa84638),0,0,.027,.0495,.0019);
+   ring(vent,satin,0,0,.026,.052,.0015);
+   ring(vent,rubber,0,0,.027,.0495,.0021);
    const turn=turbine15(vent);
+   turn.traverse(o=>{if(o.isMesh){o.material.color.setHex(0x292d30);o.material.metalness=.22;o.material.roughness=.53}});
+   for(let j=1;j<=4;j++)ring(vent,soft,0,0,.034,.013+.008*j,.00125);
    round(0,0,.029,.014,satin,vent,.014);round(0,0,.036,.01,noir,vent,.006);
    tag(vent,'ventDir','Direction de l’air',0,0,.042,.112,.112);if(turn)callbacks.push(c=>turn.rotation.z=c.airFlow*.67)
   }
   const center=group(scene,.406,-.321,-.74,0,-.129);
-  molded(center,haze,0,0,-.024,.411,.22,.076,.068);
-  molded(center,deep,0,-.025,.018,.266,.059,.02,.014);
-  molded(center,noir,0,-.03,.028,.251,.041,.012,.012);
+  // Photo brochure: suspended center console, satin trim around the
+  // open shelf immediately below the screen; the shelf is a geometry cavity.
+  molded(center,deep,0,.062,-.035,.411,.093,.069,.041);
+  for(const d of [-1,1]){
+   tube(center,soft,[[d*.191,.075,-.026],[d*.186,.027,-.004],[d*.153,-.031,.031],[d*.137,-.074,.042]],.024,28,12);
+   tube(center,satin,[[d*.176,.053,.012],[d*.16,.004,.033],[d*.141,-.053,.047]],.0048,22,9);
+  }
+  molded(center,noir,0,-.031,.003,.266,.052,.037,.014);
+  molded(center,haze,0,-.061,.027,.281,.024,.054,.012);
+  molded(center,rubber,0,-.048,.025,.253,.010,.041,.007);
   const start=group(scene,.211,-.301,-.701,-.09,-.22);
   round(0,0,0,.024,alum,start,.024);round(0,0,.013,.021,noir,start,.012);
   graphic(start,'START',0,0,.02,.039,.019);tag(start,'power','Contact',0,0,.024,.051,.051);
   const row=group(scene,.409,-.405,-.662,0,-.179);
-  molded(row,deep,0,0,-.027,.371,.086,.063,.029);
+  molded(row,deep,0,0,-.027,.371,.081,.058,.027);
+  for(const d of [-1,1])tube(row,satin,[[d*.173,.034,-.01],[d*.183,0,.009],[d*.171,-.034,-.01]],.0033,16,7);
   const gear=roller(row,alum,-.136,0,.004,.067,.029);
   for(let i=0;i<3;i++){const m=.018*(1-i);graphic(row,'RND'[i],-.136,m,.035,.031,.017,'#152438');tag(row,['reverse','neutral','drive'][i],['Reculer','Neutre','Avancer'][i],-.136,m,.039,.067,.018)}
   const barKeys=[['driveMode','Mode de conduite','MODE'],['snow','Neige','ICE'],['regen','Récupération','(K)'],['hazards','Détresse','!'],['autoAir','Climatisation automatique','AUTO'],['air','Climatisation','vent'],['demist','Désembuage','MAX']];

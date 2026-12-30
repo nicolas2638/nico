@@ -9,7 +9,7 @@ function createControls(car){
  return {gear:'D',parking:false,on:true,ind:0,indicatorTime:0,driveMode:1,regen:1,
    lamp:0,rain:false,wiper:0,phase:0,temp:21,air:true,fan:2,fog:0,demist:false,
    cruise:false,target:80,volume:65,silent:false,tablet:0,rotated:false,rotateAngle:0,
-   elapsed:0,pulse:0,beep:0,light:false,wear:0,airTemp:21,mirror:true,showHints:false,...setup23(car)}
+   elapsed:0,pulse:0,beep:0,light:false,wear:0,airTemp:21,mirror:true,showHints:false,...(pandaGeneration19(car)?{pandaWindows:[0,0],pandaWindowTarget:[0,0],pandaRadio:101.5}:{}),...setup23(car)}
 }
 function selectDrive(sim,gear){
  const s=sim.control;
@@ -24,6 +24,10 @@ function act(sim,key){
  const extra=command07(sim,key);if(extra!==null)return extra;
  const s=sim.control,car=sim.car,stationary=Math.abs(sim.v)<.4;
  if(s.model){const message=control23(sim,key);if(message!==null)return message}
+ if(s.pandaWindows){
+  if(key==='win0'||key==='win1'){const i=key==='win0'?0:1;s.pandaWindowTarget[i]=1-s.pandaWindowTarget[i];return (i===0?'Vitre gauche':'Vitre droite')+(s.pandaWindowTarget[i]?' abaissée':' relevée')}
+  if(/^pandaRadio[1-6]$/.test(key)){s.pandaRadio=[91.7,94.3,96.2,101.5,104.1,106.8][Number(key.at(-1))-1];return 'Radio simulée · '+s.pandaRadio.toFixed(1)+' FM'}
+ }
  const sign=(positive)=>key===positive?1:-1;
  switch(key){
   case 'power':
@@ -90,6 +94,7 @@ function stepAccessories(sim,dt){
  c.pulse=c.ind!==0&&c.indicatorTime%.81<.405;
  if(Math.abs(c.ind)===1&&c.indicatorTime>7.23&&Math.abs(sim.turn)<.2)c.ind=0;
  if(c.model){tick23(sim,dt);c.rotateAngle=ease(c.rotateAngle,c.rotated?1:0,8,dt);return}
+ if(c.pandaWindows)for(let i=0;i<2;i++)c.pandaWindows[i]=ease(c.pandaWindows[i],c.pandaWindowTarget[i],4,dt);
  c.phase=mod(c.phase+dt*[0,.29,.71,1.31][c.wiper],1);
  c.rotateAngle=ease(c.rotateAngle,c.rotated?1:0,8,dt);
  c.airTemp=ease(c.airTemp,c.air?c.temp:c.rain?15:29,.03+.042*c.fan,dt);

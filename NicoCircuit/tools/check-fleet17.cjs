@@ -15,8 +15,8 @@ photo06.ready=true;
 
 // Existing saves refer to the index in the garage and the lap table uses IDs.
 // These two values are from 1.5.1, in the original order.
-assert.equal(cars.length,837);assert.equal(ROUTES.length,40);
-assert.equal(seedFor(cars.map(c=>c.key).join('\n')),3437463378);
+assert.equal(cars.length,840);assert.equal(ROUTES.length,40);
+assert.equal(seedFor(cars.slice(0,837).map(c=>c.key).join('\n')),3437463378);
 assert.equal(seedFor(ROUTES.map(r=>r.id).join('\n')),3603889384);
 assert.equal(new Set(cars.map(c=>c.id)).size,cars.length);
 assert.equal(bodies17.size,cars.length);

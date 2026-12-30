@@ -2,14 +2,16 @@
 // The compressed file has a length-prefixed JSON header, then each part's
 // interleaved positions/normals (signed 16-bit) and triangle indices (unsigned).
 function buildDolphin15(car,paint){
- return buildCoach15(car,paint,'dolphin15',{
+ const root=buildCoach15(car,paint,'dolphin15',{
   wheel(side,front,radius){
    const hub=new T.Group(),spin=new T.Group();
    spin.scale.x=side;hub.add(spin);tireSide09(spin,1,.101,radius,car.brand);
    return {hub,spin,front}
   },
+  materials:{paint:[paint,.32,.23]},
   trim:letterDolphin15
- })
+ });
+ refitDolphin19(root);return root
 }
 
 // The body, glazing and lamps use the same material names on both Blender

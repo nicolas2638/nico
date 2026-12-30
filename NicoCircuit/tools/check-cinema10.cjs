@@ -5,7 +5,7 @@ const document={createElement:()=>({getContext:()=>new Proxy({
 const source=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0];
 eval(source+`
 const assert=require('node:assert/strict');
-assert.equal(cars.length,837);assert.equal(cars[789].film,'charger');assert.equal(cars[790].film,'skyline');assert.equal(cars[27].key,'BYD Dolphin 2023');
+assert.equal(cars.length,840);assert.equal(cars[789].film,'charger');assert.equal(cars[790].film,'skyline');assert.equal(cars[27].key,'BYD Dolphin 2023');
 for(const [key,data] of Object.entries(PHOTO06_ASSETS))if(key.endsWith('.jpg')||key.endsWith('.webp'))photo06.images.set(key,{width:512,height:512});
 photo06.ready=true;const spa=buildTrack(ROUTES[0]),geo=spaGeo10(spa);
 assert(geo?.texture);assert(geo.uv(0,0).every(v=>v>0&&v<1));assert(geo.uv(100,0)[0]>geo.uv(0,0)[0]);assert(geo.uv(0,100)[1]<geo.uv(0,0)[1]);

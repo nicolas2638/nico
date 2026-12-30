@@ -42,7 +42,11 @@ function dashMesh15(parent,kind){
   g.setAttribute('color',new T.BufferAttribute(rgb,3,true));
   g.setIndex(new T.BufferAttribute(new Uint16Array(bytes.buffer,bytes.byteOffset+pos,ni),1));
   pos+=ni*2;
-  if(!mats.has(key))mats.set(key,dashSurface15(key));
+  if(!mats.has(key)){
+   const mat=dashSurface15(key);
+   if(kind==='d'&&['marine','mist','pillarD'].includes(key)){mat.color.setHex(key==='mist'?0x77797a:key==='marine'?0x26292d:0x393c40);mat.roughness=.82}
+   mats.set(key,mat)
+  }
   const mesh=quadMesh(parent,g,mats.get(key));
   mesh.name='dash15-'+kind+'-'+key;mesh.userData.dash15=kind
  }

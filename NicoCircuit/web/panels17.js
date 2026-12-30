@@ -50,7 +50,7 @@ class Panels17 {
 }
 
 function finishes17(paint,car,p,low){
- const m={},historic=p.era<1990,fast=car.rank>=3;
+ const m={},historic=p.era<1990,fast=car.rank>=3,j01=photoReference19(car)===photoProfiles19.miniJ01;
  const finish=(key,color,roughness,metalness=0,alpha=1)=>{
   const opts={color,roughness,metalness,side:T.DoubleSide,envMapIntensity:.91,opacity:alpha,transparent:alpha<1,depthWrite:alpha===1};
   const mat=!low&&key==='paint'?new T.MeshPhysicalMaterial({...opts,clearcoat:1,clearcoatRoughness:.135}):new T.MeshStandardMaterial(opts);
@@ -76,6 +76,10 @@ function finishes17(paint,car,p,low){
 // their own meshes and estimates. This affects drawing, never physics.
 function wheelFit18(car,p,front){
  const name=car.name;
+ const panda=pandaGeneration19(car);
+ if(panda==='p80')return {track:front?1.254:1.249,width:.150};
+ if(panda==='p03')return {track:front?1.366:1.357,width:.155};
+ if(panda==='p12')return {track:front?1.409:1.407,width:.175};
  if(car.brand==='Tesla'&&/^Model Y (2023|Grande Autonomie|Performance)$/.test(name)){
   return name==='Model Y Performance'?{track:front?1.646:1.630,width:front?.255:.275}:{track:1.636,width:.255}
  }
@@ -88,7 +92,7 @@ function wheelFit18(car,p,front){
  return null
 }
 function wheels17(root,car,p,m,low){
- const wheels=[],r=p.wheel,wide=/super|gt|muscle|coupe|roadster/.test(p.type);
+ const wheels=[],panda=pandaGeneration19(car),j01=photoReference19(car)===photoProfiles19.miniJ01,r=p.wheel,wide=/super|gt|muscle|coupe|roadster/.test(p.type);
  const suv=/suv|pickup|box|cyber|van|truck/.test(p.type),formula=car.f1;
  const vintage=p.era<1988,dim=p.era<2000;
  const ratio=formula?.66:vintage?.55:dim?.62:suv?.646:wide?.764:.692;
@@ -140,10 +144,10 @@ function wheels17(root,car,p,m,low){
    turn('black',[[x-.009,.001],[x-.01,.028],[x-.015,.031]],32);
    turn('chrome',[[x-.011,.026],[x-.01,.027],[x-.013,.029]],32);
    const classicFive=vintage||p.type==='muscle'||car.brand==='Porsche'||car.brand==='Lamborghini';
-   const n=classicFive||car.brand==='BMW'||car.brand==='Audi'?5:car.brand==='MINI'?8:formula?9:wide?6:suv?7:car.ev?5:8;
+   const n=panda==='p80'?8:panda==='pg'?4:panda==='p03'||panda==='p12'?8:j01?6:classicFive||car.brand==='BMW'||car.brand==='Audi'?5:car.brand==='MINI'?8:formula?9:wide?6:suv?7:car.ev?5:8;
    const split=p.era>=2005&&!car.ev&&(car.rank>1||wide)&&p.type!=='muscle';
    for(let j=0;j<n;j++)for(const branch of (split?[-1,1]:[0])){
-    const width=split?.069:car.ev?.253:classicFive?.18:.11;
+    const width=panda==='p80'?.31:panda==='pg'?.24:j01?.16:split?.069:car.ev?.253:classicFive?.18:.11;
     const profile=[[-1,-.027],[-1,-.004],[-.83,-.001],[-.65,0],[.68,-.001],[1,-.006],[1,-.027]];
     const point=(u,k)=>{
      const [d,b]=profile[k],radius=bead*(.27+.705*u);
@@ -151,7 +155,7 @@ function wheels17(root,car,p,m,low){
      return [x-.021*(1-u)**1.5+b,radius*Math.sin(a),radius*Math.cos(a)]
     };
     parts.grid('spoke',7,profile.length-1,(u,v,i,k)=>point(u,k));
-    if(!vintage&&!formula)parts.grid('chrome',7,1,(u,v)=>{
+    if(!vintage&&!formula)parts.grid(j01?'trim':'chrome',7,1,(u,v)=>{
      const q=point(u,2+v);q[0]+=.0006;return q
     })
    }

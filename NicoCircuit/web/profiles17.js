@@ -423,8 +423,11 @@ const bodies17=(()=>{
  body('Fiat 500 C', 'mini', 3.57, 1.63, 1.49, 2.30, 0.73, 0.30, 2, 2015, 'oval', 'round', 'vertical');
  body('Fiat 500X', 'suv', 4.27, 1.80, 1.60, 2.57, 0.89, 0.34, 4, 2019, 'oval', 'round', 'rect');
  body('Fiat 500L', 'van', 4.25, 1.78, 1.67, 2.61, 0.88, 0.33, 4, 2015, 'oval', 'round', 'vertical');
- body('Fiat Panda', 'hatch', 3.65, 1.64, 1.55, 2.30, 0.73, 0.29, 4, 2018, 'bar', 'rect', 'vertical');
- body('Fiat Grande Panda', 'hatch', 4.00, 1.76, 1.57, 2.54, 0.81, 0.32, 4, 2025, 'bar', 'rect', 'rect');
+ body('Fiat Panda', 'hatch', 3.653, 1.643, 1.551, 2.300, 0.747, 0.29155, 4, 2018, 'bar', 'rect', 'vertical');
+ body('Fiat Grande Panda', 'box', 3.999, 1.760, 1.573, 2.540, 0.77, 0.32, 4, 2025, 'bar', 'rect', 'vertical');
+ body('Fiat Panda 30 1980', 'box', 3.380, 1.460, 1.445, 2.160, 0.58, 0.27, 2, 1980, 'bar', 'rect', 'vertical');
+ body('Fiat Panda 2003', 'hatch', 3.538, 1.578, 1.540, 2.299, 0.713, 0.2891, 4, 2003, 'bar', 'rect', 'vertical');
+ body('Fiat Pandina Cross 2026', 'hatch', 3.705, 1.662, 1.605, 2.300, 0.78, 0.30, 4, 2026, 'bar', 'rect', 'vertical');
  body('Fiat Punto', 'hatch', 4.07, 1.69, 1.49, 2.51, 0.85, 0.31, 4, 2011, 'oval', 'swept', 'vertical');
  body('Fiat Uno', 'mini', 3.64, 1.56, 1.43, 2.36, 0.74, 0.27, 4, 1990, 'bar', 'rect', 'rect');
  body('Fiat Tipo', 'hatch', 4.37, 1.79, 1.50, 2.64, 0.89, 0.32, 4, 2019, 'bar', 'swept', 'split');

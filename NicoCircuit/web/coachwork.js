@@ -11,6 +11,7 @@ function cabinType(c){
   return 'tesla'
  }
  if(b==='BYD')return /Dolphin|Seagull|Atto 1/.test(n)?'dolphin':/Atto|Yuan/.test(n)?'atto':'ocean';
+ if(b==='Fiat'&&pandaGeneration19(c))return 'panda19';
  if(b==='MINI')return /Classic/.test(n)?'retro':'mini';
  if(/2CV|Coccinelle|500 C|Panda$|F40|F50|Testarossa|Countach|Miura|Saxo|205 |R32|R34|E30|E46|GT40|Manta|4L$|Escort|Stratos|911 Carrera 73|MGB|250 GTO|EB110|131 Abarth|Civic Type R EK|22B/.test(n))return 'retro';
  if(b==='Porsche')return 'stuttgart';
@@ -23,7 +24,7 @@ function cabinType(c){
  if(['Y','U','W'].includes(c.shape))return 'touring';
  return 'road'
 }
-const cockpitTitles={charger10:'Muscle car cinéma',skyline10:'R34 cinéma · volant à droite',formula:'Monoplace',cyber:'Volant rectangulaire',plaid:'Double affichage',highland:'Bandeau lumineux',tesla:'Écran central',dolphin:'Dolphin',atto:'Aérateurs sportifs',ocean:'Ocean',mini:'Écran circulaire',retro:'Cadrans classiques',stuttgart:'Cinq cadrans',curved:'Dalle panoramique',luxury:'Console verticale',super:'Supercar',truck:'Tout-terrain',digital:'Numérique',sport:'Sport',touring:'Grand tourisme',road:'Route'};
+const cockpitTitles={panda19:'Habitacle Panda de la génération',charger10:'Muscle car cinéma',skyline10:'R34 cinéma · volant à droite',formula:'Monoplace',cyber:'Volant rectangulaire',plaid:'Double affichage',highland:'Bandeau lumineux',tesla:'Écran central',dolphin:'Dolphin',atto:'Aérateurs sportifs',ocean:'Ocean',mini:'Écran circulaire',retro:'Cadrans classiques',stuttgart:'Cinq cadrans',curved:'Dalle panoramique',luxury:'Console verticale',super:'Supercar',truck:'Tout-terrain',digital:'Numérique',sport:'Sport',touring:'Grand tourisme',road:'Route'};
 function bodyStyle(c){
  const type=cabinType(c),mini=c.brand==='MINI',dolphin=type==='dolphin',sport=c.shape==='R',truck=c.shape==='T',sedan=c.shape==='S',tesla=c.brand==='Tesla',suv='UY'.includes(c.shape);
  const aero=tesla&&!truck&&!sport,compact='MC'.includes(c.shape);

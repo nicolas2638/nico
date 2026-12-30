@@ -140,5 +140,6 @@ function importCar11(car,paint){
   for(const m of head){m.emissive.setHex(ctrl?.lamp?0xeaf5ff:0);m.emissiveIntensity=ctrl?.lamp?1.35:0}
  };
  if(car.sourceBase12)fitExterior15(root,car,paint);
+ if(car.mesh11==='model-y-2021')refitTesla19(root,car);
  return root
 }

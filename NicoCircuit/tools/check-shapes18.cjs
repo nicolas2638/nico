@@ -8,8 +8,8 @@ const document={createElement:()=>({getContext:()=>new Proxy({
 const game=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0];
 const api=new Function('THREE','document',game+'\nreturn {cars,ROUTES,seedFor,profile17,bodyProfile17,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}')(THREE,document);
 const {cars,ROUTES,seedFor,profile17,bodyProfile17,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}=api;
-assert.equal(cars.length,837);assert.equal(ROUTES.length,40);
-assert.equal(seedFor(cars.map(c=>c.key).join('\n')),3437463378);
+assert.equal(cars.length,840);assert.equal(ROUTES.length,40);
+assert.equal(seedFor(cars.slice(0,837).map(c=>c.key).join('\n')),3437463378);
 let roads=0,special=0,verifiedWheels=0;
 for(const c of cars){
  const p=profile17(c);assert(p);
@@ -29,10 +29,10 @@ for(const c of cars){
  assert(Math.abs(archEnvelope18(p.front,p.front,r,arch)-r-arch)<1e-8);
  assert.equal(archEnvelope18(p.front+arch+.01,p.front,r,arch),0);
  for(const front of [true,false]){
-  const spec=wheelFit18(c,p,front);if(spec){verifiedWheels++;assert(spec.track>1&&spec.track<p.w&&spec.width>.17&&spec.width<.30)}
+  const spec=wheelFit18(c,p,front);if(spec){verifiedWheels++;assert(spec.track>1&&spec.track<p.w&&spec.width>(c.brand==='Fiat'&&c.name.startsWith('Panda')?.14:.17)&&spec.width<.30)}
  }
 }
-assert.equal(roads+special,837);
+assert.equal(roads+special,840);
 const get=key=>cars.find(c=>c.key===key);
 for(const [key,expected] of [
  ['Tesla Model Y 2023',[4.751,1.921,1.624,2.890,.875]],

@@ -1,4 +1,4 @@
-name: Nico Circuit 1.5.3 TEST
+name: Nico Circuit 1.5.4 TEST
 on:
   push:
     branches: [nico-circuit-0-1-test]
@@ -27,7 +27,7 @@ jobs:
           if-no-files-found: error
   windows:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -70,9 +70,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/check-shapes18.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/check-panda19.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/check-photo19.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/verify.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/verify-shapes18.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-photo19.cjs
       - name: Ouvrir le jeu dans le moteur WebView2 de Windows
         if: always()
         run: ./windows/check.ps1

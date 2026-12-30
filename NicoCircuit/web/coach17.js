@@ -21,6 +21,8 @@ const sections17={
 };
 function bodyProfile17(car,p){
  const {type}=p,name=car.name;
+ const photo=photoReference19(car);
+ if(photo)return photo.rail.slice();
  let a=sections17[type].slice();
  if(car.brand==='Porsche'&&/911|959/.test(name))a=[.296,.475,.552,.873,.613,.568,.724,.411];
  if(car.brand==='Chevrolet'&&/^Camaro/.test(name))a=[.313,.455,.655,.809,.676,.714,.749,.152];
@@ -98,18 +100,20 @@ function bodyContour18(car,p,round){
 function buildFleet17(car,paint,low=false){
  const p=profile17(car),root=new T.Group(),m=finishes17(paint,car,p,low),body=new Panels17();
  root.name=car.key;
+ if(photoReference19(car))root.userData.photoRef19=photoReference19(car).src;
  if(p.type==="truck"||p.type==="cyber")return truck17(root,body,car,p,m,low);
  if(car.f1)return formula17(root,body,car,p,m,low);
  const {type,l:L,h:H,era}=p,X=p.w/2,R=p.wheel;
  const [foot,crown,bend,back,scuttle,boot,roofWidth,round]=bodyProfile17(car,p);
  const old=era<1990,angular=type==='cyber',pickup=type==='pickup',tractor=type==='truck';
+ const photo=photoReference19(car),j01=photo===photoProfiles19.miniJ01,panda=pandaGeneration19(car);
  const mini=car.brand==='MINI',porsche=car.brand==='Porsche', bugatti=car.brand==='Bugatti';
  const sport=['super','gt','roadster','coupe','muscle'].includes(type),supercar=type==='super';
  const square=['box','van','truck','pickup'].includes(type),raised=square||type==='suv'||angular;
- const soft=type==='roadster',sill=tractor?.33:raised?.202:sport?.113:.148;
+ const soft=type==='roadster',sill=panda==='p80'?.123:panda==='p03'||panda==='p12'?.145:panda?.176:tractor?.33:raised?.202:sport?.113:.148;
  const a=p.front,b=a+p.wb,arch=R+(raised?.061:sport?.031:.039);
  const contour=bodyContour18(car,p,round);
- const cf=angular?.12:contour.corner;
+ const cf=panda==='p80'?.082:panda==='pg'?.119:panda?.15:angular?.12:contour.corner;
  const aerodynamicTesla=car.brand==='Tesla'&&/^Model [Y3SX]/.test(car.name);
  const noseDrop=supercar?.234:porsche&&sport?.186:aerodynamicTesla?.19:sport&&!old?.123:square?.044:.112;
  const frontH=Math.max(.435,H*(scuttle-noseDrop));
@@ -122,22 +126,22 @@ function buildFleet17(car,paint,low=false){
   const flow=mix(mix(frontH,middle,1-(1-sat(t/foot))**2),rearH,smooth((t-back)/(1-back)));
   // Clearance follows the actual circular opening, including both returns.
   // Never inflate an entire fender to satisfy the height at a single point.
-  const sculpt=flow+contour.shoulder*shoulders(t)-.009*bump((t-.53)/.155);
+  const sculpt=(photo?H*photoCurve19(photo.belt,t):flow)+contour.shoulder*shoulders(t)-.009*bump((t-.53)/.155);
   const z=t*L,clearance=raised?.050:.028,outerArch=arch+(raised||mini?.046:.022);
   const required=Math.max(archEnvelope18(z,a,R,outerArch),archEnvelope18(z,b,R,outerArch));
   return Math.max(sculpt,required?required+clearance:0)
  };
  const taper=t=>1-(square?.024:cf*.34)*bump(t/.11)-(square?.018:cf*.215)*bump((1-t)/.103);
- const depth=u=>Math.min(.167+cf*.65,(Math.min(a,L-b)-arch*.84)*.508)*(u*u*.49+u**8*.51);
+ const depth=u=>Math.min((panda==='p80'?.061:.167)+cf*.65,(Math.min(a,L-b)-arch*.84)*.508)*(u*u*.49+u**8*.51);
  const stepZ=t=>smooth(1-t*L/(a-arch*.88))-smooth(1-(1-t)*L/(L-b-arch*.88));
  const waist=(t,k)=>{
   const blister=shoulders(t);
-  const x=1-(sport?.055:.031)*(1-blister)-.046*(1-k)**4-.032*k**12-.024*bump((k-.38)/.202)+.011*bump((k-.82)/.058)-.008*bump((k-.168)/.079);
+  const x=1-(j01?.026:sport?.055:.031)*(1-blister)-.046*(1-k)**4-.032*k**12-.024*bump((k-.38)/.202)+.011*bump((k-.82)/.058)-.008*bump((k-.168)/.079);
   return X*taper(t)*x
  };
  function station(t,u,k,extrude=0){
   const lean=supercar?.104:porsche&&sport?.087:.043;
-  const lip=(1-k)**6*.031+.017*bump((k-.4)/.144)+lean*k**10;
+  const lip=(1-k)**6*.031+.017*bump((k-.4)/.144)+lean*k**10+(j01&&t<.5?.24*k**2.5:panda&&t<.5?(panda==='p80'?.066:.135)*k**3:0);
   return [u*waist(t,k),mix(sill,belt(t),k),(t-.5)*L+stepZ(t)*(depth(u)+lip-extrude)]
  }
  function flank(t,s,k,out=0){const pt=station(t,s,k);pt[0]+=s*out;return pt}
@@ -210,7 +214,14 @@ function buildFleet17(car,paint,low=false){
    body.grid(raised||mini?'rubber':'paint',24,6,(u,v)=>{
     const t=mix(a+arch,b-arch,u)/L;return flank(t,s,v*.159,.006+.035*(1-v)**3)
    });
-   if(old||square)body.cord('trim',.009,35,u=>flank(mix(.02,.98,u),s,.771,.009));
+   if(panda){
+    // Wide protective rub strips: original Panda's lower corrugated
+    // black panels, and the 169/319 bumper-side mouldings.
+    const lo=(a+arch+.014)/L,hi=(b-arch-.014)/L;
+    body.grid('rubber',30,5,(u,v)=>flank(mix(lo,hi,u),s,panda==='p80'?.03+.39*v:panda==='pg'||panda==='p26'?.055+.205*v:.225+.155*v,.008+.005*Math.sin(v*Math.PI)));
+    if(panda==='p80')for(let j=0;j<5;j++)body.cord('edge',.003,30,u=>flank(mix(lo,hi,u),s,.047+j*.052,.015));
+    if(panda==='pg'||panda==='p26')for(const ax of [a,b])body.cord('rubber',.014,32,u=>yz((ax+(arch+.031)*Math.cos(u*Math.PI))/L,s,R+(arch+.031)*Math.sin(u*Math.PI),.012));
+   }else if(old||square)body.cord('trim',.009,35,u=>flank(mix(.02,.98,u),s,.771,.009));
    if(type==='muscle'||supercar){
     body.grid('trim',24,3,(u,v)=>flank(mix(a+arch,b-arch,u)/L,s,.029*v,.018+.041*(1-v)));
     body.cord('edge',.003,28,u=>deck(mix(.016,foot-.01,u),s*(.237+.206*u),.003))
@@ -244,7 +255,8 @@ function buildFleet17(car,paint,low=false){
   const line=deck(z,across);
   const slope=Math.min(1,Math.abs((t-(crown+bend)/2)/(bend-crown))*2);
   const top=H-(angular?0:contour.crownDrop*slope**2+contour.roofArc*u*u+.010*u**8);
-  const height=mix(line[1]-.01,top,rising);
+  const shape=photo?Math.max(line[1]-.01,H*photoCurve19(photo.top,t)-contour.roofArc*u*u-.010*u**8):null;
+  const height=photo?mix(mix(line[1]-.01,top,rising),shape,Math.sin(Math.PI*clamp((t-foot)/(back-foot),0,1))**.35):mix(line[1]-.01,top,rising);
   return [u*mix(.913*X*taper(z),roofWidth*X,rising),height,(z-.5)*L]
  }
  function windowSide(t,s,v,dx=0){
@@ -265,13 +277,13 @@ function buildFleet17(car,paint,low=false){
   cap(frontGlass,rearGlass,allGlass?'black':car.brand==='MINI'?'roof17':'paint',21);
   cap(rearGlass,back,pickup||tractor?'tint17':'glass',12)
  }
- m.roof17=m.black;m.tint17=m.glass;
+ m.roof17=j01?new T.MeshStandardMaterial({color:0xe9e9e3,roughness:.27,metalness:.18,side:T.DoubleSide}):m.black;m.tint17=m.glass;
  const base17=(u,v)=>{
   const z=mix(foot+.004,back-.006,u),k=(v*2-1)*.906;
   return deck(zGlass(z,k),k,.003)
  };
  body.grid('liner',low?5:42,low?6:23,base17);
- const rearPillar=porsche&&sport?.149:supercar?.129:type==='muscle'?.111:square?.03:sport?.072:.058;
+ const rearPillar=j01?.083:porsche&&sport?.149:supercar?.129:type==='muscle'?.111:square?.03:sport?.072:.058;
  const cutFront=foot+.028,cutBack=back-rearPillar;
  const post=mix(cutFront,cutBack,p.doors===4?.49:.692);
  for(const s of [-1,1]){
@@ -289,7 +301,7 @@ function buildFleet17(car,paint,low=false){
     body.cord('edge',.009,64,u=>windowSide(mix(cutFront,cutBack,u),s,.914,.009));
     for(const t of [cutFront,cutBack])body.cord('edge',.009,9,u=>windowSide(t,s,u,.007));
     const pillars=[post];
-    if(['wagon','suv','box','van'].includes(type))pillars.push(mix(post,cutBack,.68));
+    if(['wagon','suv','box','van'].includes(type)||panda&&panda!=='p80')pillars.push(mix(post,cutBack,.68));
     for(const t of pillars)body.grid(old?'trim':'edge',4,7,(u,v)=>windowSide(t+(u-.5)*.084/L+(v-.5)*.009,s,v,.007));
     if(['wagon','suv','box'].includes(type)&&!allGlass){
      body.cord('trim',.022,24,u=>pane(mix(crown,bend,u),s*.883,.045));

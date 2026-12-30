@@ -14,7 +14,7 @@ function buildHero17(car,paint){
    glass:[0x1c2732,.107,.166,.64],tint:[0x16212b,.136,.17,.73],
    heater:[0x483a31,.68,.28],blue:[0x164697,.208,.47],
    alloy:[sky?0x8c949e:0xa6acb2,.26,.71],chrome:[0xd9dde2,.183,.84],
-   optic:[0x506073,.14,.53],head:[0xb9c6d1,.12,.65],running:[sky?0xb8c3d6:0xb17638,.17,.34],
+   optic:[sky?0x29323a:0x506073,.14,.53],head:[sky?0x8e9ba8:0xb9c6d1,.15,.57],running:[sky?0x8e9eac:0xb17638,.19,.3],
    left:[0xbd651c,.205,.28],right:[0xbd651c,.205,.28],reverseLens:[0xb2b8c2,.17,.53],
    ruby:[0x600614,.19,.2],tail:[0xbe0912,.179,.29],valve:[0xc2150d,.31,.54],
    carbon:[0x24262c,.365,.424],tyre:[0x1e1f20,.886,.024],rubber:[0x141619,.69,.01]
@@ -47,6 +47,7 @@ function buildHero17(car,paint){
  });
  if(!root)return null;
  const update=root.userData.update;
+ if(sky)root.userData.photoRef19='Nissan Heritage R34 1999 - reference optique, version cinéma préservée';
  root.userData.visual17=sky?[4.66,1.79,1.37]:[5.29,1.96,1.356];
  Object.assign(root.userData,{asset11:car.mesh11,film10:car.film,hero17:tag});
  root.userData.update=(steer,v,h,brake,ctrl)=>{

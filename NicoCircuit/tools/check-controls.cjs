@@ -12,7 +12,7 @@ for(const car of cars){
  press('park');step(1);assert.equal(sim.v,0);assert.equal(c.gear,'P');
  press('reverse');step(1);assert.ok(sim.v<0);press('drive');assert.equal(c.gear,'R');
  step(0,1,160);assert.equal(sim.v,0);press('drive');press('parking');step(1);assert.equal(sim.v,0);
- press('parking');step(1,0,490);assert.ok(sim.v*3.6>=20,car.key+' '+sim.v+' '+car.zero);
+ press('parking');step(1,0,Math.max(490,Math.ceil(car.zero*0.25*120)));assert.ok(sim.v*3.6>=20,car.key+' '+sim.v+' '+car.zero);
  press('cruise');assert.equal(c.cruise,true);const target=c.target;
  press('faster');assert.equal(c.target,Math.min(car.vmax,target+5));press('slower');step(0,1,3);assert.equal(c.cruise,false);
  press('neutral');assert.equal(c.gear,'N');step(0,1,900);press('power');assert.equal(c.on,false);

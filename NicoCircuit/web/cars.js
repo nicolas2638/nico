@@ -177,3 +177,24 @@ for(const c of cars){
  cars.push({brand,name,key,id:seedFor(key),shape:'S',rank:4,f1:false,ev:true,
   plaid16:true,size:[5.046,1.987,1.430],vmax:322,zero:2.1,grip:15.5,brake:13.6});
 }
+
+// Keep existing keys and saved indices; append missing Panda generations.
+for(const [name,size,vmax,zero] of [
+ ['Panda 30 1980',[3.380,1.460,1.445],115,36],
+ ['Panda 2003',[3.538,1.578,1.540],155,14.8],
+ ['Pandina Cross 2026',[3.705,1.662,1.605],153,14.9]
+]){
+ const key='Fiat '+name;
+ cars.push({brand:'Fiat',name,key,id:seedFor(key),shape:'C',rank:0,f1:false,ev:false,size,vmax,zero,grip:8.6,brake:8.6,drive11:'FWD'});
+}
+for(const [key,size,vmax,zero,ev] of [
+ ['Fiat Panda',[3.653,1.643,1.551],164,14.2,false],
+ ['Fiat Grande Panda',[3.999,1.760,1.573],132,11,true]
+]){
+ const c=cars.find(c=>c.key===key);Object.assign(c,{size,vmax,zero,ev,drive11:'FWD'})
+}
+
+function pandaGeneration19(c){
+ if(c.brand!=='Fiat')return null;
+ return {'Panda 30 1980':'p80','Panda 2003':'p03','Panda':'p12','Pandina Cross 2026':'p26','Grande Panda':'pg'}[c.name]||null
+}

@@ -160,10 +160,10 @@ function cockpit(car,paint,track,execute){
  function vent(x,y,r,z){
   const b=new T.Group();b.position.set(x,y,z);scene.add(b);
   round(0,0,0,r,steel,b);round(0,0,.009,r*.9,charcoal,b);
-  quadMesh(b,new T.TorusGeometry(r*.746,r*.044,6,36),dolphin?accent:metal,0,0,.024);
+  quadMesh(b,new T.TorusGeometry(r*.746,r*.044,6,36),dolphin?charcoal:metal,0,0,.024);
   const fins=new Batch();
   for(let n=0;n<7;n++){
-   const k=n*TAU/7;fins.box(r*.46*Math.cos(k),r*.46*Math.sin(k),.021,r*.54,r*.081,r*.096,0x647987,0,0,k+.283)
+   const k=n*TAU/7;fins.box(r*.46*Math.cos(k),r*.46*Math.sin(k),.021,r*.54,r*.081,r*.096,dolphin?0x292c30:0x647987,0,0,k+.283)
   }fins.mesh(b);round(0,0,.026,r*.239,metal,b,.012);round(0,0,.035,r*.176,base,b,.009);
   pin(b,'Ventilation','fan',0,0,.046,r*1.89,r*1.89,b)
  }
@@ -174,7 +174,9 @@ function cockpit(car,paint,track,execute){
  }
  const skyline=car.mesh11==='skyline';
  const stalks=[];let custom=null,filmCabin=null;
- if(car.film||skyline){
+ if(pandaGeneration19(car)){
+  filmCabin=makePandaCabin19({scene,wheel,car,track,paint,bodyColor,mirrors,hits,displays,pin,box,lettering,display,base,leather,metal,steel,knob,push,round});
+ }else if(car.film||skyline){
   filmCabin=makeHeroCabin17({push,displays,scene,wheel,car,track,paint,bodyColor,mirrors,hits,pin,box,lettering,display,base,leather,metal,steel,knob,wire});
  }else if(model23(car)){
   custom=makeCabin23({scene,wheel,car,track,paint,eye,displays,hits,mirrors,pin,box,round,wire,display,lettering,base,leather,metal,steel,knob,bodyColor,accent,ambient,daylight,fill})
@@ -191,12 +193,12 @@ function cockpit(car,paint,track,execute){
  let skinMat=finish.inlay;
  if(mini24){
   const fascia=sheet(1536,112),ctx=fascia.ctx;
-  ctx.fillStyle='#566974';ctx.fillRect(0,0,1536,112);
+  ctx.fillStyle=photoReference19(car)===photoProfiles19.miniJ01?'#777671':'#566974';ctx.fillRect(0,0,1536,112);
   skinMat=coat(white,0x1b2533,8);skinMat.map=fascia.texture;
 
   // Woven dashboard, the fifth-generation MINI's textile trim, rendered without borrowed assets.
   for(let y=0;y<112;y+=3)for(let x=0;x<1536;x+=5){
-   ctx.fillStyle=(x/5+y/3)%2?'#9fa9aa45':'#202b324d';
+   ctx.fillStyle=(x/5+y/3)%2?'#b4b4af35':'#25272834';
    ctx.fillRect(x+(y%6?2:0),y,3,2)
   }
   fascia.texture.needsUpdate=true
@@ -206,7 +208,7 @@ function cockpit(car,paint,track,execute){
  function belt(t,v){const x=-.567+1.975*t;return [x,dashY(x)-.038-v*(mini?.133:dolphin?.079:.056),dashZ(x)+.041*v]}
  gridSkin(scene,finish.hide,68,16,(a,b)=>{const x=-.567+1.975*a;return [x,dashY(x)-.34*b*b-.013,dashZ(x)-.049+.039*Math.sin(b*3)]});
  gridSkin(scene,skinMat,68,4,belt);
- for(const q of [0,1])wire(q?(tesla&&wood?steel:accent):metal,Array.from({length:39},(_,i)=>belt(i/38,q)),q?.0035:.0026,55);
+ for(const q of [0,1])wire(q?(tesla&&wood?steel:photoReference19(car)===photoProfiles19.miniJ01?metal:accent):metal,Array.from({length:39},(_,i)=>belt(i/38,q)),q?.0025:.0026,55);
  box(base,.405,-.507,-.991,1.92,.351,.38,.064);
  box(leather,.408,-.577,-.48,.327,.218,.76,.045).rotation.x=-.267;
  box(charcoal,.408,-.457,-.597,.287,.058,.33,.027).rotation.x=-.206;
@@ -245,11 +247,21 @@ function cockpit(car,paint,track,execute){
   molded(g,knob,0,0,0,.288,.199,.025,.02);
   for(const d of [-1,1])molded(g,leather,d*.067,0,.016,.119,.174,.011,.017,.002);
  }else if(mini){
-  display(.375,-.211,-.704,mini24?.240:.245,mini24?.240:.245,'mini');
+  display(.375,-.202,-.704,mini24?.240:.245,mini24?.240:.245,'mini');
   box(metal,.373,-.375,-.673,.268,.062,.038,.028);
   if(mini24){
-   // Slim horizontal heater outlets, dark oval housings and textile strap on the console.
-   for(const x of [-.30,.98]){
+   // The modern electric MINI's textile dash and upright vents bracket the OLED.
+   const j01=photoReference19(car)===photoProfiles19.miniJ01;
+   if(j01){
+    for(const x of [-.29,.191,.557,1.015]){
+     const v=new T.Group();v.position.set(x,-.244,-.748);scene.add(v);
+     molded(v,metal,0,0,0,.052,.161,.027,.025,.002);
+     molded(v,charcoal,0,0,.013,.043,.144,.012,.02,.002);
+     for(const dx of [-.012,0,.012])molded(v,knob,dx,0,.022,.003,.121,.005,.0015,.0005);
+     round(0,-.013,.028,.012,metal,v,.011);
+     pin(null,'Ventilation','fan',0,0,.04,.055,.16,v);
+    }
+   }else for(const x of [-.30,.98]){
     box(charcoal,x,-.277,-.78,.177,.045,.026,.015);
     for(let i=0;i<5;i++)box(metal,x,-.294+i*.008,-.762,.142,.002,.006,.001);
    }
@@ -261,14 +273,34 @@ function cockpit(car,paint,track,execute){
   }
   ['parking','selector','power','driveMode','mute'].forEach((key,i)=>push(scene,.272+.0505*i,-.375,-.646,.044,.035,['(P)','D/R','I/O','MODE','VOL'][i],key,['Frein','Sélecteur','Contact','Expérience','Son'][i],i===2?chromeCabin:knob))
  }else if(byd){
-  display(.418,-.207,-.725,dolphin?.303:.324,dolphin?.186:.198,'byd',-.098,-.088);
+  display(.418,-.203,-.725,dolphin?.292:.324,dolphin?.181:.198,'byd',-.098,-.088);
   display(0,-.203,-.763,.165,.065,'cluster',-.08);
   const row=new T.Group();row.position.set(.402,dolphin?-.397:-.427,-.641);row.rotation.x=-.222;scene.add(row);
   molded(row,metal,0,0,0,.382,.067,.039,.028);
+  if(dolphin){
+   // Floating curved support and open tray, observed in the manufacturer's cabin photo.
+   const bridge=new T.Group();bridge.position.set(.402,-.436,-.685);scene.add(bridge);
+   for(const d of [-1,1]){
+    pathTube(bridge,finish.hide,[[d*.177,.117,-.038],[d*.167,.055,.0],[d*.151,.013,.016],[d*.145,-.101,.065],[d*.126,-.176,.176]],.025,28,12);
+    pathTube(bridge,steel,[[d*.168,.085,.014],[d*.154,.017,.041],[d*.142,-.065,.085]],.006,18,8);
+   }
+   molded(bridge,charcoal,0,-.072,.048,.29,.121,.028,.033,.004);
+   molded(bridge,leather,0,-.156,.128,.267,.025,.172,.028,.004).rotation.x=.29;
+   for(let i=0;i<7;i++)molded(bridge,knob,-.091+.031*i,-.143,.156,.002,.004,.106,.001,.0005).rotation.x=.29;
+  }
   const functions=['selector','parking','hazards','demist','air','fan','regen','driveMode','power'];
   functions.forEach((v,i)=>{const x=(i-4)*.041;
-   const o=push(row,x,0,.023,.037,.046,['D/R','(P)','△','MAX','AC','FAN','K','MODE','I/O'][i],v,['Rapport','Parc','Détresse','Désembuage','Clim','Air','Récupération','Mode','Contact'][i],i%2?knob:charcoal);
-   if(i===0||i===7)quadMesh(row,new T.CylinderGeometry(.008,.008,.03,14),steel,x,-.021,.031).rotation.z=A
+   const label=['D/R','(P)','△','MAX','AC','FAN','K','MODE','I/O'][i],caption=['Rapport','Parc','Détresse','Désembuage','Clim','Air','Récupération','Mode','Contact'][i];
+   if(dolphin){
+    const roller=quadMesh(row,new T.CylinderGeometry(.024,.024,.038,24),i===0||i===8?steel:metal,x,0,.022);roller.rotation.z=A;
+    for(const d of [-1,1])quadMesh(row,new T.TorusGeometry(.0235,.0012,5,24),charcoal,x+d*.018,0,.022).rotation.y=A;
+    for(let j=0;j<5;j++)molded(row,knob,x,-.017+j*.003,.042,.032,.001,.002,.0005,.0002);
+    lettering(row,label,x,.006,.048,.032,.020,v==='hazards'?'#ff643e':'#f1f8ff');
+    pin(roller,caption,v,x,0,.051,.041,.054,row)
+   }else{
+    push(row,x,0,.023,.037,.046,label,v,caption,i%2?knob:charcoal);
+    if(i===0||i===7)quadMesh(row,new T.CylinderGeometry(.008,.008,.03,14),steel,x,-.021,.031).rotation.z=A
+   }
   });
   box(steel,.37,-.357,-.692,.312,.008,.045,.003)
  }else if(classic){
@@ -399,7 +431,7 @@ function cockpit(car,paint,track,execute){
  const rimLength=1.98;
  gridSkin(scene,bodyColor,24,7,(u,v)=>[.36+(u-.5)*rimLength,-.274+.047*(1-v)-.042*((u-.5)**2),-1.32-.55*v]);}else{
  const hoodCenter=skyline?-.39:.39;
- gridSkin(scene,bodyColor,35,18,(u,v)=>[hoodCenter+(u-.5)*car.size[1],-.273-.11*v+.035*(1-(2*u-1)**2),-1.18-v*(car.film==='charger'?2.50:1.65)]);
+ gridSkin(scene,bodyColor,35,18,(u,v)=>[hoodCenter+(u-.5)*car.size[1],-.273-.11*v+.035*(1-(2*u-1)**2),-1.18-v*(pandaGeneration19(car)?car.size[0]*.35:car.film==='charger'?2.50:1.65)]);
  }
  // Balais 3D visibles sur le pare-brise
  for(const sign of [-1,1]){

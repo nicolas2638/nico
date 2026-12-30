@@ -9,6 +9,13 @@ function clock(seconds){
 // Force model in SI units. Known dimensions/power are separated from estimated chassis parameters.
 const G=9.81, RHO=1.225;
 const exactDynamics={
+ // Original Fiat brochure and Fiat technical booklets. Mass is factory only
+ // where verified; other chassis coefficients remain simulation approximations.
+ 'Fiat Panda 30 1980':{mass:650,wheelbase:2.160,power:22100,drive:'FWD',label:'Fiat Panda 30 · 1980, dimensions et moteur'},
+ 'Fiat Panda 2003':{wheelbase:2.299,power:40000,drive:'FWD',label:'Fiat Panda 169 · 2003, modèle essence'},
+ 'Fiat Panda':{mass:940,wheelbase:2.300,power:51000,drive:'FWD',label:'Fiat Panda 319 1.2 FIRE 69 ch'},
+ 'Fiat Pandina Cross 2026':{wheelbase:2.300,power:47800,drive:'FWD',label:'Fiat Pandina Cross 1.0 GSE 65 ch, MY26'},
+ 'Fiat Grande Panda':{wheelbase:2.540,power:83000,drive:'FWD',label:'Fiat Grande Panda Electric La Prima'},
  // Track hardware. Power from 1,020 hp. Frontal area and peak traction are game estimates.
  'Tesla Model S Plaid 2026':{mass:2197,wheelbase:2.960,power:760600,drive:'AWD',cda:.23*2.35,mu:1.38,label:'Plaid · 3 moteurs · configuration circuit'},
  'Dodge Charger R/T 1970 · Dom':{mass:1750,wheelbase:2.972,power:395000,drive:'RWD',label:'Version cinéma inspirée, performances estimées'},
