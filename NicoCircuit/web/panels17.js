@@ -71,6 +71,22 @@ function finishes17(paint,car,p,low){
  return m
 }
 
+// Road-car tread/tyre geometry is in metres. Only the exact model/generation
+// with confirmed dimensions uses an override; film modified cars retain
+// their own meshes and estimates. This affects drawing, never physics.
+function wheelFit18(car,p,front){
+ const name=car.name;
+ if(car.brand==='Tesla'&&/^Model Y (2023|Grande Autonomie|Performance)$/.test(name)){
+  return name==='Model Y Performance'?{track:front?1.646:1.630,width:front?.255:.275}:{track:1.636,width:.255}
+ }
+ if(car.brand==='Tesla'&&/Model 3 (Performance )?Highland/.test(name)){
+  return name.includes('Performance')?{track:front?1.582:1.560,width:front?.235:.275}:{track:1.584,width:.235}
+ }
+ if(car.brand==='BYD'&&/^Dolphin (2023|Active|Comfort|Design)$/.test(name))return {track:1.530,width:name.endsWith('Active')?.195:.205};
+ if(car.brand==='MINI'&&name==='John Cooper Works E')return {track:front?1.522:1.515,width:.225};
+ if(car.brand==='Nissan'&&name==='Skyline GT-R R34')return {track:front?1.480:1.490,width:.245};
+ return null
+}
 function wheels17(root,car,p,m,low){
  const wheels=[],r=p.wheel,wide=/super|gt|muscle|coupe|roadster/.test(p.type);
  const suv=/suv|pickup|box|cyber|van|truck/.test(p.type),formula=car.f1;
@@ -78,7 +94,8 @@ function wheels17(root,car,p,m,low){
  const ratio=formula?.66:vintage?.55:dim?.62:suv?.646:wide?.764:.692;
  const bead=r*ratio,axle=p.front-p.l/2;
  for(const front of [true,false]){
-  const half=formula?front?.157:.202:clamp(r*(wide?!front?.432:.37:suv?.354:.327),.076,.164);
+  const spec=wheelFit18(car,p,front);
+  const half=spec?spec.width*.5:formula?front?.157:.202:clamp(r*(wide?!front?.432:.37:suv?.354:.327),.076,.164);
   const x=half-.008,rotor=bead*(front?.81:.74),z=axle+(front?0:p.wb);
   const spinTemplate=new T.Group(),parts=new Panels17();
   function turn(name,profile,n=low?16:56){
@@ -156,7 +173,7 @@ function wheels17(root,car,p,m,low){
    const hub=new T.Group(),spin=spinTemplate.clone();
    const fixed=new T.Group();casting.attach(fixed,m);
    spin.scale.x=fixed.scale.x=side;
-   hub.position.set(side*(p.w*.5-half-(formula?0:.019)),r,z);
+   hub.position.set(side*(spec?spec.track*.5:p.w*.5-half-(formula?0:.019)),r,z);
    hub.add(spin,fixed);root.add(hub);
    wheels.push({hub,spin,front,r})
   }

@@ -211,10 +211,21 @@ function fronts17(body,car,p,station,belt,sill,low){
   }else if(highLamp){
    if(low)stripe(front,'head',s*.533,s*.862,.876,.082,.01,.033)
   }else if(lights==='round'||lights==='twin'){
-   if(lights==='round')lens(front,mini?.749:.732,.738,Math.min(.147,(belt(0)-sill)*.212/X),true);
+   if(lights==='round'){
+    if(mini&&!low){
+     // The Cooper's circular lamps have a thin DRL around a dark housing,
+     // not three bright stacked discs projecting above the front panel.
+     const x=.748,y=.771,r=Math.min(.143,(belt(0)-sill)*.212/X),h=r*X/(belt(0)-sill);
+     at(front,'edge',s*x,y,r+.009,h+.011,1,.008);
+     at(front,'optic',s*x,y,r,h,1,.013);
+     at(front,'mirror',s*x,y,r*.54,h*.54,1,.019);
+     at(front,'black',s*x,y+.013,r*.38,h*.38,1,.021);
+     at(front,'head',s*x,y+.013,r*.22,h*.22,1,.024);
+     body.cord('running',.0053,40,u=>front(s*(x+r*.86*Math.sin(u*TAU)),y+h*.86*Math.cos(u*TAU),.023));
+    }else lens(front,mini?.749:.732,.738,Math.min(.147,(belt(0)-sill)*.212/X),true);
+   }
    else for(const x of [.633,.807])lens(front,x,.741,Math.min(.075,(belt(0)-sill)*.156/X),true);
-   if(mini&&!low){
-    body.cord('running',.009,35,u=>front(s*(.749+.126*Math.sin(u*TAU)),.738+.126*X/(belt(0)-sill)*Math.cos(u*TAU),.036));
+   if(mini&&!low&&!car.ev){
     at(front,'black',s*.77,.284,.064,.082,.91,.019);
     at(front,'head',s*.77,.284,.042,.055,.91,.031)
    }
@@ -301,6 +312,24 @@ function lampsOnHood17(car,p){
  return p.type==='super'&&!['Bugatti','Audi'].includes(car.brand)||car.brand==='Porsche'||/Model 3|Model Y|Model S|Model X/.test(car.name)||/Corvette C[678]|Alpine A110|Mazda MX-5/.test(car.key)
 }
 function hoodLamp17(body,car,p,s,deck){
+ if(car.brand==='Tesla'&&/^Model [Y3SX]/.test(car.name)){
+  // Long swept housing sitting on the actual curved shoulder, a narrow
+  // leading edge and an outer taper, rather than a rounded floating eye.
+  const newer=/Highland|2026|Plaid/.test(car.name);
+  const lamp=(u,v,offset,scale=1)=>{
+   const t=.016+(newer?.086:.108)*u;
+   const mid=.575+.274*u;
+   const width=(newer?.132:.173)*Math.pow(Math.max(.015,Math.sin(Math.PI*u)),.61);
+   return deck(t,s*clamp(mid+(2*v-1)*width*scale,.42,.966),offset);
+  };
+  body.grid('edge',24,10,(u,v)=>lamp(u,v,.0038,1.04));
+  body.grid('optic',24,10,(u,v)=>lamp(.012+.976*u,v,.0059,.94));
+  body.grid('head',13,3,(u,v)=>lamp(.115+.72*u,.38+.29*v,.0081,.9));
+  body.grid('black',12,3,(u,v)=>lamp(.23+.53*u,.23+.08*v,.0092,.9));
+  body.cord('running',.0048,25,u=>lamp(.05+.9*u,.86,.0096,.9));
+  body.cord(s<0?'left':'right',.0036,12,u=>lamp(.59+.32*u,.12,.0095,.9));
+  return
+ }
  const oval=car.brand==='Porsche'||p.lights==='round';
  const ferrari=car.brand==='Ferrari',lamborghini=car.brand==='Lamborghini';
  function sample(a,b,layer){

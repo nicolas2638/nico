@@ -19,17 +19,17 @@ const bodies17=(()=>{
  }
 
  // Tesla
- body('Tesla Model Y 2023', 'suv', 4.75, 1.92, 1.62, 2.89, 0.89, 0.36, 4, 2023, 'closed', 'swept', 'split');
- body('Tesla Model Y Grande Autonomie', 'suv', 4.75, 1.92, 1.62, 2.89, 0.89, 0.36, 4, 2023, 'closed', 'swept', 'split');
- body('Tesla Model Y Performance', 'suv', 4.75, 1.92, 1.62, 2.89, 0.89, 0.36, 4, 2023, 'closed', 'swept', 'split');
+ body('Tesla Model Y 2023', 'suv', 4.751, 1.921, 1.624, 2.890, 0.875, 0.36, 4, 2023, 'closed', 'swept', 'split');
+ body('Tesla Model Y Grande Autonomie', 'suv', 4.751, 1.921, 1.624, 2.890, 0.875, 0.36, 4, 2023, 'closed', 'swept', 'split');
+ body('Tesla Model Y Performance', 'suv', 4.751, 1.921, 1.624, 2.890, 0.875, 0.36, 4, 2023, 'closed', 'swept', 'split');
  body('Tesla Model Y Juniper', 'suv', 4.79, 1.92, 1.62, 2.89, 0.91, 0.36, 4, 2025, 'closed', 'slim', 'bar');
  body('Tesla Model Y Performance Juniper', 'suv', 4.79, 1.92, 1.62, 2.89, 0.91, 0.36, 4, 2025, 'closed', 'slim', 'bar');
  body('Tesla Model Y L', 'suv', 4.98, 1.92, 1.67, 3.04, 0.91, 0.38, 4, 2025, 'closed', 'slim', 'bar');
  body('Tesla Model 3', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.84, 0.34, 4, 2019, 'closed', 'swept', 'split');
  body('Tesla Model 3 Performance', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.84, 0.34, 4, 2019, 'closed', 'swept', 'split');
  body('Tesla Model 3 Grande Autonomie', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.84, 0.34, 4, 2019, 'closed', 'swept', 'split');
- body('Tesla Model 3 Highland', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.87, 0.34, 4, 2024, 'closed', 'slim', 'split');
- body('Tesla Model 3 Performance Highland', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.87, 0.34, 4, 2024, 'closed', 'slim', 'split');
+ body('Tesla Model 3 Highland', 'sedan', 4.720, 1.850, 1.440, 2.875, 0.868, 0.34, 4, 2024, 'closed', 'slim', 'split');
+ body('Tesla Model 3 Performance Highland', 'sedan', 4.724, 1.850, 1.431, 2.875, 0.872, 0.34, 4, 2024, 'closed', 'slim', 'split');
  body('Tesla Model S 85', 'fastback', 4.98, 1.96, 1.44, 2.96, 0.94, 0.35, 4, 2014, 'oval', 'swept', 'split');
  body('Tesla Model S P85D', 'fastback', 4.98, 1.96, 1.44, 2.96, 0.94, 0.35, 4, 2014, 'oval', 'swept', 'split');
  body('Tesla Model S P100D', 'fastback', 4.98, 1.96, 1.44, 2.96, 0.94, 0.35, 4, 2017, 'closed', 'swept', 'split');
@@ -144,13 +144,13 @@ const bodies17=(()=>{
  body('MINI Cooper S', 'hatch', 3.88, 1.74, 1.43, 2.50, 0.77, 0.31, 2, 2024, 'oval', 'round', 'rect');
  body('MINI Cooper D', 'hatch', 3.82, 1.73, 1.41, 2.50, 0.76, 0.31, 2, 2015, 'oval', 'round', 'vertical');
  body('MINI Cooper SD', 'hatch', 3.85, 1.73, 1.41, 2.50, 0.78, 0.31, 2, 2016, 'oval', 'round', 'vertical');
- body('MINI Cooper E', 'mini', 3.86, 1.76, 1.46, 2.53, 0.78, 0.32, 2, 2024, 'closed', 'round', 'split');
- body('MINI Cooper SE', 'mini', 3.86, 1.76, 1.46, 2.53, 0.78, 0.32, 2, 2024, 'closed', 'round', 'split');
- body('MINI Cooper S Cabrio', 'hatch', 3.88, 1.74, 1.43, 2.50, 0.77, 0.31, 2, 2025, 'oval', 'round', 'rect');
+ body('MINI Cooper E', 'mini', 3.858, 1.756, 1.460, 2.526, 0.746, 0.320, 2, 2024, 'closed', 'round', 'split');
+ body('MINI Cooper SE', 'mini', 3.858, 1.756, 1.460, 2.526, 0.746, 0.320, 2, 2024, 'closed', 'round', 'split');
+ body('MINI Cooper S Cabrio', 'roadster', 3.88, 1.74, 1.43, 2.50, 0.77, 0.31, 2, 2025, 'oval', 'round', 'rect');
  body('MINI John Cooper Works', 'hatch', 3.88, 1.74, 1.42, 2.50, 0.77, 0.32, 2, 2025, 'oval', 'round', 'rect');
- body('MINI John Cooper Works E', 'mini', 3.87, 1.76, 1.45, 2.53, 0.79, 0.32, 2, 2025, 'closed', 'round', 'split');
+ body('MINI John Cooper Works E', 'mini', 3.858, 1.756, 1.460, 2.526, 0.746, 0.319, 2, 2025, 'closed', 'round', 'split');
  body('MINI John Cooper Works GP', 'hatch', 3.88, 1.76, 1.42, 2.50, 0.79, 0.32, 2, 2020, 'oval', 'round', 'vertical', true);
- body('MINI JCW Cabrio', 'hatch', 3.88, 1.74, 1.42, 2.50, 0.77, 0.32, 2, 2025, 'oval', 'round', 'rect');
+ body('MINI JCW Cabrio', 'roadster', 3.88, 1.74, 1.42, 2.50, 0.77, 0.32, 2, 2025, 'oval', 'round', 'rect');
  body('MINI One', 'hatch', 3.82, 1.73, 1.41, 2.50, 0.76, 0.31, 2, 2017, 'oval', 'round', 'vertical');
  body('MINI One D', 'hatch', 3.82, 1.73, 1.41, 2.50, 0.76, 0.31, 2, 2017, 'oval', 'round', 'vertical');
  body('MINI Aceman E', 'suv', 4.08, 1.75, 1.51, 2.61, 0.78, 0.33, 4, 2024, 'closed', 'rect', 'vertical');
@@ -694,7 +694,7 @@ const bodies17=(()=>{
  body('Nissan 370Z', 'coupe', 4.25, 1.85, 1.32, 2.55, 0.86, 0.34, 2, 2012, 'mesh', 'swept', 'split');
  body('Nissan Z Nismo', 'coupe', 4.40, 1.87, 1.32, 2.55, 0.97, 0.34, 2, 2024, 'mesh', 'rect', 'round');
  body('Nissan Skyline GT-R R32', 'coupe', 4.55, 1.76, 1.34, 2.62, 0.92, 0.31, 2, 1992, 'bar', 'rect', 'round', true);
- body('Nissan Skyline GT-R R34', 'coupe', 4.60, 1.78, 1.36, 2.67, 0.93, 0.33, 2, 1999, 'bar', 'rect', 'round', true);
+ body('Nissan Skyline GT-R R34', 'coupe', 4.600, 1.780, 1.360, 2.665, 0.93, 0.327, 2, 1999, 'bar', 'rect', 'round', true);
  body('Nissan GT-R Nismo', 'gt', 4.69, 1.90, 1.37, 2.78, 0.97, 0.36, 2, 2020, 'shield', 'slim', 'round', true);
  body('Nissan Silvia S15', 'coupe', 4.45, 1.70, 1.29, 2.53, 0.93, 0.31, 2, 2000, 'bar', 'slim', 'split', true);
  body('Nissan 180SX', 'coupe', 4.52, 1.69, 1.29, 2.48, 1.00, 0.31, 2, 1996, 'bar', 'pop', 'round', true);

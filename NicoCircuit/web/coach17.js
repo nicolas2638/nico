@@ -29,19 +29,72 @@ function bodyProfile17(car,p){
  if(car.brand==='Aston Martin'&&type==='gt')a=[.338,.502,.59,.854,.65,.656,.719,.331];
  if(car.brand==='Bugatti')a=[.231,.399,.586,.796,.632,.663,.724,.342];
  if(car.brand==='Lamborghini'&&type==='super')a=[.163,.42,.558,.819,.629,.727,.699,.205];
- if(car.brand==='MINI'&&type!=='suv')a=[.261,.361,.814,.946,.595,.621,.839,.164];
+ // Distinct greenhouse families, checked against dimensioned references.
+ // These are manually interpreted silhouette landmarks, not a tracing/scan.
+ if(car.brand==='Tesla'&&name.startsWith('Model Y')){
+  a=/Juniper|Model Y L/.test(name)?[.256,.503,.657,.922,.638,.677,.775,.25]:[.258,.500,.655,.923,.647,.680,.775,.27];
+ }
+ if(car.brand==='Tesla'&&name.startsWith('Model 3')){
+  a=/Highland/.test(name)?[.270,.480,.626,.856,.646,.649,.762,.25]:[.267,.478,.632,.855,.648,.650,.766,.27];
+ }
+ if(car.brand==='Tesla'&&name.startsWith('Model S'))a=[.269,.475,.618,.877,.642,.644,.759,.28];
+ if(car.brand==='Tesla'&&name.startsWith('Model X'))a=[.231,.462,.670,.921,.633,.668,.79,.27];
+ if(car.brand==='BYD'&&/^Dolphin (2023|Active|Comfort|Design|Plus)/.test(name))a=[.218,.401,.776,.957,.608,.650,.808,.225];
+ if(car.brand==='BYD'&&/^(Seagull|Dolphin (Surf|Mini)|Atto 1)/.test(name))a=[.220,.393,.766,.941,.604,.650,.824,.19];
+ if(car.brand==='BYD'&&/^Seal( |$)/.test(name)&&type==='fastback')a=[.265,.47,.631,.882,.629,.643,.759,.275];
+ if(car.brand==='MINI'&&type!=='suv'){
+  if(name==='Classic Mini')a=[.243,.321,.836,.947,.57,.60,.869,.105];
+  else if(type==='roadster')a=[.275,.392,.573,.732,.602,.65,.82,.16];
+  else if(type==='wagon')a=[.26,.375,.827,.966,.599,.633,.837,.145];
+  else a=[.257,.371,.801,.945,.601,.633,.835,.167];
+ }
+ if(car.brand==='Nissan'&&/Skyline GT-R R34/.test(name))a=[.305,.452,.680,.838,.629,.664,.782,.155];
  if(/Coccinelle|2CV|^500( |e|$)/.test(name))a=[.218,.391,.654,.938,.558,.543,.778,.4];
  if(car.brand==='Rolls-Royce')a=[.322,.426,.716,.844,.613,.638,.829,.108];
- if(/Juniper|Highland/.test(name))a=p.type==='suv'?[.219,.415,.617,.935,.59,.63,.77,.31]:[.244,.401,.602,.88,.594,.623,.761,.32];
+
  // A short rear door, a stretched wheelbase and the rake of the A-pillar
  // change both the glass opening and where the shut lines meet the sill.
  const delta=clamp(p.front/p.l-.185,-.04,.045);
  if(!['truck','van','box','cyber'].includes(type)){
-  a[0]+=delta*.42;a[1]+=delta*.32;
+  a[0]+=delta*.29;a[1]+=delta*.23;
   if(p.era<1990){a[0]+=.025;a[2]+=.021;a[1]-=.015;a[6]+=.029;a[7]*=.59}
  }
+ // Wheelbase and overhang ratio constrain the generic occupant cell; no
+ // random index-driven styling. Keep deliberate vintage/boxy silhouettes.
+ const span=clamp(p.wb/p.l-.59,-.085,.085);
+ if(!['truck','van','box','cyber','roadster'].includes(type)){
+  a[1]-=span*.085;a[2]+=span*.12;
+  a[3]=Math.min(.987,a[3]+span*.052);
+ }
+ a[0]=clamp(a[0],.035,a[1]-.055);
+ a[1]=Math.min(a[1],a[2]-.035);
+ a[2]=Math.min(a[2],a[3]-.04);
  return a
 }
+// A mostly planar slope, rounded only at the glazing/roof transition.
+// The old polynomial was already >.65 at half run: a pinched, balloon-like
+// windshield. Vary the transition radius without inflating the entire pane.
+function glassRise18(t,round){
+ const u=clamp(t,0,1),blend=clamp(.10+round*.17,.11,.21);
+ const slope=1/(1-blend*.5),edge=1-blend;
+ if(u<=edge)return u*slope;
+ const x=(u-edge)/blend;
+ return edge*slope+slope*blend*(x-x*x*.5)
+}
+function archEnvelope18(z,axle,radius,arch){
+ const d=Math.abs(z-axle);
+ return d<arch?radius+Math.sqrt(arch*arch-d*d):0
+}
+function bodyContour18(car,p,round){
+ const box=['box','van','pickup'].includes(p.type),road=['super','gt','roadster','coupe','muscle'].includes(p.type);
+ const vintage=p.era<1990;
+ // Corner radius independent of canopy curvature; classics have sharp
+ // belt creases with radiused bumpers, not wholly rectangular body blocks.
+ return {corner:clamp(box?.078:vintage?.13:road?.14+round*.36:.16+round*.34,.075,.36),
+  shoulder:box?.014:road?.021:.012,roofArc:box?.014:vintage?.022:.032,
+  crownDrop:box?.013:vintage?.025:road?.028:.038};
+}
+
 function buildFleet17(car,paint,low=false){
  const p=profile17(car),root=new T.Group(),m=finishes17(paint,car,p,low),body=new Panels17();
  root.name=car.key;
@@ -55,8 +108,10 @@ function buildFleet17(car,paint,low=false){
  const square=['box','van','truck','pickup'].includes(type),raised=square||type==='suv'||angular;
  const soft=type==='roadster',sill=tractor?.33:raised?.202:sport?.113:.148;
  const a=p.front,b=a+p.wb,arch=R+(raised?.061:sport?.031:.039);
- const cf=angular?.12:mini?.41:round;
- const noseDrop=supercar?.234:porsche&&sport?.186:sport&&!old?.116:square?.038:.09;
+ const contour=bodyContour18(car,p,round);
+ const cf=angular?.12:contour.corner;
+ const aerodynamicTesla=car.brand==='Tesla'&&/^Model [Y3SX]/.test(car.name);
+ const noseDrop=supercar?.234:porsche&&sport?.186:aerodynamicTesla?.19:sport&&!old?.123:square?.044:.112;
  const frontH=Math.max(.435,H*(scuttle-noseDrop));
  const rearH=H*(boot+(sport?.011:.015));
  const bump=u=>Math.exp(-u*u);
@@ -65,9 +120,12 @@ function buildFleet17(car,paint,low=false){
  const belt=t=>{
   const middle=H*mix(scuttle,boot,smooth((t-foot)/(back-foot)));
   const flow=mix(mix(frontH,middle,1-(1-sat(t/foot))**2),rearH,smooth((t-back)/(1-back)));
-  // A fender must clear the top of the wheel even on a low sports car.
-  const peak=Math.max(0,2*R+.098-flow);
-  return flow+(peak+(sport?.049:.018))*shoulders(t)-.016*bump((t-.53)/.155)
+  // Clearance follows the actual circular opening, including both returns.
+  // Never inflate an entire fender to satisfy the height at a single point.
+  const sculpt=flow+contour.shoulder*shoulders(t)-.009*bump((t-.53)/.155);
+  const z=t*L,clearance=raised?.050:.028,outerArch=arch+(raised||mini?.046:.022);
+  const required=Math.max(archEnvelope18(z,a,R,outerArch),archEnvelope18(z,b,R,outerArch));
+  return Math.max(sculpt,required?required+clearance:0)
  };
  const taper=t=>1-(square?.024:cf*.34)*bump(t/.11)-(square?.018:cf*.215)*bump((1-t)/.103);
  const depth=u=>Math.min(.167+cf*.65,(Math.min(a,L-b)-arch*.84)*.508)*(u*u*.49+u**8*.51);
@@ -86,7 +144,7 @@ function buildFleet17(car,paint,low=false){
  function deck(t,u,dy=0){
   const pt=station(t,u,1);
   const relief=.029*(1-u*u)+(.022+cf*.064)*(1-u**12);
-  const shoulder=(.019+(sport?.058:.023)*shoulders(t))*bump((Math.abs(u)-.79)/.164);
+  const shoulder=(.010+(sport?.025:.014)*shoulders(t))*bump((Math.abs(u)-.79)/.164);
   const dent=(supercar||porsche)?.062*bump((t-.151)/.143)*(1-u*u):0;
   // Roll the hood and deck down to the shared end section so that neither
   // has an open edge above the bumper. The shoulder itself stays raised.
@@ -175,12 +233,7 @@ function buildFleet17(car,paint,low=false){
  // Canopy loft: sloping end panes meet a curved roof. The top rail and
  // lower glass seal share actual skin coordinates with the window patches.
  const zGlass=(t,u)=>t+(.15*bump((t-foot)/.121)-.115*bump((t-back)/.133))*u*u/L;
- const rounded=(u,f)=>{
-  if(angular)return u;
-  const amount=clamp(.19+f,.22,.82);
-  // Cubic windscreen shoulder, tangent to the central roof panel.
-  return 1-(1-u)*(1-u*amount)*(1-u**5)
- };
+ const rounded=(u,f)=>angular?u:glassRise18(u,f);
  function rise(t){
   if(t<crown)return rounded(sat((t-foot)/(crown-foot)),angular?0:round*.92);
   if(t>bend)return rounded(sat((back-t)/(back-bend)),angular?0:round*1.4);
@@ -190,7 +243,7 @@ function buildFleet17(car,paint,low=false){
   const z=zGlass(t,u),rising=rise(t),across=u*(.931+(roofWidth-.931)*rising);
   const line=deck(z,across);
   const slope=Math.min(1,Math.abs((t-(crown+bend)/2)/(bend-crown))*2);
-  const top=H-(angular?0:.027*slope**2+.031*u*u+.013*u**8);
+  const top=H-(angular?0:contour.crownDrop*slope**2+contour.roofArc*u*u+.010*u**8);
   const height=mix(line[1]-.01,top,rising);
   return [u*mix(.913*X*taper(z),roofWidth*X,rising),height,(z-.5)*L]
  }
