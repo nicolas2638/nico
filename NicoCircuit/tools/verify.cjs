@@ -83,7 +83,12 @@ const {chromium}=require("playwright-core");
    await snap('pluie');await tab.keyboard.press('n')
   }
   await tab.evaluate(()=>{sim.green=1;sim.s=68;sim.v=37;sim.time=4;sim.started=true});
-  await tab.keyboard.down('ArrowUp');await snap('cockpit');
+  await tab.keyboard.down('ArrowUp');
+  // A screenshot pauses the render loop. On a busy software renderer its
+  // wall-clock delay can finish before even one physics frame has advanced.
+  // Wait for observed real input and motion, not a fixed rendering delay.
+  await tab.waitForFunction(()=>sim!==null&&sim.s>68&&sim.gas>0,{}, {timeout:90000});
+  await snap('cockpit');
   assert(await tab.evaluate(()=>sim.s>68));
   await tab.keyboard.up('ArrowUp');await tab.click('#camera');if(!mobile)await snap('chase');
   await tab.click('#pause');await tab.waitForFunction(()=>paused&&modalType==='pause');
