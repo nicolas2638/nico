@@ -1,6 +1,24 @@
-# Nico Circuit 1.5.2 TEST
+# Nico Circuit 1.5.6 TEST
 
-Jeu de course 3D hors ligne. Le garage regroupe 837 entrées, variantes et concepts compris. Les performances sont approximatives. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+Jeu de course 3D hors ligne. Le garage regroupe 840 entrées, variantes et concepts compris. Les performances sont approximatives. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 1.5.6 — profils de toit, vitrages et carrosseries
+
+Dans **Réglages → Carrosseries**, sélectionne **Créations du jeu**. Dans le **Garage**, ouvre la **Vue rapprochée** et fais glisser la voiture jusqu’à la voir de profil. Compare par exemple les pavillons de la Porsche 911, du Tesla Model Y Juniper et de la Renault 5 E-Tech. Les 40 circuits et les identifiants des sauvegardes sont conservés.
+
+- Les 833 entrées routières se répartissent entre 296 profils de pavillon et de caisse. Un même profil peut servir à plusieurs finitions et recevoir des dimensions, des faces ou des roues différentes. Les 15 entrées avec courbes de référence conservent leurs repères prioritaires. Les quatre monoplaces et trois véhicules Tesla spécialisés gardent leur propre construction. Les modèles détaillés dédiés restent disponibles.
+- Le pare-brise et la lunette ont chacun leur inclinaison et leur rayon de raccordement au toit. Le bombé du toit tient compte de la distance réelle au centre. Les montants, la découpe des vitres et les retours des boucliers suivent la forme de chaque famille. Les passages de roues sont raccordés aux ailes en fonction du débattement disponible.
+- Les optiques suivent les ailes. Plusieurs signatures sont spécifiques, dont celles des Renault 5 E-Tech, BMW M3 et M4, Audi RS 6 et RS 7 et Charger récentes. Les dimensions des Tesla Model Y Juniper, Model X Plaid et Model S Plaid 2026 ont été précisées.
+- Les nouveaux profils sont construits dans le jeu. Les illustrations et données de constructeurs ont servi de repères visuels sur une sélection de véhicules. Les autres profils sont estimés et certaines générations partagent des formes. Aucune nouvelle photo ni aucun maillage tiers n’est embarqué.
+
+Exemples de références consultées pour les proportions
+
+- Manuels Tesla [Model Y](https://www.tesla.com/ownersmanual/modely/fr_fr/GUID-1E76B638-7B12-4D9A-8767-94B7F1E92A0E.html), [Model 3](https://www.tesla.com/ownersmanual/model3/fr_fr/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html), [Model S](https://www.tesla.com/ownersmanual/models/fr_fr/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html) et [Model X](https://www.tesla.com/ownersmanual/modelx/fr_fr/GUID-91E5877F-3CD2-4B3B-B2B8-B5DB4A6C0A05.html).
+- BYD [Seal](https://www.byd.com/eu/electric-cars/seal), [Sealion 7](https://www.byd.com/eu/electric-cars/sealion-7) et [Dolphin](https://www.byd.com/eu/electric-cars/dolphin).
+- [Porsche 911](https://www.porsche.com/usa/models/911/configure/), [Ford Mustang](https://www.ford.com/cars/mustang/), [Lamborghini Huracán](https://www.lamborghini.com/en-en/history/huracan-evo), [Ferrari 296 GTB](https://www.ferrari.com/en-EN/auto/296-gtb) et [Aston Martin Vantage](https://www.astonmartin.com/en/models/vantage-coupe).
+- [MINI Cooper](https://www.mini.fr/fr_FR/home/range/all-electric-mini-cooper/technical-data.html), [Renault 5](https://www.renault.fr/vehicules-electriques/r5-e-tech-electrique.html), [Citroën Ami](https://www.citroen.fr/vehicules/ami.html), [Jeep Wrangler](https://www.jeep.com/wrangler.html), [Dacia Duster](https://www.dacia.co.uk/vehicles/duster.html) et [Ford F-150](https://www.ford.com/trucks/f150/).
+
+Après `python3 tools/pack.py`, exécute `node tools/check-shapes18.cjs`, `node tools/check-panda19.cjs`, `node tools/check-photo19.cjs` et `node tools/check-fleet17.cjs` pour contrôler les profils et les maillages.
 
 ## Version 1.5.2 — carrosseries et habitacles du garage
 

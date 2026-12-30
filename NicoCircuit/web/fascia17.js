@@ -3,8 +3,12 @@
 function fronts17(body,car,p,station,belt,sill,low){
  const {lights,grille,tail,era}=p,X=p.w/2,panda=pandaGeneration19(car);
  const historic=era<1989,sport=['super','gt','roadster','coupe','muscle'].includes(p.type);
- const mini=car.brand==='MINI',j01=photoReference19(car)===photoProfiles19.miniJ01,tallBMW=grille==='kidney'&&/^(M3|M4|i4|XM|iX|i7|Série 7)/.test(car.name)&&era>2018;
+ const photo=photoReference19(car),mini=car.brand==='MINI',j01=photo===photoProfiles19.miniJ01,tallBMW=grille==='kidney'&&/^(M3|M4|i4|XM|iX|i7|Série 7)/.test(car.name)&&era>2018;
  const audi=car.brand==='Audi'&&grille==='shield';
+ const rs=audi&&/^RS [67]/.test(car.name),g80=tallBMW&&/^M[34] /.test(car.name);
+ const r5=car.brand==='Renault'&&/^5 (E-Tech|Turbo 3E)/.test(car.name);
+ const r34=car.brand==='Nissan'&&car.name.includes('R34');
+ const charger=car.brand==='Dodge'&&car.name.startsWith('Charger')&&era>=2015;
  const lowNose=p.type==='super'&&car.brand!=='Bugatti'&&!audi,highLamp=lampsOnHood17(car,p);
  const camaro=car.brand==='Chevrolet'&&car.name.startsWith('Camaro');
  const challenger=car.brand==='Dodge'&&car.name.startsWith('Challenger');
@@ -13,6 +17,7 @@ function fronts17(body,car,p,station,belt,sill,low){
  const porsche=car.brand==='Porsche'&&sport;
  const truck=car.brand==='Chevrolet'&&['box','pickup'].includes(p.type);
  const benz=car.brand==='Mercedes-Benz'&&!car.ev&&!lowNose;
+ const wrapRear=!photo&&!mini&&era>=2000&&(tail==='split'||tail==='bar');
  const front=station.bind(null,0),rear=station.bind(null,1);
  for(const face of [front,rear]){
   body.grid('paint',low?14:56,low?5:21,(u,v)=>face(2*u-1,v));
@@ -45,6 +50,23 @@ function fronts17(body,car,p,station,belt,sill,low){
  const stripe=(face,finish,x1,x2,mid,thick,offset,rise=0,arch=0)=>{
   body.grid(finish,low?5:24,2,(u,v)=>face(mix(x1,x2,u),mid+rise*u+arch*4*u*(1-u)+thick*(v-.5),offset))
  };
+ // Lamp sections [distance across the nose, bottom, top]. Beyond 1 the
+ // distance is measured in metres down the wing, limited by the arch.
+ // Share the corner sample and turn the lens offset from Z towards X.
+ function ribbon(face,s,finish,rows,d,layers=1){
+  const nose=face===front,end=nose?0:1,dir=nose?1:-1;
+  const overhang=nose?p.front:p.l-p.front-p.wb;
+  const run=Math.min(1,Math.max(0,overhang-p.wheel-.11)/.24);
+  const steps=low?2:4,count=rows.length-1;
+  body.grid(finish,count*steps,low?1:layers,(u,v,i)=>{
+   const k=Math.min(count-1,Math.floor(i/steps)),a=rows[k],b=rows[k+1],f=i/steps-k;
+   const x=mix(a[0],b[0],f),y=mix(mix(a[1],b[1],f),mix(a[2],b[2],f),v);
+   const t=end+dir*Math.max(0,x-1)*run/p.l;
+   const pt=station(t,s*Math.min(x,1),y,d*clamp((1.045-x)/.09,0,1));
+   pt[0]+=s*d*clamp((x-.88)/.15,0,1);
+   return pt
+  })
+ }
  function grillePanel(center,y,w,h,exponent,taper=0,vertical=false){
   const edge=historic||['spindle','kidney','shield'].includes(grille)?'chrome':'trim';
   if(!low)at(front,edge,center,y,w+.014,h+.017,exponent,.009,0,taper);
@@ -141,6 +163,15 @@ function fronts17(body,car,p,station,belt,sill,low){
    for(const k of [-3,-1,1,3])roundel(k*.034,.718,.047);
    for(let j=-8;j<=8;j++)body.cord('trim',.003,9,u=>front(j*.057*(1-.088*u),.265+.465*u,.023))
   }
+ }else if(r5){
+  stripe(front,'black',-.57,.57,.829,.047,.012);
+  at(front,'black',0,.812,.103,.15,.71,.021);
+  if(!low)for(const s of [-1,1])for(const v of [-1,1]){
+   body.cord('chrome',.006,5,u=>front(s*.071*u,.812+v*.112*(1-u),.031))
+  }
+ }else if(rs){
+  duct(0,.179,.642,[.399,.477,.505,.53,.555,.516,.451],'edge');
+  if(!low)for(const x of [-.1035,-.0345,.0345,.1035])roundel(x,.691,.043);
  }else if(camaro||challenger){
   if(challenger){
    at(front,'black',0,.742,.94,.18,.35,.01);
@@ -222,7 +253,9 @@ function fronts17(body,car,p,station,belt,sill,low){
   grillePanel(0,.744,.509,.128,.39,.066)
  }else if(grille==='kidney'){
   for(const s of [-1,1]){
-   if(tallBMW){
+   if(g80){
+    duct(s*.188,.177,.689,[.138,.161,.167,.168,.168,.164,.158,.121],'edge')
+   }else if(tallBMW){
     grillePanel(s*.206,.529,.182,.376,.438,-.055);
     if(!low)for(const y of [.261,.446,.641,.81])stripe(front,'trim',s*.057,s*.362,y,.014,.033)
    }else grillePanel(s*.213,.736,.184,.175,.55,-.046,true)
@@ -244,13 +277,32 @@ function fronts17(body,car,p,station,belt,sill,low){
   at(front,'liner',0,.273,w,.109,.42,.019,0,-.106);
   if(!low)for(const y of [.208,.26,.312])stripe(front,'trim',-.932*w,.932*w,y,.009,.025)
  }
- if(tail==='bar'){
-  stripe(rear,'ruby',-.94,.94,.768,.118,.008,0,-.01);
-  stripe(rear,'tail',-.94,.94,.793,.034,.018,0,-.01)
+ if(charger){
+  stripe(rear,'black',-.92,.92,.758,.218,.009);
+  for(const y of [.686,.83])stripe(rear,'tail',-.528,.528,y,.022,.021)
+ }else if(r5){
+  stripe(rear,'black',-.864,.864,.772,.095,.011)
+ }else if(tail==='bar'&&!rs){
+  const span=wrapRear?.416:.94;
+  stripe(rear,'ruby',-span,span,.768,.118,.008,0,-.01);
+  stripe(rear,'tail',-span,span,.793,wrapRear?.024:.034,.018,0,-.01)
  }
  for(const s of [-1,1]){
   const ind=s===-1?'left':'right';
-  if(!low&&!historic&&!lowNose&&!mini&&!porsche&&!truck&&!juniper&&!panda){
+  if(r5){
+   // Squared daytime lamps in the lower bumper, with the inner corner cut.
+   at(front,'black',s*.758,.327,.12,.143,.27,.012);
+   if(!low){
+    const loop=[[.665,.36],[.711,.434],[.851,.434],[.851,.219],[.665,.219],[.665,.36]];
+    for(let i=1;i<loop.length;i++){
+     const a=loop[i-1],b=loop[i];
+     body.cord('running',.006,6,u=>front(s*mix(a[0],b[0],u),mix(a[1],b[1],u),.024))
+    }
+   }
+  }else if(rs||g80){
+   if(rs)duct(s*.752,.183,.405,[.171,.157,.148,.136,.092],'edge');
+   else duct(s*.638,.191,.318,[.205,.204,.174,.144,.083],'edge');
+  }else if(!low&&!historic&&!lowNose&&!mini&&!porsche&&!truck&&!juniper&&!panda){
    const narrow=lights==='vertical';
    at(front,'edge',.77*s,.317,narrow?.063:.135,.147,.48,.012,-.025);
    at(front,'liner',.77*s,.317,narrow?.048:.122,.122,.46,.021,-.025);
@@ -331,6 +383,48 @@ function fronts17(body,car,p,station,belt,sill,low){
    at(front,'edge',.717*s,.609,.17,.078,.31,.013);
    at(front,'head',.669*s,.612,.107,.041,.31,.022);
    at(front,ind,.822*s,.612,.039,.041,.36,.022)
+  }else if(!photo&&!truck&&!rolls&&!camaro&&!challenger&&(r5||r34||era>=2000&&['slim','swept','rect'].includes(lights))){
+   const block=lights==='rect',wide=grille==='wide'||grille==='split';
+   const inner=wide?.565:.49;
+   const outline=r5?[[.482,.789,.882],[.549,.685,.901],[.812,.675,.909],[.942,.734,.913],[1,.791,.892],[1.09,.822,.834]]:
+    g80?[[.361,.775,.829],[.489,.722,.863],[.654,.74,.881],[.824,.772,.923],[1,.837,.948],[1.164,.884,.901]]:
+    audi?[[.508,.815,.864],[.568,.722,.899],[.681,.72,.904],[.728,.771,.909],[.896,.778,.936],[1,.829,.949],[1.159,.873,.886]]:
+    block?[[inner,.717,.854],[.588,.664,.88],[.798,.673,.904],[.928,.686,.904],[1,.735,.883],[1.101,.806,.828]]:
+    lights==='swept'?[[inner,.723,.772],[.615,.637,.817],[.774,.644,.893],[.927,.745,.948],[1,.822,.962],[1.177,.872,.893]]:
+    [[inner,.771,.832],[.625,.716,.866],[.765,.733,.902],[.942,.798,.943],[1,.831,.944],[1.144,.87,.883]];
+   if(!low)ribbon(front,s,'edge',outline.map(([x,a,b])=>[x,a-.013,b+.013]),.01,3);
+   ribbon(front,s,'optic',outline,.017,4);
+   if(r34){
+    lens(front,.762,.782,.068,true);
+    at(front,'head',s*.605,.778,.055,.076,.26,.033);
+   }else{
+    const centres=g80?[.535,.729]:[.638,.795];
+    for(const x of centres){
+     const y=(r5?.767:block?.761:.803)+(x-.635)*.23;
+     at(front,'head',s*x,y,.052,block?.047:.031,.61,.028,s*.006);
+     if(!low)at(front,'mirror',s*x,y,.031,block?.032:.019,.81,.035,s*.004)
+    }
+    if(g80)for(const x of centres){
+     const y=.753+(x-.535)*.18;
+     ribbon(front,s,'running',[[x-.073,y+.046,y+.078],[x-.047,y,y+.018],[x+.038,y+.007,y+.025],[x+.076,y+.078,y+.091]],.034)
+    }
+    else if(audi){
+     stripe(front,'running',s*.57,s*.875,.88,.014,.028,.03);
+     if(!low)for(let j=0;j<5;j++){
+      const x=.717+.042*j;
+      ribbon(front,s,'running',[[x,.844+.008*j,.88+.008*j],[x+.023,.831+.008*j,.861+.008*j]],.032)
+     }
+    }else if(r5){
+     ribbon(front,s,'running',[[.519,.839,.859],[.557,.853,.875],[.872,.863,.886],[.944,.797,.862]],.03)
+    }else if(era>=2010){
+     const top=outline.slice(1).map(([x,a,b])=>[x,b-.037,b-.019]);
+     top.pop();
+     ribbon(front,s,'running',top,.029)
+    }
+   }
+   const base=block?.766:.838,tip=block?.815:.865;
+   ribbon(front,s,ind,[[.903,base,base+.029],[1,tip-.008,tip+.018],[1.058,tip,tip+.012]],.026);
+   if(!low&&car.brand==='Peugeot')body.cord('running',.008,9,u=>front(s*(.911-.026*u),.805-.353*u,.032))
   }else{
    const thin=lights==='slim',block=lights==='rect',vert=lights==='vertical';
    const w=vert?.078:truck?.152:block?.196:audi||grille==='wide'?.187:.232,h=vert?.203:thin?.078:block?.126:.106;
@@ -375,8 +469,28 @@ function fronts17(body,car,p,station,belt,sill,low){
    for(const v of [.17,.39,.61])body.cord('tail',.005,14,u=>tri(.09+.79*u,v,.022));
    body.cord('running',.003,12,u=>tri(.95,u*.78+.12,.02));
   }else if(tail==='round'){
-   for(const x of [.611,.812])lens(rear,x,.744,.087,false);
+   if(r34){
+    lens(rear,.584,.742,.079,false);
+    lens(rear,.807,.742,.107,false)
+   }else for(const x of [.611,.812])lens(rear,x,.744,.087,false);
    at(rear,ind,s*.77,.552,.091,.022,.47,.016)
+  }else if(r5){
+   ribbon(rear,s,'edge',[[.792,.63,.903],[.839,.382,.973],[.963,.404,.974],[1,.531,.932],[1.064,.681,.851]],.012,8);
+   ribbon(rear,s,'ruby',[[.825,.584,.912],[.864,.427,.948],[.946,.443,.952],[1,.586,.909],[1.05,.706,.833]],.019,8);
+   for(const y of [.505,.751,.838])stripe(rear,'tail',s*.862,s*.951,y,.049,.029,.031);
+   stripe(rear,ind,s*.86,s*.952,.637,.038,.029)
+  }else if(wrapRear){
+   const inner=charger?.486:.401;
+   const outline=[[inner,.696,.808],[.584,.661,.833],[.763,.652,.875],[.913,.693,.882],[1,.737,.874],[1.12,.765,.832],[1.221,.812,.823]];
+   if(!low)ribbon(rear,s,'edge',outline.map(([x,a,b])=>[x,a-.012,b+.012]),.01,4);
+   ribbon(rear,s,'ruby',outline,.016,4);
+   ribbon(rear,s,'tail',[[inner,.777,.801],[.593,.79,.814],[.806,.831,.85],[1,.821,.847],[1.12,.796,.815],[1.187,.81,.82]],.026);
+   if(!low||charger){
+    const lower=g80?[[.565,.717,.735],[.771,.712,.736],[.854,.747,.78],[.924,.81,.842]]:
+     [[inner,.706,.725],[.751,.689,.708],[.914,.728,.747],[1,.784,.813]];
+    ribbon(rear,s,'tail',lower,.026)
+   }
+   ribbon(rear,s,ind,[[.61,.746,.767],[.758,.756,.775],[.842,.776,.79]],.03)
   }else{
    const vertical=mini||tail==='vertical',bar=tail==='bar',square=tail==='rect';
    const w=vertical?mini?.136:.088:square?.205:.244,h=vertical?.251:bar?.064:square?.123:.105;

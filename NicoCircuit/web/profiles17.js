@@ -22,8 +22,8 @@ const bodies17=(()=>{
  body('Tesla Model Y 2023', 'suv', 4.751, 1.921, 1.624, 2.890, 0.875, 0.36, 4, 2023, 'closed', 'swept', 'split');
  body('Tesla Model Y Grande Autonomie', 'suv', 4.751, 1.921, 1.624, 2.890, 0.875, 0.36, 4, 2023, 'closed', 'swept', 'split');
  body('Tesla Model Y Performance', 'suv', 4.751, 1.921, 1.624, 2.890, 0.875, 0.36, 4, 2023, 'closed', 'swept', 'split');
- body('Tesla Model Y Juniper', 'suv', 4.79, 1.92, 1.62, 2.89, 0.91, 0.36, 4, 2025, 'closed', 'slim', 'bar');
- body('Tesla Model Y Performance Juniper', 'suv', 4.79, 1.92, 1.62, 2.89, 0.91, 0.36, 4, 2025, 'closed', 'slim', 'bar');
+ body('Tesla Model Y Juniper', 'suv', 4.797, 1.92, 1.621, 2.89, 0.896, 0.36, 4, 2025, 'closed', 'slim', 'bar');
+ body('Tesla Model Y Performance Juniper', 'suv', 4.797, 1.92, 1.621, 2.89, 0.896, 0.36, 4, 2025, 'closed', 'slim', 'bar');
  body('Tesla Model Y L', 'suv', 4.98, 1.92, 1.67, 3.04, 0.91, 0.38, 4, 2025, 'closed', 'slim', 'bar');
  body('Tesla Model 3', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.84, 0.34, 4, 2019, 'closed', 'swept', 'split');
  body('Tesla Model 3 Performance', 'sedan', 4.72, 1.85, 1.44, 2.88, 0.84, 0.34, 4, 2019, 'closed', 'swept', 'split');
@@ -37,7 +37,7 @@ const bodies17=(()=>{
  body('Tesla Model S Plaid', 'fastback', 5.02, 1.99, 1.43, 2.96, 0.96, 0.36, 4, 2022, 'closed', 'slim', 'split');
  body('Tesla Model X', 'suv', 5.04, 2.00, 1.68, 2.96, 0.97, 0.38, 4, 2017, 'closed', 'swept', 'split');
  body('Tesla Model X P100D', 'suv', 5.04, 2.00, 1.68, 2.96, 0.97, 0.38, 4, 2017, 'closed', 'swept', 'split');
- body('Tesla Model X Plaid', 'suv', 5.06, 2.00, 1.68, 2.96, 0.98, 0.38, 4, 2023, 'closed', 'slim', 'split');
+ body('Tesla Model X Plaid', 'suv', 5.057, 1.999, 1.68, 2.965, 0.988, 0.38, 4, 2023, 'closed', 'slim', 'split');
  body('Tesla Cybertruck', 'cyber', 5.68, 2.10, 1.79, 3.64, 0.94, 0.45, 4, 2024, 'closed', 'slim', 'bar');
  body('Tesla Cybertruck Cyberbeast', 'cyber', 5.68, 2.10, 1.79, 3.64, 0.94, 0.45, 4, 2024, 'closed', 'slim', 'bar');
  body('Tesla Roadster 2008', 'roadster', 3.95, 1.87, 1.13, 2.35, 0.84, 0.31, 2, 2008, 'closed', 'swept', 'split');
@@ -984,7 +984,7 @@ const bodies17=(()=>{
  body('Jeep Gladiator 2020 · F9', 'pickup', 5.54, 1.88, 1.89, 3.49, 0.75, 0.40, 4, 2020, 'slots', 'round', 'vertical');
 
  // Tesla
- body('Tesla Model S Plaid 2026', 'fastback', 5.05, 1.99, 1.43, 2.96, 0.96, 0.36, 4, 2026, 'closed', 'slim', 'split');
+ body('Tesla Model S Plaid 2026', 'fastback', 5.046, 1.987, 1.43, 2.96, 0.963, 0.36, 4, 2026, 'closed', 'slim', 'split');
 
  return entries;
 })();

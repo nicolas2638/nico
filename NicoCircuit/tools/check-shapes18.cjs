@@ -6,10 +6,13 @@ const document={createElement:()=>({getContext:()=>new Proxy({
  createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),
  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),measureText:s=>({width:String(s).length*12})},{get:(o,k)=>k in o?o[k]:noop})})};
 const game=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0];
-const api=new Function('THREE','document',game+'\nreturn {cars,ROUTES,seedFor,profile17,bodyProfile17,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}')(THREE,document);
-const {cars,ROUTES,seedFor,profile17,bodyProfile17,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}=api;
+const api=new Function('THREE','document',game+'\nreturn {cars,ROUTES,seedFor,profile17,bodyProfile17,shape18,paneRise21,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}')(THREE,document);
+const {cars,ROUTES,seedFor,profile17,bodyProfile17,shape18,paneRise21,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}=api;
 assert.equal(cars.length,840);assert.equal(ROUTES.length,40);
 assert.equal(seedFor(cars.slice(0,837).map(c=>c.key).join('\n')),3437463378);
+const sections=new Set();
+const narrowCanopies=new Set(['Aston Martin Valhalla','Aston Martin Valkyrie',
+ 'Mercedes-Benz AMG One','Mercedes-Benz CLK GTR','McLaren Speedtail','Toyota GR010']);
 let roads=0,special=0,verifiedWheels=0;
 for(const c of cars){
  const p=profile17(c);assert(p);
@@ -18,7 +21,25 @@ for(const c of cars){
  const [foot,crown,bend,back,scuttle,boot,width,round]=bodyProfile17(c,p);
  assert([foot,crown,bend,back,scuttle,boot,width,round].every(Number.isFinite),c.key);
  assert(foot>0&&foot<crown&&crown<bend&&bend<back&&back<1,c.key+' greenhouse');
- assert(width>.6&&width<.95&&scuttle>.4&&boot>.4,c.key+' height/width');
+ // Some two-seat prototypes have a central canopy and the Beetle's
+ // deck extends below the belt. Keep stricter bounds on ordinary profiles.
+ assert(width>(narrowCanopies.has(c.key)?.53:.6)&&width<.95&&scuttle>.4&&
+        boot>(c.key==='Volkswagen Coccinelle'?.38:.4),c.key+' height/width');
+ const design=shape18(c,p);
+ sections.add(JSON.stringify(design.section));
+ assert(design.photo||Object.keys(design).length>1,c.key+' missing profile');
+ for(const k of ['corner','rearCorner','archTrim','glassBow','taper','rearTaper','noseDrop']){
+  if(k in design)assert(design[k]>=0&&design[k]<.5,c.key+' '+k)
+ }
+ for(const curvature of [design.frontRise??.391,design.rearRise??.427]){
+  assert.equal(paneRise21(0,curvature),0);
+  assert(Math.abs(paneRise21(1,curvature)-1)<1e-8);
+  let y=0;
+  for(let n=1;n<=64;n++){
+   const h=paneRise21(n/64,curvature);
+   assert(h>=y&&h<=1.00001,c.key+' glazing');y=h
+  }
+ }
  const shape=bodyContour18(c,p,round);
  assert(shape.corner>=.075&&shape.corner<=.36&&shape.shoulder<.03&&shape.roofArc>0,c.key+' contour');
  // A glass point at half-run must stay below 57% elevation instead of ballooning.
@@ -33,8 +54,13 @@ for(const c of cars){
  }
 }
 assert.equal(roads+special,840);
+assert(sections.size>=296);
+console.log(sections.size,'distinct roof and belt sections');
 const get=key=>cars.find(c=>c.key===key);
 for(const [key,expected] of [
+ ['Tesla Model S Plaid 2026',[5.046,1.987,1.43,2.96,.963]],
+ ['Tesla Model Y Juniper',[4.797,1.92,1.621,2.89,.896]],
+ ['Tesla Model X Plaid',[5.057,1.999,1.68,2.965,.988]],
  ['Tesla Model Y 2023',[4.751,1.921,1.624,2.890,.875]],
  ['BYD Dolphin 2023',[4.29,1.77,1.57,2.70,.83]],
  ['MINI Cooper SE',[3.858,1.756,1.460,2.526,.746]],

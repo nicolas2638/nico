@@ -15,9 +15,9 @@ python3 - <<'PY'
 import plistlib, subprocess, zipfile, pathlib, os
 app=pathlib.Path('build/Payload/NicoCircuit.app')
 sdk=subprocess.check_output(['xcrun','--sdk','iphoneos','--show-sdk-version'],text=True).strip()
-info=dict(CFBundleName='NicoCircuit',CFBundleDisplayName='Nico Circuit',CFBundleIdentifier='com.nico.circuitgame',CFBundleExecutable='NicoCircuit',CFBundleVersion='20',CFBundleShortVersionString='1.5.5',CFBundlePackageType='APPL',CFBundleDevelopmentRegion='fr',CFBundleInfoDictionaryVersion='6.0',CFBundleSupportedPlatforms=['iPhoneOS'],MinimumOSVersion='16.0',UIDeviceFamily=[1],LSRequiresIPhoneOS=True,UIRequiredDeviceCapabilities=['arm64','metal'],UILaunchScreen={},UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False),UIStatusBarHidden=True,UIRequiresFullScreen=True,UISupportedInterfaceOrientations=['UIInterfaceOrientationLandscapeRight','UIInterfaceOrientationLandscapeLeft'],CFBundleIcons=dict(CFBundlePrimaryIcon=dict(CFBundleIconFiles=['AppIcon60x60'])),DTPlatformName='iphoneos',DTSDKName='iphoneos'+sdk,DTPlatformVersion=sdk,CADisableMinimumFrameDurationOnPhone=True)
+info=dict(CFBundleName='NicoCircuit',CFBundleDisplayName='Nico Circuit',CFBundleIdentifier='com.nico.circuitgame',CFBundleExecutable='NicoCircuit',CFBundleVersion='21',CFBundleShortVersionString='1.5.6',CFBundlePackageType='APPL',CFBundleDevelopmentRegion='fr',CFBundleInfoDictionaryVersion='6.0',CFBundleSupportedPlatforms=['iPhoneOS'],MinimumOSVersion='16.0',UIDeviceFamily=[1],LSRequiresIPhoneOS=True,UIRequiredDeviceCapabilities=['arm64','metal'],UILaunchScreen={},UIApplicationSceneManifest=dict(UIApplicationSupportsMultipleScenes=False),UIStatusBarHidden=True,UIRequiresFullScreen=True,UISupportedInterfaceOrientations=['UIInterfaceOrientationLandscapeRight','UIInterfaceOrientationLandscapeLeft'],CFBundleIcons=dict(CFBundlePrimaryIcon=dict(CFBundleIconFiles=['AppIcon60x60'])),DTPlatformName='iphoneos',DTSDKName='iphoneos'+sdk,DTPlatformVersion=sdk,CADisableMinimumFrameDurationOnPhone=True)
 (app/'Info.plist').write_bytes(plistlib.dumps(info,fmt=plistlib.FMT_BINARY))
-ipa='out/Nico-Circuit-1.5.5-iPhone-TEST-unsigned.ipa'
+ipa='out/Nico-Circuit-1.5.6-iPhone-TEST-unsigned.ipa'
 with zipfile.ZipFile(ipa,'w',zipfile.ZIP_DEFLATED) as z:
  for f in app.iterdir(): z.write(f,f.relative_to('build'))
 with zipfile.ZipFile(ipa) as z:
