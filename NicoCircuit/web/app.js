@@ -98,7 +98,7 @@ function displayHome(reset=true){
  room.scene.environment=environment06(studio?'studio14':'forest');
  room.studioFloor.visible=studio;room.plane.visible=room.wall.visible=!studio;
  if(room.markings)room.markings.visible=!studio;
- room.sun.intensity=studio?.90:2.27;room.key.intensity=studio?.51:1.32;room.hemi.intensity=studio?.53:1.04;
+ room.sun.intensity=studio?.58:2.27;room.key.intensity=studio?.34:1.32;room.hemi.intensity=studio?.43:1.04;
  if(studio)studioShadows15(room.car,c);
  $('showroom').hidden=!studio;
  $('paints').hidden=!!(c.film||c.filmPaint);$('brandName').textContent=c.brand;$('carName').textContent=c.name;

@@ -1,6 +1,16 @@
-# Nico Circuit 1.5.6 TEST
+# Nico Circuit 1.5.7 TEST
 
 Jeu de course 3D hors ligne. Le garage regroupe 840 entrées, variantes et concepts compris. Les performances sont approximatives. Les 40 pistes utilisent des coordonnées géographiques adaptées. Décor, dénivelé, largeur, zones de dégagement et position des stands sont approximatifs. Plusieurs configurations sont historiques.
+
+## Version 1.5.7 — silhouettes sur photos et détails de carrosserie
+
+Pour observer les modifications, ouvre **Réglages → Carrosseries → Créations du jeu**, puis **Garage → Vue rapprochée**. Fais pivoter la voiture pour voir le raccord entre le toit et la lunette, les reliefs des portes, les roues et les phares. La vue en piste emploie la même carrosserie. Les maillages dédiés de la Plaid 2026, de la Dolphin 2023, de la Charger et des R34 restent prioritaires en haute définition.
+
+- Les deux versions des Tesla Model Y, 3, S et X ont chacune leur profil. Les hauteurs des pavillons ont été échantillonnées sur les vues de côté des constructeurs. La base des fenêtres, les passages de roue, les feux et les poignées sont ajustés séparément. Les données de la génération la plus proche servent pour certaines finitions.
+- Les 25 profils supplémentaires ou affinés correspondent à 49 entrées du générateur de carrosseries. Les autres véhicules partagent les améliorations de forme et de finition lorsque leur construction le permet. Les photos de référence ne sont pas incluses. Les surfaces sont des interprétations indépendantes et les profils ne sont pas des relevés de carrosserie complets.
+- Les flancs se creusent entre les deux ailes. Les pneus reçoivent une bande de roulement et des marquages originaux. Les étriers restent fixes quand les roues tournent. Le garage utilise un éclairage plus diffus avec des reflets allongés. Les concurrents conservent leurs roues allégées.
+
+Les relevés du fichier `web/electric22.js` complètent les manuels et illustrations cités en 1.5.6. Ils incluent les [Model Y 2020–2024](https://www.tesla.com/ownersmanual/2020_2024_modely/en_us/GUID-E47C4A6D-528E-419C-8C57-FD3864644C34.html), [Model 3 2017–2023](https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html), [Model S 2012–2020](https://www.tesla.com/ownersmanual/2012_2020_models/en_us/GUID-5FB8FC1E-0B1D-4ECC-99D6-4EEE2B8FB725.html), [Model X 2015–2020](https://www.tesla.com/ownersmanual/2015_2020_modelx/en_us/GUID-5FB8FC1E-0B1D-4ECC-99D6-4EEE2B8FB725.html), [BYD Atto 2](https://www.byd.com/eu/electric-cars/atto-2) et [Dolphin Surf](https://www.byd.com/eu/electric-cars/dolphin-surf). Le fichier `web/contours22.js` associe à chacun des 13 autres profils le lien vers la vue utilisée, dont les 911, Huracán, Renault 5, Wrangler et Silverado.
 
 ## Version 1.5.6 — profils de toit, vitrages et carrosseries
 

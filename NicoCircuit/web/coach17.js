@@ -57,6 +57,8 @@ function buildFleet17(car,paint,low=false){
  const [foot,crown,bend,back,scuttle,boot,roofWidth,round]=design.section;
  const old=era<1990,pickup=type==='pickup';
  const photo=design.photo,j01=photo===photoProfiles19.miniJ01,panda=pandaGeneration19(car);
+ const electric=electric22(car,p),reference=electric||photo||contour22(car,p);
+ if(reference)root.userData.elevation22=true;
  const mini=car.brand==='MINI',porsche=car.brand==='Porsche', bugatti=car.brand==='Bugatti';
  const sport=['super','gt','roadster','coupe','muscle'].includes(type),supercar=type==='super';
  const square=['box','van','pickup'].includes(type),raised=square||type==='suv';
@@ -77,7 +79,7 @@ function buildFleet17(car,paint,low=false){
   const flow=mix(mix(frontH,middle,1-(1-sat(t/foot))**2),rearH,smooth((t-back)/(1-back)));
   // Clearance follows the actual circular opening, including both returns.
   // Never inflate an entire fender to satisfy the height at a single point.
-  const sculpt=(photo?H*photoCurve19(photo.belt,t):flow)+contour.shoulder*shoulders(t)-.009*bump((t-.53)/.155);
+  const sculpt=(reference?H*photoCurve19(reference.belt,t):flow)+contour.shoulder*shoulders(t)-.009*bump((t-.53)/.155);
   const z=t*L,clearance=raised?.035:.021,outerArch=arch+archWidth;
   const required=Math.max(archEnvelope18(z,a,R,outerArch),archEnvelope18(z,b,R,outerArch));
   const peak=required?required+clearance:0;
@@ -93,7 +95,13 @@ function buildFleet17(car,paint,low=false){
  const stepZ=t=>smooth(1-t*L/(a-arch*.88))-smooth(1-(1-t)*L/(L-b-arch*.88));
  const waist=(t,k)=>{
   const blister=shoulders(t);
-  const x=1-(j01?.026:sport?.04:.023)*(1-blister)-.048*(1-k)**4-.027*k**10-.015*bump((k-.38)/.207)+.006*bump((k-.82)/.045)-.004*bump((k-.168)/.079);
+  // The shoulder, door concavity and lower return each vary along
+  // the flank. Keep the two fenders full and pull the door skin in.
+  const door=smooth((t*L-a)/(.43*p.wb))*smooth((b-t*L)/(.43*p.wb));
+  const shoulder=.802+.069*smooth((t-.18)*1.46);
+  const relief=door*((sport?.027:.016)*bump((k-.4-.074*t)/.266)
+   +.009*bump((k-.194-.07*t)/.061)-.006*bump((k-shoulder)/.067));
+  const x=1-(j01?.026:sport?.037:.02)*(1-blister)-.054*(1-k)**4-.045*k**8-.009*bump((k-.36)/.197)+.004*bump((k-shoulder)/.071)-relief;
   return X*taper(t)*x
  };
  function station(t,u,k,extrude=0){
@@ -168,8 +176,8 @@ function buildFleet17(car,paint,low=false){
   }
   if(!low){
    // Rocker return, cut lines on bonnet and boot, flank accent.
-   body.cord('edge',panda?.0016:.0028,32,u=>deck(mix(.022,foot+.042,u),s*(.635+.135*u),.001));
-   body.cord('edge',.0034,20,u=>deck(mix(back-.033,.994,u),s*(.702-.058*u),.002));
+   body.cord('edge',panda?.0016:.0021,32,u=>deck(mix(.022,foot+.042,u),s*(.635+.135*u),.001));
+   body.cord('edge',.0021,20,u=>deck(mix(back-.033,.994,u),s*(.702-.058*u),.002));
    body.grid(raised||mini?'rubber':'paint',24,6,(u,v)=>{
     const t=mix(a+arch,b-arch,u)/L;return flank(t,s,v*.159,.006+.035*(1-v)**3)
    });
@@ -185,9 +193,10 @@ function buildFleet17(car,paint,low=false){
     body.grid('trim',24,3,(u,v)=>flank(mix(a+arch,b-arch,u)/L,s,.029*v,.018+.041*(1-v)));
     body.cord('edge',.003,28,u=>deck(mix(.016,foot-.01,u),s*(.237+.206*u),.003))
    }
-   body.cord('trim',.004,27,u=>flank(mix((a+arch+.014)/L,(b-arch-.014)/L,u),s,.153+.095*u**4,.003));
+   // The crease rolls into both arches over the rocker cover.
+   body.cord(raised?'rubber':'paint',.006,36,u=>flank(mix((a+arch+.014)/L,(b-arch-.014)/L,u),s,.186+.081*u**4,.004));
    for(const t of [(a-arch-.063)/L,(b+arch+.063)/L])if(t>.012&&t<.989){
-    body.cord('edge',.0028,14,u=>flank(t+(t<.5?-1:1)*.056*u,s,.735+.024*u,.002))
+    body.cord('edge',.0021,18,u=>flank(t+(t<.5?-1:1)*Math.min(.068,t<.5?t:1-t)*u,s,.748+.046*u,.002))
    }
    if(bugatti){
     body.cord('chrome',.016,32,u=>flank((b-.814+.382*Math.sin(Math.PI*u))/L,s,.546+.436*Math.cos(Math.PI*u),.023),8)
@@ -219,8 +228,9 @@ function buildFleet17(car,paint,low=false){
   const sag=contour.crownDrop*crownOffset**2/(crownOffset**2+.41);
   const roofArc=panda==='p80'?.011:panda==='pg'?.017:contour.roofArc,roofLip=panda==='p80'?.004:panda==='pg'?.006:.010;
   const top=H-(sag+roofArc*u*u+roofLip*u**8);
-  const shape=photo?Math.max(line[1]-.01,H*photoCurve19(photo.top,t)-roofArc*u*u-roofLip*u**8):null;
-  const height=photo?mix(mix(line[1]-.01,top,rising),shape,Math.sin(Math.PI*clamp((t-foot)/(back-foot),0,1))**.35):mix(line[1]-.01,top,rising);
+  const shape=reference?Math.max(line[1]-.01,H*photoCurve19(reference.top,t)-roofArc*u*u-roofLip*u**8):null;
+  const loft=mix(line[1]-.01,top,rising);
+  const height=reference?mix(loft,shape,smooth(Math.min(t-foot,back-t)*L/.37)):loft;
   return [u*mix(.913*X*taper(z),roofWidth*X,rising),height,(z-.5)*L]
  }
  function windowSide(t,s,v,dx=0){
@@ -248,13 +258,17 @@ function buildFleet17(car,paint,low=false){
  };
  body.grid('liner',low?5:42,low?6:23,base17);
  const rearPillar=design.rearPillar??(j01?.083:porsche&&sport?.149:supercar?.129:type==='muscle'?.111:square?.03:sport?.072:.058);
- const cutFront=foot+.028,cutBack=back-rearPillar;
- const post=mix(cutFront,cutBack,p.doors===4?.49:mini?.535:.62);
+ const cutFront=foot+(electric?.017:.028);
+ const cutBack=electric?Math.min(back-.049,electric.lightEnd+.001):back-rearPillar;
+ const post=electric&&p.doors===4?clamp(.536,cutFront+.12,cutBack-.15):mix(cutFront,cutBack,p.doors===4?.49:mini?.535:.62);
  // The rear quarter window narrows into the pillar. Its lower edge
  // reaches farther back than the roof seal on fastbacks and coupes.
  const rake=photo||square?0:Math.min(rearPillar*.718,sport||type==='fastback'?.092:.046);
  const edgeFront=v=>cutFront+(photo?0:.006*v*v);
- const edgeRear=v=>cutBack+rake*(.81-v-.32*v**5);
+ // The oval quarter-light turns into the C-pillar around a point
+ // above the sill. The weatherstrip follows the same curved seam.
+ const edgeRear=v=>electric?cutBack+.012-.046*(1-v)**3-.018*v**5:
+  cutBack+rake*(.81-v-.32*v**5);
  for(const s of [-1,1]){
   const side=(lo,hi,material)=>body.grid(material,low?6:30,low?3:9,(u,v)=>windowSide(mix(lo(v),hi(v),u),s,v));
   if(!soft){
@@ -272,8 +286,9 @@ function buildFleet17(car,paint,low=false){
     body.cord('edge',.009,64,u=>windowSide(mix(edgeFront(.914),edgeRear(.914),u),s,.914,.009));
     for(const edge of [edgeFront,edgeRear])body.cord('edge',.008,14,u=>windowSide(edge(u),s,u,.009));
     const pillars=supercar?[]:[post];
-    if((['wagon','suv','box','van'].includes(type)&&rearPillar<.09)||panda&&panda!=='p80')pillars.push(mix(post,cutBack,.68));
-    for(const t of pillars)body.grid(old?'trim':'edge',4,7,(u,v)=>windowSide(t+(u-.5)*(panda==='p80'?.048:panda?.071:.084)/L+(v-.5)*.009,s,v,.007));
+    if(electric) pillars.push(mix(post,cutBack,.716));
+    else if((['wagon','suv','box','van'].includes(type)&&rearPillar<.09)||panda&&panda!=='p80')pillars.push(mix(post,cutBack,.68));
+    for(const t of pillars)body.grid(old?'trim':'edge',4,7,(u,v)=>windowSide(t+(u-.5)*(electric&&t!==post?.027:panda==='p80'?.048:panda?.071:.084)/L+(v-.5)*(electric&&t!==post?-.026:.012),s,v,.007));
     if(['wagon','suv','box'].includes(type)&&!allGlass&&panda!=='p80'&&rearPillar<.09&&bow>.005){
      body.cord('trim',.016,24,u=>pane(mix(crown,bend,u),s*.883,.045));
      for(const t of [crown,bend])body.rod('black',.028,pane(t,s*.883,.045),pane(t,s*.883,-.01))
@@ -284,7 +299,7 @@ function buildFleet17(car,paint,low=false){
     body.cord('chrome',.022,16,u=>[s*X*.472+.175*Math.cos(u*Math.PI),belt(seatZ)+.142+.17*Math.sin(u*Math.PI),L*(seatZ-.5)+.164],7)
    }
    // The door cuts stop on the rim of the wheel opening.
-   const last=Math.min(cutBack-.009,(b-.055)/L),first=Math.max(cutFront,(a+.061)/L);
+   const last=Math.min(cutBack-(electric?.043:.009),(b-.055)/L),first=Math.max(cutFront,(a+.061)/L);
    const lines=p.doors===4?[first,post,last]:[first,Math.min(last,post+.013)];
    lines.forEach((start,idx)=>{
     const end=clamp(start,(a+arch+.018)/L,(b-arch-.016)/L);
@@ -297,14 +312,29 @@ function buildFleet17(car,paint,low=false){
      if(y>belt(t))return [mix(p0[0],windowSide(start,s,0)[0],sat((y-belt(t))/(windowSide(start,s,0)[1]-belt(t)))),y,p0[2]];
      return p0
     };
-    body.cord('edge',panda?.002:.0035,26,stop);
+    body.cord('edge',panda?.002:.0024,26,stop);
     if(idx){
-     const t=start-.041,handlePt=flank(t,s,.879,.009);
-     body.volume('edge',handlePt,[.011,.019,.084],.66);
-     body.volume(panda==='p80'||panda==='p03'?'rubber':old?'chrome':car.ev?'trim':'paint',[handlePt[0]+s*.012,handlePt[1]+.003,handlePt[2]],[.015,.014,panda==='p80'?.056:.078],panda==='p80'?.23:.5)
+     const t=start-.041;
+     if(electric){
+      // A recessed pull is flush with the door and follows its shoulder.
+      const narrow=/Model [3Y]/.test(car.name);
+      const path=(u,v,out)=>flank(t+(u-.5)*.174/L,s,
+       .893+.01*u+(v-.5)*(.022+(narrow?.016*u**3:.003)),out);
+      body.grid('edge',8,3,(u,v)=>path(u,v,.004));
+      body.grid(p.era<=2019?'chrome':'trim',8,3,(u,v)=>path(.045+.91*u,.12+.76*v,.006))
+     }else{
+      const handlePt=flank(t,s,.879,.009);
+      body.volume('edge',handlePt,[.011,.019,.084],.66);
+      body.volume(panda==='p80'||panda==='p03'?'rubber':old?'chrome':car.ev?'trim':'paint',[handlePt[0]+s*.012,handlePt[1]+.003,handlePt[2]],[.015,.014,panda==='p80'?.056:.078],panda==='p80'?.23:.5)
+     }
     }
    });
-   const mirrorT=foot+.069,rootPt=windowSide(mirrorT,s,.092);
+   if(aerodynamicTesla){
+    const camera=Math.min((a+arch+.002)/L,first-.023);
+    body.grid(p.era<2020?'chrome':'trim',8,4,(u,v)=>flank(camera+(u-.5)*.142/L,s,.84+.024*u+(v-.5)*(.047-.034*u),.005));
+    body.volume('optic',flank(camera+.006,s,.856,.011),[.012,.013,.018],.87,0,10)
+   }
+   const mirrorT=foot+(electric?.054:.069),rootPt=windowSide(mirrorT,s,.092);
    const stalk=[s*(X+(panda==='p80'?.031:.044)),rootPt[1]+(panda==='p80'?.044:.067),rootPt[2]-.028];
    body.rod('edge',panda==='p80'?.014:.021,rootPt,stalk,10);
    body.volume('black',stalk,panda==='p80'?[.084,.044,.036]:[.125,.058,.081],panda==='p80'?.26:.62);

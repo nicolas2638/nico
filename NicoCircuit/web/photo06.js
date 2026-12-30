@@ -28,6 +28,22 @@ function environment06(key){
   for(let k=0;k<3;k++)arr[i+k]=T.DataUtils.toHalfFloat(Math.min(64,(raw.charCodeAt(i+k)+.5)*f));
   arr[i+3]=T.DataUtils.toHalfFloat(1)
  }
+ // Long studio softboxes with a black flag below. Adjust the reflected
+ // radiance only once, before the environment map is prefiltered.
+ if(key==='studio14'){
+  const half=T.DataUtils.toHalfFloat,linear=T.DataUtils.fromHalfFloat;
+  for(let y=0;y<dim/2;y++){
+   const h=.5-2*y/dim;
+   if(h<-.35||h>.35)continue;
+   const band=3.0*Math.exp(-(((h-.159)/.048)**4))+.83*Math.exp(-(((h+.206)/.065)**2));
+   const shade=1-.43*Math.exp(-((h+.048)**2)/.005);
+   for(let x=0;x<dim;x++){
+    const gain=band*(.26+.74*(.5+.5*Math.cos(TAU*(x/dim-.14)*3)));
+    const i=4*(y*dim+x);
+    for(let k=0;k<3;k++)arr[i+k]=half(linear(arr[i+k])*shade+gain*(.93+.04*k))
+   }
+  }
+ }
  const tex=new T.DataTexture(arr,dim,dim/2,T.RGBAFormat,T.HalfFloatType);
  tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.LinearSRGBColorSpace;
  tex.flipY=true;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;

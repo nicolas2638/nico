@@ -13,6 +13,15 @@ function fronts17(body,car,p,station,belt,sill,low){
  const camaro=car.brand==='Chevrolet'&&car.name.startsWith('Camaro');
  const challenger=car.brand==='Dodge'&&car.name.startsWith('Challenger');
  const juniper=car.brand==='Tesla'&&car.name.includes('Juniper');
+ // Exterior-view drawings in Tesla's manuals and the BYD EU studio
+ // galleries distinguish the intake paths even where the platforms match.
+ const tesla=car.brand==='Tesla'&&/^Model [3YSX]/.test(car.name);
+ const highland=tesla&&car.name.includes('Highland');
+ const executive=tesla&&/^Model [SX]/.test(car.name);
+ const dolphin=car.brand==='BYD'&&/^Dolphin(?! Mini| Surf)/.test(car.name);
+ const sealion=car.brand==='BYD'&&/^Sea ?[Ll]ion 7/.test(car.name);
+ const seal=car.brand==='BYD'&&/^Seal($| AWD)/.test(car.name);
+ const ocean=seal||sealion;
  const rolls=car.brand==='Rolls-Royce';
  const porsche=car.brand==='Porsche'&&sport;
  const truck=car.brand==='Chevrolet'&&['box','pickup'].includes(p.type);
@@ -66,6 +75,18 @@ function fronts17(body,car,p,station,belt,sill,low){
    pt[0]+=s*d*clamp((x-.88)/.15,0,1);
    return pt
   })
+ }
+ // Closed perimeter between the shadowed back of a recess and its
+ // projecting edge. The outer edge rolls back into the bumper.
+ function throat(x,y,w,h,exp,taper,rake=0){
+  if(low)return;
+  const sp=t=>Math.sign(t)*Math.abs(t)**exp;
+  const ring=(u,k,d)=>{
+   const a=sp(Math.cos(u*TAU)),b=sp(Math.sin(u*TAU));
+   return front(x+w*k*a*(1+taper*b),y+h*k*b+rake*a,d)
+  };
+  body.grid('trim',48,2,(u,v)=>ring(u,1+.046*v,.009+.019*v));
+  body.grid('edge',48,2,(u,v)=>ring(u,1.046+.036*v,.028-.025*v))
  }
  function grillePanel(center,y,w,h,exponent,taper=0,vertical=false){
   const edge=historic||['spindle','kidney','shield'].includes(grille)?'chrome':'trim';
@@ -157,7 +178,7 @@ function fronts17(body,car,p,station,belt,sill,low){
     if(panda==='p26')stripe(front,'running',side*.676,side*.871,.581,.031,.024,0,.013);
    }
   }
- }else if(audi){
+ }else if(audi&&!rs){
   duct(0,.172,.677,[.413,.48,.524,.546,.512,.453,.395],car.name.startsWith('RS')?'trim':'chrome');
   if(!low){
    for(const k of [-3,-1,1,3])roundel(k*.034,.718,.047);
@@ -200,6 +221,34 @@ function fronts17(body,car,p,station,belt,sill,low){
    at(front,'black',0,.641,.11,.11*X/(belt(0)-sill),.99,.035);
    const h=roundel(0,.641,.109);
    for(const angle of [0,TAU/3,2*TAU/3])body.cord('chrome',.007,7,u=>front(.107*u*Math.sin(angle),.641+h*u*Math.cos(angle),.051))
+  }
+ }else if(dolphin){
+  // Dark glass panel rising towards each headlamp. A narrow bright
+  // surround traces its lower edge and turns up at the outer corners.
+  duct(0,.122,.237,[.738,.703,.649,.596,.529,.477],'trim');
+  body.grid('black',low?14:40,low?3:9,(u,v)=>front((2*u-1)*(.473+.116*v),.677+.279*v,.013));
+  stripe(front,'chrome',-.478,.478,.682,.016,.024);
+  stripe(front,'chrome',-.591,.591,.951,.015,.022);
+  if(!low)for(const s of [-1,1]){
+   body.cord('chrome',.0063,10,u=>front(s*(.474+.113*u),.68+.272*u,.026));
+   body.cord('trim',.004,10,u=>front(s*(.051+.108*u),.843-.017*u,.024))
+  }
+ }else if(ocean){
+  duct(0,.107,.194,[.779,.725,.677,.625,.571,.493],'edge');
+  if(!low)for(const s of [-1,1]){
+   body.cord('edge',.003,21,u=>front(s*.525*u,.899+.014*u*u,.006));
+   stripe(front,'trim',s*.025,s*.124,.931,.012,.014)
+  }
+ }else if(tesla&&!juniper){
+  const half=executive?.638:highland?.682:.588;
+  duct(0,.131,highland?.18:.216,[half,half-.015,half-.045,half-.077,half-.125],'trim');
+  if(executive){
+   stripe(front,'black',-.482,.482,.894,.058,.014,.0,.024);
+   stripe(front,'chrome',-.468,.468,.922,.012,.019,0,.027)
+  }
+  if(!low)for(const s of [-1,1]){
+   // Short supports below the intake lip.
+   for(const x of [.165,.348])body.cord('edge',.0043,6,u=>front(s*x,.146+.146*u,.029))
   }
  }else if(juniper){
   stripe(front,'black',-.962,.962,.934,.067,.017,0,-.056);
@@ -270,9 +319,10 @@ function fronts17(body,car,p,station,belt,sill,low){
   grillePanel(0,.67,.491,.201,.36);
   stripe(front,'chrome',-.475,.475,.68,.039,.037)
  }
- const fullBumper=!!panda||lowNose||tallBMW||mini||camaro||challenger||porsche||truck||rolls||juniper;
+ const fullBumper=tesla||ocean||dolphin||!!panda||lowNose||tallBMW||mini||camaro||challenger||porsche||truck||rolls||juniper;
  if(!fullBumper&&!['spindle','mesh','oval','shield'].includes(grille)){
   const w=grille==='closed'?.56:.49;
+  if(!low)throat(0,.273,w,.109,.42,-.106);
   at(front,'edge',0,.273,w+.028,.123,.36,.011,0,-.106);
   at(front,'liner',0,.273,w,.109,.42,.019,0,-.106);
   if(!low)for(const y of [.208,.26,.312])stripe(front,'trim',-.932*w,.932*w,y,.009,.025)
@@ -282,6 +332,9 @@ function fronts17(body,car,p,station,belt,sill,low){
   for(const y of [.686,.83])stripe(rear,'tail',-.528,.528,y,.022,.021)
  }else if(r5){
   stripe(rear,'black',-.864,.864,.772,.095,.011)
+ }else if(juniper){
+  stripe(rear,'black',-.953,.953,.826,.165,.015,0,-.013);
+  stripe(rear,'tail',-.94,.94,.792,.027,.025,0,-.018)
  }else if(tail==='bar'&&!rs){
   const span=wrapRear?.416:.94;
   stripe(rear,'ruby',-span,span,.768,.118,.008,0,-.01);
@@ -299,13 +352,44 @@ function fronts17(body,car,p,station,belt,sill,low){
      body.cord('running',.006,6,u=>front(s*mix(a[0],b[0],u),mix(a[1],b[1],u),.024))
     }
    }
+  }else if(tesla){
+   // The Model 3 Highland has an uninterrupted bumper. Legacy Y/3
+   // and the SX family carry a narrow lamp above a vertical brake duct.
+   if(!highland&&!juniper){
+    const lower=executive&&car.name.startsWith('Model S');
+    const slit=lower?[[.58,.499,.549],[.81,.303,.607],[.948,.292,.63],[.98,.379,.598]]:
+     [[.676,.479,.509],[.813,.487,.547],[.94,.486,.579],[.963,.439,.573]];
+    ribbon(front,s,'black',slit,.016,4);
+    if(!low){
+     ribbon(front,s,'head',[[.71,.504,.514],[.849,.517,.532],[.953,.537,.551]],.024);
+     ribbon(front,s,'trim',[[.914,.397,.505],[.942,.294,.509],[.956,.264,.538],[.97,.412,.526]],.017,4);
+     ribbon(front,s,'liner',[[.929,.424,.476],[.953,.317,.487],[.967,.424,.518]],.026,3)
+    }
+   }
+  }else if(dolphin){
+   ribbon(front,s,'black',[[.475,.508,.546],[.761,.525,.57],[.816,.478,.557],[.878,.16,.454],[.939,.125,.146]],.018,5);
+   if(!low)ribbon(front,s,'chrome',[[.49,.508,.518],[.751,.525,.535],[.784,.503,.514]],.025)
+  }else if(ocean){
+   const outline=sealion?[[.469,.298,.315],[.817,.361,.552],[.93,.274,.556],[.992,.292,.315]]:
+    [[.574,.483,.514],[.662,.383,.635],[.77,.309,.616],[.884,.269,.468],[.965,.298,.315]];
+   ribbon(front,s,'trim',outline,.014,5);
+   ribbon(front,s,'liner',outline.map(([x,a,b])=>[x,mix(a,b,.09),mix(a,b,.91)]),.024,4);
+   if(sealion)ribbon(front,s,'edge',[[.517,.718,.726],[.783,.658,.701],[.922,.415,.645],[.995,.3,.34]],.027,3);
+   else if(!low)for(let k=0;k<4;k++){
+    const dx=.038*k;
+    ribbon(front,s,k===0?'head':'trim',[[.609+dx,.49,.509],[.676+dx,.588-.013*k,.604-.013*k]],.032);
+    ribbon(front,s,k===0?'head':'trim',[[.609+dx,.49,.509],[.775+dx,.344+.016*k,.36+.016*k]],.032)
+   }
   }else if(rs||g80){
    if(rs)duct(s*.752,.183,.405,[.171,.157,.148,.136,.092],'edge');
    else duct(s*.638,.191,.318,[.205,.204,.174,.144,.083],'edge');
   }else if(!low&&!historic&&!lowNose&&!mini&&!porsche&&!truck&&!juniper&&!panda){
    const narrow=lights==='vertical';
-   at(front,'edge',.77*s,.317,narrow?.063:.135,.147,.48,.012,-.025);
-   at(front,'liner',.77*s,.317,narrow?.048:.122,.122,.46,.021,-.025);
+   const rake=-.025*s;
+   const width=narrow?.048:.122;
+   at(front,'edge',.77*s,.317,narrow?.063:.135,.147,.48,.012,rake);
+   at(front,'liner',.77*s,.317,width,.122,.46,.016,rake);
+   throat(.77*s,.317,width,.122,.46,0,rake);
    if(sport)for(const y of [.277,.343])stripe(front,'trim',s*.668,s*.865,y,.015,.029,.008)
   }
   const lens=(face,x,y,rad,isHead)=>{
@@ -348,8 +432,26 @@ function fronts17(body,car,p,station,belt,sill,low){
     at(front,ind,s*(x+w*.74),y-.021,w*.17,h*.52,.3,.03)
    }
   }else if(juniper){
-   at(front,'optic',s*.798,.598,.147,.079,.494,.024,s*.044);
-   stripe(front,'head',s*.716,s*.901,.586,.029,.034,.064)
+   ribbon(front,s,'optic',[[.676,.645,.669],[.757,.563,.697],[.919,.571,.722],[1,.606,.742],[1.1,.68,.698]],.016,4);
+   ribbon(front,s,'head',[[.729,.645,.665],[.935,.668,.691],[1,.67,.68]],.028);
+   if(!low)ribbon(front,s,'liner',[[.955,.498,.623],[.976,.23,.648],[.989,.276,.641],[.996,.45,.65]],.016,3)
+  }else if(dolphin||ocean){
+   const lens=dolphin?[[.476,.684,.697],[.576,.697,.947],[.796,.715,.958],[.965,.837,.978],[1,.894,.972],[1.185,.953,.968]]:
+    [[.444,.814,.827],[.556,.809,.887],[.815,.817,.979],[.933,.844,.988],[1,.907,.986],[1.134,.961,.969]];
+   ribbon(front,s,'black',lens,.016,4);
+   if(!low){
+    ribbon(front,s,'optic',lens.map(([x,a,b])=>[x,mix(a,b,.13),mix(a,b,.84)]),.022,4);
+    for(const x of [.634,.781]){
+     const y=dolphin?.809:.845+(x-.446)*.112;
+     at(front,'mirror',s*x,y,.056,dolphin?.092:.046,.897,.028,.018*s);
+     at(front,'optic',s*x,y,.046,dolphin?.078:.041,.91,.032,.018*s);
+     at(front,'head',s*x,y,.024,dolphin?.048:.028,.91,.037,.008*s)
+    }
+   }
+   ribbon(front,s,'running',dolphin?[[.496,.694,.71],[.816,.739,.754],[.942,.844,.867],[1,.925,.934]]:
+     [[.483,.807,.822],[.821,.816,.831],[.942,.84,.859],[1,.905,.92]],.033);
+   if(ocean)ribbon(front,s,'edge',[[.703,.733,.75],[.902,.741,.768],[.977,.865,.878]],.017);
+   ribbon(front,s,ind,[[.903,.917,.943],[1,.947,.958],[1.098,.962,.964]],.029)
   }else if(highLamp){
    if(low)stripe(front,'head',s*.533,s*.862,.876,.082,.01,.033)
   }else if(lights==='round'||lights==='twin'){
@@ -479,6 +581,18 @@ function fronts17(body,car,p,station,belt,sill,low){
    ribbon(rear,s,'ruby',[[.825,.584,.912],[.864,.427,.948],[.946,.443,.952],[1,.586,.909],[1.05,.706,.833]],.019,8);
    for(const y of [.505,.751,.838])stripe(rear,'tail',s*.862,s*.951,y,.049,.029,.031);
    stripe(rear,ind,s*.86,s*.952,.637,.038,.029)
+  }else if(tesla){
+   const paired=!highland&&!juniper;
+   const arc=juniper?[[.684,.757,.837],[.936,.756,.866],[1,.795,.846],[1.132,.808,.815]]:
+    [[.427,.723,.801],[.534,.684,.864],[.79,.673,.886],[.943,.692,.889],[1,.737,.876],[1.143,.801,.833],[1.266,.846,.854]];
+   ribbon(rear,s,'edge',arc,.012,4);
+   ribbon(rear,s,'ruby',arc.map(([x,a,b])=>[x,a+.004,b-.004]),.019,4);
+   ribbon(rear,s,'tail',juniper?[[.606,.773,.801],[.976,.799,.829],[1,.809,.819]]:
+    [[.469,.79,.813],[.553,.814,.838],[.88,.838,.858],[1,.816,.841],[1.112,.815,.823]],.028);
+   if(!low&&!juniper){
+    ribbon(rear,s,'tail',[[paired?.528:.67,.728,.745],[.869,.704,.727],[.948,.726,.76],[.969,.824,.838]],.029);
+    ribbon(rear,s,ind,[[.622,.764,.783],[.84,.762,.794],[.927,.792,.801]],.031)
+   }
   }else if(wrapRear){
    const inner=charger?.486:.401;
    const outline=[[inner,.696,.808],[.584,.661,.833],[.763,.652,.875],[.913,.693,.882],[1,.737,.874],[1.12,.765,.832],[1.221,.812,.823]];
@@ -544,21 +658,48 @@ function lampsOnHood17(car,p){
 }
 function hoodLamp17(body,car,p,s,deck){
  if(car.brand==='Tesla'&&/^Model [Y3SX]/.test(car.name)){
-  // Long swept housing sitting on the actual curved shoulder, a narrow
-  // leading edge and an outer taper, rather than a rounded floating eye.
-  const newer=/Highland|2026|Plaid/.test(car.name);
-  const lamp=(u,v,offset,scale=1)=>{
-   const t=.016+(newer?.086:.108)*u;
-   const mid=.575+.274*u;
-   const width=(newer?.132:.173)*Math.pow(Math.max(.015,Math.sin(Math.PI*u)),.61);
-   return deck(t,s*clamp(mid+(2*v-1)*width*scale,.42,.966),offset);
-  };
-  body.grid('edge',24,10,(u,v)=>lamp(u,v,.0038,1.04));
-  body.grid('optic',24,10,(u,v)=>lamp(.012+.976*u,v,.0059,.94));
-  body.grid('head',13,3,(u,v)=>lamp(.115+.72*u,.38+.29*v,.0081,.9));
-  body.grid('black',12,3,(u,v)=>lamp(.23+.53*u,.23+.08*v,.0092,.9));
-  body.cord('running',.0048,25,u=>lamp(.05+.9*u,.86,.0096,.9));
-  body.cord(s<0?'left':'right',.0036,12,u=>lamp(.59+.32*u,.12,.0095,.9));
+  // Measured frame of each lamp in plan view. A transverse slice
+  // travels rearwards across the actual bonnet, from the inner notch
+  // to the outboard corner. Locations are fractions of body length.
+  const highland=car.name.includes('Highland'),exec=/^Model [SX]/.test(car.name);
+  const rows=highland?[[.481,.009,.012],[.564,.011,.036],[.766,.022,.072],[.903,.041,.093],[.939,.084,.093]]:
+    exec?[[.453,.01,.015],[.576,.011,.049],[.761,.024,.083],[.893,.048,.095],[.948,.088,.095]]:
+    [[.517,.009,.011],[.558,.008,.042],[.716,.01,.079],[.823,.021,.104],[.889,.046,.112],[.917,.087,.11],[.914,.1,.102]];
+  function lamp(u,v,height){
+   const f=u*(rows.length-1),k=Math.min(rows.length-2,Math.floor(f)),a=rows[k],b=rows[k+1];
+   // Round the changes in curvature, keeping the three coordinates
+   // of the outline and lens registered on the same curved panel.
+   const before=rows[Math.max(0,k-1)],after=rows[Math.min(rows.length-1,k+2)];
+   const t=f-k,h=t*t*(3-2*t);
+   const fit=j=>mix(a[j],b[j],h)+.5*t*(1-t)*((1-t)*(b[j]-before[j])-t*(after[j]-a[j]));
+   const x=fit(0),z=mix(fit(1),fit(2),v);
+   return deck(z,s*x,height)
+  }
+  const steps=(rows.length-1)*5;
+  // Connect the bonnet cut to the inner tip rather than leaving a
+  // free-standing line on the vertical face of the bumper.
+  if(!exec)body.cord('edge',.0024,18,u=>deck(.007+.003*u**4,s*rows[0][0]*u,.003));
+  // Stamped brightwork on the bonnet centreline and over the plenum.
+  body.grid('chrome',12,3,(u,v)=>deck(.041-.005*v-.004*u*u,s*.056*u,.005));
+  body.grid('chrome',8,3,(u,v)=>deck(.034-.017*u,s*(.022*(1-u)**5+.006*(1-u))*v,.005));
+  body.grid('edge',steps,9,(u,v)=>lamp(u,v,.004));
+  body.grid('optic',steps,9,(u,v)=>lamp(.022+.956*u,.05+.9*v,.007));
+  // Reflector buckets and small projector lenses sit inside the black
+  // masks. The two generations have different upper light guides.
+  const facet=(mat,x,y,w,h,d)=>body.grid(mat,10,5,(u,v)=>{
+   const a=2*u-1,b=2*v-1;
+   return lamp(x+w*a*Math.sqrt(1-b*b*.5),y+h*b*Math.sqrt(1-a*a*.5),d+.002*(1-a*a)*(1-b*b))
+  });
+  for(const u of [.329,.544]){
+   facet('mirror',u,.397,.101,.196,.011);
+   facet('black',u,.397,.083,.162,.014);
+   facet('head',u,.397,.053,.106,.017);
+   facet('optic',u,.397,.04,.078,.02)
+  }
+  const drl=u=>lamp(.038+.832*u,.636+.183*Math.sin(u*Math.PI)-.178*u**6,.012);
+  body.cord('running',highland?.005:.007,27,drl);
+  if(!highland&&!exec)body.cord('running',.0048,12,u=>lamp(.118+.327*u,.183+.009*u,.013));
+  body.cord(s<0?'left':'right',.0036,12,u=>lamp(.669+.196*u,.198+.205*u,.012));
   return
  }
  const oval=car.brand==='Porsche'||p.lights==='round';

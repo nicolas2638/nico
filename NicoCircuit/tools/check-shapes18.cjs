@@ -6,11 +6,11 @@ const document={createElement:()=>({getContext:()=>new Proxy({
  createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),
  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),measureText:s=>({width:String(s).length*12})},{get:(o,k)=>k in o?o[k]:noop})})};
 const game=fs.readFileSync('build/index.html','utf8').split('<script>')[2].split('const $=id=>')[0];
-const api=new Function('THREE','document',game+'\nreturn {cars,ROUTES,seedFor,profile17,bodyProfile17,shape18,paneRise21,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}')(THREE,document);
-const {cars,ROUTES,seedFor,profile17,bodyProfile17,shape18,paneRise21,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}=api;
+const api=new Function('THREE','document',game+'\nreturn {cars,ROUTES,seedFor,profile17,bodyProfile17,shape18,paneRise21,electric22,contour22,photoCurve19,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}')(THREE,document);
+const {cars,ROUTES,seedFor,profile17,bodyProfile17,shape18,paneRise21,electric22,contour22,photoCurve19,glassRise18,archEnvelope18,bodyContour18,wheelFit18,buildCar,dispose}=api;
 assert.equal(cars.length,840);assert.equal(ROUTES.length,40);
 assert.equal(seedFor(cars.slice(0,837).map(c=>c.key).join('\n')),3437463378);
-const sections=new Set();
+const sections=new Set(),measured=new Set(),labels=[];
 const narrowCanopies=new Set(['Aston Martin Valhalla','Aston Martin Valkyrie',
  'Mercedes-Benz AMG One','Mercedes-Benz CLK GTR','McLaren Speedtail','Toyota GR010']);
 let roads=0,special=0,verifiedWheels=0;
@@ -26,6 +26,23 @@ for(const c of cars){
  assert(width>(narrowCanopies.has(c.key)?.53:.6)&&width<.95&&scuttle>.4&&
         boot>(c.key==='Volkswagen Coccinelle'?.38:.4),c.key+' height/width');
  const design=shape18(c,p);
+ const ref=electric22(c,p)||contour22(c,p);
+ if(ref){
+  measured.add(ref);labels.push(c.key);
+  for(const line of [ref.top,ref.belt]){
+   assert.equal(line[0][0],0);assert.equal(line.at(-1)[0],1);
+   for(let i=0;i<line.length;i++){
+    const [x,h]=line[i];
+    assert(i===0||x>line[i-1][0],c.key+' station order');
+    assert(h>0&&h<=1.01&&Math.abs(photoCurve19(line,x)-h)<1e-8,c.key+' landmark');
+   }
+  }
+  for(let i=0;i<=100;i++){
+   const x=i/100,y=photoCurve19(ref.top,x);
+   assert(Number.isFinite(y)&&y<=1.01&&y>0,c.key+' height');
+   if(x>=crown&&x<=bend)assert(y>photoCurve19(ref.belt,x),c.key+' roof clearance')
+  }
+ }
  sections.add(JSON.stringify(design.section));
  assert(design.photo||Object.keys(design).length>1,c.key+' missing profile');
  for(const k of ['corner','rearCorner','archTrim','glassBow','taper','rearTaper','noseDrop']){
@@ -55,6 +72,10 @@ for(const c of cars){
 }
 assert.equal(roads+special,840);
 assert(sections.size>=296);
+assert(measured.size>=25);
+console.log(measured.size,'manufacturer profiles for',labels.length,'cars');
+assert.notEqual(electric22(cars[0],profile17(cars[0])),electric22(cars[3],profile17(cars[3])));
+assert.notEqual(electric22(cars[6],profile17(cars[6])),electric22(cars[9],profile17(cars[9])));
 console.log(sections.size,'distinct roof and belt sections');
 const get=key=>cars.find(c=>c.key===key);
 for(const [key,expected] of [

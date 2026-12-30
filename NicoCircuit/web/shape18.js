@@ -10,7 +10,7 @@ function saloon18(car,p){
    return {...glass,section:[.238,.495,.565,.932,.563,.641,.759,.318],
     noseDrop:juniper?.142:.163,rearPillar:.143,archTrim:.03,corner:juniper?.277:.336}
   }
-  if(name.startsWith('Model 3'))return {...glass,section:[.251,.488,.57,.862,.587,.664,.757,.304],noseDrop:.173,rearPillar:.088};
+  if(name.startsWith('Model 3'))return {...glass,section:[.251,.488,.594,.923,.618,.701,.764,.304],noseDrop:.173,rearPillar:.088};
   if(name.startsWith('Model S'))return {...glass,section:[.267,.484,.565,.919,.614,.668,.741,.303],noseDrop:.182,rearPillar:.126};
   if(name.startsWith('Model X'))return {...glass,section:[.228,.479,.568,.946,.56,.655,.765,.293],noseDrop:.137,rearPillar:.098};
   if(name.includes('Roadster')&&p.type==='roadster')return {

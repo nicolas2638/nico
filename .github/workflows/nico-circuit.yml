@@ -1,4 +1,4 @@
-name: Nico Circuit 1.5.6 TEST
+name: Nico Circuit 1.5.7 TEST
 on:
   push:
     branches: [nico-circuit-0-1-test]

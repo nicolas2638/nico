@@ -2,7 +2,7 @@ from pathlib import Path
 import json, base64, zipfile
 web=Path('web')
 s=(web/'index.html').read_text(encoding='utf-8')
-code=['tracks','cars','profiles17','photo19','panda19','systems23','commands','sport07','wheel07','engine','models','car11-data','tesla12-data','tesla13','roof14-data','tesla14','cabin15','dash15','dolphin15','plaidWheels16','plaid16','exterior15','car11','photo06','visual08','realism09','spa10','coachwork','panels17','compact18','sport18','utility18','shape18','coach17','fascia17','formula17','trucks17','heroes17','cinema10','instruments','screens23','plaidCabin16','cockpit23','cabins17','interior','world','console','tesla12','studio15','app']
+code=['tracks','cars','profiles17','photo19','panda19','systems23','commands','sport07','wheel07','engine','models','car11-data','tesla12-data','tesla13','roof14-data','tesla14','cabin15','dash15','dolphin15','plaidWheels16','plaid16','exterior15','car11','photo06','visual08','realism09','spa10','coachwork','panels17','compact18','sport18','utility18','shape18','electric22','contours22','coach17','fascia17','formula17','trucks17','heroes17','cinema10','instruments','screens23','plaidCabin16','cockpit23','cabins17','interior','world','console','tesla12','studio15','app']
 scripts='\n'.join((web/(name+'.js')).read_text(encoding='utf-8') for name in code)
 assets={}
 for a in sorted((web/'assets').iterdir()):
