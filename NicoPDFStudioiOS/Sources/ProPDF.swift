@@ -135,9 +135,9 @@ struct ProFormField:Identifiable{
             return ProMatch(index:document.index(for:page),rect:s.bounds(for:page),text:s.string ?? query)
         }
     }
-    static func replaceAll(_ document:PDFDocument,query:String,replacement:String)throws->(PDFDocument,Int,Int){
+    static func replaceAll(_ document:PDFDocument,query:String,replacement:String,indices:[Int]?=nil)throws->(PDFDocument,Int,Int){
         guard !query.isEmpty,!query.contains("\n"),!replacement.contains("\n"),query.count<=500,replacement.count<=500 else{throw ProFailure.empty}
-        let found=matches(document,query:query)
+        let found=matches(document,query:query).filter{indices?.contains($0.index) ?? true}
         guard found.count<=200 else{throw ProFailure.limit}
         var groups:[Int:[ProRegion]]=[:];var skipped=0;var count=0
         for m in found{

@@ -79,7 +79,7 @@ import UIKit
         guard ProcessInfo.processInfo.arguments.contains("--self-test") else{return}
         let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
         let url=dir.appendingPathComponent("nico-pdf-test.txt")
-        do{try run();try runPro();try SelfTest04.run();try "OK: replacement, redaction, password, Vision OCR, granular text, search/replace, vector table and image, page tools, forms, undo/redo, native classic PDF stream, font/table, JPEG/compression, comparison, Office packages, scanner, recovery".write(to:url,atomically:true,encoding:.utf8)}
+        do{try run();try runPro();try SelfTest04.run();try SelfTest05.run();try "OK: replacement, redaction, password, Vision OCR, granular text, search/replace, vector table and image, page tools, forms, undo/redo, native classic PDF stream, font/table, JPEG/compression, comparison, Office packages, scanner, recovery, Nico AI 0.5 command plan, selected digit, transaction, rollback, undo, search and export".write(to:url,atomically:true,encoding:.utf8)}
         catch{try? "FAILED: \(error)".write(to:url,atomically:true,encoding:.utf8)}
     }
 }

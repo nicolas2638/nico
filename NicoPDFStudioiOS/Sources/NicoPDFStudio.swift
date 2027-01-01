@@ -112,6 +112,7 @@ struct StudioHome:View{
     @State private var rawType=UTType.plainText
     @State private var rawName="Nico-PDF-texte.txt"
     @State private var panel04=false
+    @State private var ai05=false
     @State private var scanner04=false
     @State private var dark04=false
     var body:some View{dialogsContent.preferredColorScheme(dark04 ? .dark:nil).onOpenURL{handleURL04($0)}.onDrop(of:[UTType.pdf.identifier],isTargeted:nil,perform:drop04).task{while !Task.isCancelled{try? await Task.sleep(nanoseconds:30_000_000_000);if Task.isCancelled{break};do{try store.backup04()}catch{status=error.localizedDescription}}}}
@@ -134,6 +135,7 @@ struct StudioHome:View{
                     toolbarButton("Annuler","arrow.uturn.backward"){store.undoLastMark();current=min(current,max(0,store.pageCount-1))}.disabled(!store.canUndo)
                     toolbarButton("Rétablir","arrow.uturn.forward"){store.redo();current=min(current,max(0,store.pageCount-1))}.disabled(!store.canRedo)
                 }.padding(.vertical,8).padding(.horizontal,4)
+                Button("Nico AI",systemImage:"sparkles"){ai05=true}.buttonStyle(.borderedProminent).padding(.bottom,4)
                 Text("Sélectionne une lettre, un chiffre ou une zone. Actions : recherche, images, tableaux, OCR et protection.").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
                 if !status.isEmpty{Text(status).font(.caption).foregroundStyle(.secondary)}
             }else{
@@ -148,6 +150,7 @@ struct StudioHome:View{
                             Label("Ouvrir des PDF",systemImage:"plus.circle.fill").frame(maxWidth:.infinity).padding(10)
                         }.buttonStyle(.borderedProminent)
                         Button{perform{try store.blank();current=0}}label:{Label("Créer un PDF vierge",systemImage:"doc.badge.plus").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
+                        Button("Nico AI",systemImage:"sparkles"){ai05=true}.buttonStyle(.borderedProminent)
                         Button{scanner04=true;panel04=true}label:{Label("Scanner un document",systemImage:"camera.viewfinder").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
                         Button{importPageImage=true}label:{Label("Créer depuis une image",systemImage:"photo").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
                         Text("Les originaux ne sont jamais modifiés. Les signatures numériques, formulaires, liens et signets peuvent être altérés par les transformations. Une superposition ne supprime pas le contenu PDF sous-jacent.").font(.footnote).foregroundStyle(.secondary)
@@ -166,7 +169,8 @@ struct StudioHome:View{
             ToolbarItem(placement:.topBarTrailing){
                 Menu{
                     Button("Importer / fusionner",systemImage:"doc.on.doc"){importOpen=true}
-                    Button("Outils 0.4 · conversions et assistant",systemImage:"wand.and.stars"){scanner04=false;panel04=true}
+                    Button("Nico AI",systemImage:"sparkles"){ai05=true}
+                    Button("Outils · conversions et assistant",systemImage:"wand.and.stars"){scanner04=false;panel04=true}
                     Button("Mode clair / sombre",systemImage:"moon"){dark04.toggle()}
                     Button("Insérer page vierge",systemImage:"doc.badge.plus"){perform{try store.blank(at:current+1);current=min(current+1,store.pageCount-1)}}
                     Button("Insérer image comme page",systemImage:"photo.on.rectangle"){importPageImage=true}
@@ -255,6 +259,19 @@ struct StudioHome:View{
             }
         }}.environmentObject(store)}
         .sheet(isPresented:$formsOpen){NavigationStack{ProFormSheet()}.environmentObject(store)}
+        .sheet(isPresented:$ai05){NavigationStack{NicoAIView05(index:current,selection:bridge.selected(),onPage:{current=$0},onRoute:{a in
+            ai05=false
+            Task{@MainActor in
+                try? await Task.sleep(nanoseconds:350_000_000)
+                switch a.kind{
+                case .scan:scanner04=true;panel04=true
+                case .image:openPro(.image)
+                case .table:openPro(.table)
+                case .sign:if a["certificate"]=="1"{scanner04=false;panel04=true}else{openPro(.signature)}
+                default:break
+                }
+            }
+        })}.environmentObject(store)}
         .sheet(isPresented:$panel04){NavigationStack{Panel04(index:current,selection:bridge.selected(),scannerInitially:scanner04)}.environmentObject(store)}
     }
     private var passwordContent:some View{

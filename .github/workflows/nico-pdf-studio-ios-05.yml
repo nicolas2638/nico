@@ -1,0 +1,77 @@
+name: Nico PDF Studio iPhone 0.5 TEST
+on:
+  push:
+    branches: ['nico-pdf-studio-iphone-0-5-test']
+    paths: ['NicoPDFStudioiOS/**','.github/workflows/nico-pdf-studio-ios-05.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: NicoPDFStudioiOS
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Test page ranges and region positions
+        run: |
+          set -euxo pipefail
+          swiftc -framework CoreGraphics Sources/PageLogic.swift Tests/PageLogicTests.swift -o /tmp/pdf-studio-logic
+          /tmp/pdf-studio-logic
+      - name: Test real PDFKit merge and annotations
+        run: |
+          set -euxo pipefail
+          swiftc -parse-as-library -framework PDFKit -framework AppKit Sources/PageLogic.swift Sources/PDFAssembly.swift Tests/PDFKitSmoke.swift -o /tmp/pdf-studio-smoke
+          /tmp/pdf-studio-smoke
+      - name: Compile iPhone app
+        run: |
+          set -euxo pipefail
+          mkdir -p build/Payload/NicoPDFStudio.app
+          sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos swiftc -swift-version 5 -target arm64-apple-ios17.0 -sdk "$sdk" -O -framework SwiftUI -framework UIKit -framework PDFKit -framework UniformTypeIdentifiers -framework Vision -framework CoreText -lcompression -framework Security -framework CoreImage -framework VisionKit -framework Translation Sources/*.swift -o build/Payload/NicoPDFStudio.app/NicoPDFStudio
+          cp Info.plist build/Payload/NicoPDFStudio.app/Info.plist
+          plutil -lint build/Payload/NicoPDFStudio.app/Info.plist
+          file build/Payload/NicoPDFStudio.app/NicoPDFStudio
+          cd build
+          zip -qr Nico-PDF-Studio-0.5.0-iPhone-TEST-unsigned.ipa Payload
+          shasum -a 256 Nico-PDF-Studio-0.5.0-iPhone-TEST-unsigned.ipa > SHA256.txt
+          unzip -t Nico-PDF-Studio-0.5.0-iPhone-TEST-unsigned.ipa
+      - name: Test advanced features on iOS simulator
+        run: |
+          set -euxo pipefail
+          simapp="$PWD/build/sim/NicoPDFStudio.app"
+          mkdir -p "$simapp"
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -target "$(uname -m)-apple-ios17.0-simulator" -sdk "$sdk" -O -framework SwiftUI -framework UIKit -framework PDFKit -framework UniformTypeIdentifiers -framework Vision -framework CoreText -lcompression -framework Security -framework CoreImage -framework VisionKit -framework Translation Sources/*.swift -o "$simapp/NicoPDFStudio"
+          cp Info.plist "$simapp/Info.plist"
+          codesign --force --sign - "$simapp"
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for k,xs in d.items() if "iOS" in k for x in xs if x.get("isAvailable") and x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"]=="iPhone 16 Pro"),a[0]["udid"]))')
+          xcrun simctl list devices available | grep "$udid"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$simapp"
+          folder=$(xcrun simctl get_app_container "$udid" be.nico.pdfstudio data)
+          mkdir -p "$folder/Documents"
+          openssl req -x509 -newkey rsa:2048 -keyout /tmp/nico-test-key.pem -out /tmp/nico-test-cert.pem -days 1 -nodes -subj '/CN=Nico Synthetic Test'
+          openssl pkcs12 -export -in /tmp/nico-test-cert.pem -inkey /tmp/nico-test-key.pem -out "$folder/Documents/test04.p12" -passout pass:testpass -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+          xcrun simctl launch "$udid" be.nico.pdfstudio --self-test
+          for i in $(seq 1 60); do if [[ -f "$folder/Documents/nico-pdf-test.txt" ]]; then break; fi; sleep 2; done
+          cat "$folder/Documents/nico-pdf-test.txt"
+          grep -q '^OK:' "$folder/Documents/nico-pdf-test.txt"
+          openssl cms -verify -noverify -binary -inform DER -in "$folder/Documents/test04.p7s" -content "$folder/Documents/test04-signed.pdf" -out /tmp/nico-verified.pdf
+          cmp /tmp/nico-verified.pdf "$folder/Documents/test04-signed.pdf"
+          python3 -c 'import zipfile,xml.etree.ElementTree as ET,sys; p=sys.argv[1]; fs=[p+"/test04."+ext for ext in ("docx","xlsx","pptx")]; zs=[zipfile.ZipFile(f) for f in fs]; assert all(z.testzip() is None for z in zs); [ET.fromstring(z.read(n)) for z in zs for n in z.namelist() if n.endswith((".xml",".rels"))]; print("OK: actual Office ZIP/XML validation")' "$folder/Documents"
+          xcrun simctl shutdown "$udid"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nico-PDF-Studio-0.5-iPhone
+          path: |
+            NicoPDFStudioiOS/build/*.ipa
+            NicoPDFStudioiOS/build/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14

@@ -337,5 +337,25 @@ enum Importer {
             try bytes.write(to:folder.appendingPathComponent(name),options:.withoutOverwriting)
         }
     }
+    func aiStage05()throws->StudioStore {
+        let work=StudioStore()
+        if let doc=document {
+            guard let bytes=nativeInput ?? doc.dataRepresentation(),let clone=PDFDocument(data:bytes),clone.pageCount==doc.pageCount else{throw StudioFailure.renderFailed}
+            work.document=clone;work.nativeInput=nativeInput;work.title=title;work.importedBytes=importedBytes
+        }
+        return work
+    }
+    func aiCommit05(_ work:StudioStore,expected:Int)throws {
+        guard revision==expected else{throw AI05Error.stale}
+        guard let doc=work.document else{throw StudioFailure.empty}
+        let wasEmpty=document==nil
+        install(doc);nativeInput=work.nativeInput
+        if wasEmpty {title=work.title}
+    }
+    func aiInstall05(_ doc:PDFDocument){install(doc)}
+    func reverse05()throws{
+        guard let doc=document else{throw StudioFailure.empty}
+        install(try PDFAssembly.ordered(doc,indices:Array((0..<pageCount).reversed())))
+    }
     func reset(){nativeInput=nil;document=nil;title="Nico PDF Studio";dirty=false;importedBytes=0;history=[];future=[];revision+=1}
 }
