@@ -27,6 +27,11 @@ for n in {1..125}; do
 done
 adb shell getprop ro.build.version.release
 adb shell input keyevent 82
+adb shell svc wifi enable
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell toybox nc --help || true
 adb install -g out/*.apk
 adb shell am start -W -n be.nicoclim.relay/.Home
 python3 NicoClimQA/verify_service.py || { adb logcat -d -b crash | tail -60; exit 1; }
