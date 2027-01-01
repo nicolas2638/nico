@@ -1,7 +1,7 @@
 name: Nico PDF Studio Windows TEST
 on:
   push:
-    branches: [nico-pdf-studio-windows-0-1-test]
+    branches: [nico-pdf-studio-windows-0-2-test]
     paths: ['NicoPDFStudioWindows/**', '.github/workflows/nico-pdf-studio-windows.yml']
   workflow_dispatch:
 permissions:
@@ -23,15 +23,29 @@ jobs:
           python --version
           python -m pip install -r requirements.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install local OCR engine and French/English language models
+        run: |
+          choco install tesseract -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $path = Join-Path $env:ProgramFiles 'Tesseract-OCR'
+          if (!(Test-Path "$path/tesseract.exe")) { throw 'Tesseract runtime missing' }
+          New-Item -ItemType Directory -Force ocr | Out-Null
+          Copy-Item "$path/*" ocr -Recurse -Force
+          New-Item -ItemType Directory -Force ocr/tessdata | Out-Null
+          foreach ($language in @('eng','fra')) {
+            Invoke-WebRequest "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/$language.traineddata" -OutFile "ocr/tessdata/$language.traineddata"
+          }
+          & ./ocr/tesseract.exe --tessdata-dir ./ocr/tessdata --list-langs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test PDF engine
         run: |
           python self_test.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build Windows x64 executable
         run: |
-          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Nico-PDF-Studio-0.1.0-Windows-x64 --collect-all pypdfium2 --collect-all pypdfium2_raw app.py
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Nico-PDF-Studio-0.2.0-Windows-x64 --collect-all pypdfium2 --collect-all pypdfium2_raw --add-data "ocr;ocr" app.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $exe = Get-Item dist/Nico-PDF-Studio-0.1.0-Windows-x64.exe
+          $exe = Get-Item dist/Nico-PDF-Studio-0.2.0-Windows-x64.exe
           $bytes = [IO.File]::ReadAllBytes($exe.FullName)
           if ($bytes[0] -ne 77 -or $bytes[1] -ne 90) { throw 'Invalid PE' }
           $off = [BitConverter]::ToInt32($bytes,60)

@@ -10,6 +10,8 @@ from pathlib import Path
 import pypdfium2 as pdfium
 from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.annotations import Text
+from pypdf.constants import UserAccessPermissions as Access
+from advanced_pdf import direct_edit, raster_pdf, ocr_page
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
@@ -71,7 +73,7 @@ class Editor:
         self.writer = PdfWriter(clone_from=io.BytesIO(self.history.pop()))
         return True
 
-    def add(self, paths):
+    def add(self, paths, password_provider=None):
         paths = [Path(p).resolve() for p in paths]
         size = sum(p.stat().st_size for p in paths)
         if self.total + size > MAX_TOTAL or any(p.stat().st_size > MAX_FILE for p in paths):
@@ -80,7 +82,13 @@ class Editor:
         for p in paths:
             reader = PdfReader(io.BytesIO(p.read_bytes()), strict=False)
             if reader.is_encrypted:
-                raise ValueError(f'PDF chiffré ou protégé : {p.name}')
+                password = password_provider(p.name) if password_provider else None
+                if password is None: raise ValueError(f'Import annulé : {p.name}')
+                result = reader.decrypt(password)
+                if not result: raise ValueError(f'Mot de passe incorrect : {p.name}')
+                required = Access.MODIFY | Access.EXTRACT | Access.ASSEMBLE_DOC | Access.ADD_OR_MODIFY
+                if int(result) == 1 and (reader.user_access_permissions is None or reader.user_access_permissions & required != required):
+                    raise ValueError('Le mot de passe utilisateur ne permet pas de modifier ce document. Utilise le mot de passe propriétaire autorisé.')
             readers.append(reader)
         if self.count + sum(len(r.pages) for r in readers) > MAX_PAGES:
             raise ValueError('Limite de 500 pages.')
@@ -178,6 +186,31 @@ class Editor:
         c.showPage(); c.save(); data.seek(0)
         stamp = PdfReader(data).pages[0]
         page.merge_transformed_page(stamp, Transformation().translate(left, bottom), over=True)
+
+    def _replace(self,data,secure=False):
+        candidate=PdfWriter(clone_from=io.BytesIO(data))
+        if len(candidate.pages)!=self.count: raise ValueError('Nombre de pages inattendu.')
+        if secure: self.history.clear(); self.readers.clear()
+        else: self._checkpoint()
+        self.writer=candidate
+
+    def edit_text(self,index,box,text):
+        self._replace(direct_edit(self.bytes(),index,box,text))
+
+    def reconstruct(self,index,box,text,size):
+        self._replace(raster_pdf(self.bytes(),index,box,text,size))
+
+    def redact(self,index,box):
+        self._replace(raster_pdf(self.bytes(),index,box),secure=True)
+
+    def recognize(self,index,language):
+        data,text=ocr_page(self.bytes(),index,language); self._replace(data); return text
+
+    def encrypted_bytes(self,password):
+        if len(password)<8: raise ValueError('Mot de passe : 8 caractères minimum.')
+        output=PdfWriter(clone_from=io.BytesIO(self.bytes()))
+        output.encrypt(password,algorithm='AES-256')
+        return self._write(output)
 
     def flatten(self):
         if self.count > 40:
