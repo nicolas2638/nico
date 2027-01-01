@@ -5,9 +5,18 @@ if test -e /dev/kvm; then
     sudo chgrp "$(id -gn)" /dev/kvm
     sudo chmod g+rw /dev/kvm
 fi
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 sys='system-images;android-30;google_apis;x86_64'
 sdkmanager --install "emulator" "$sys" >/dev/null
-echo no | avdmanager create avd --force -n LocalNico -k "$sys" -d pixel_4 >/dev/null
+echo no | avdmanager create avd --force -n LocalNico -k "$sys" -d pixel_4
+if ! test -r "$ANDROID_AVD_HOME/LocalNico.ini"; then
+  avdfile=$(find "$HOME" -name "LocalNico.ini" -print -quit)
+  test -n "$avdfile"
+  export ANDROID_AVD_HOME="$(dirname "$avdfile")"
+fi
+emulator -list-avds
 emulator -avd LocalNico -no-snapshot -no-boot-anim -no-window -no-audio -gpu swiftshader_indirect -camera-back none -camera-front none -no-metrics > /tmp/avd.log 2>&1 &
 emupid=$!
 trap 'kill "$emupid" || true' EXIT
