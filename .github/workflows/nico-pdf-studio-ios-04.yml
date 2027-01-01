@@ -33,7 +33,7 @@ jobs:
           set -euxo pipefail
           mkdir -p build/Payload/NicoPDFStudio.app
           sdk=$(xcrun --sdk iphoneos --show-sdk-path)
-          xcrun --sdk iphoneos swiftc -swift-version 5 -target arm64-apple-ios17.0 -sdk "$sdk" -O -framework SwiftUI -framework UIKit -framework PDFKit -framework UniformTypeIdentifiers -framework Vision -framework CoreText -framework Compression -framework Security -framework CoreImage -framework VisionKit -framework Translation Sources/*.swift -o build/Payload/NicoPDFStudio.app/NicoPDFStudio
+          xcrun --sdk iphoneos swiftc -swift-version 5 -target arm64-apple-ios17.0 -sdk "$sdk" -O -framework SwiftUI -framework UIKit -framework PDFKit -framework UniformTypeIdentifiers -framework Vision -framework CoreText -lcompression -framework Security -framework CoreImage -framework VisionKit -framework Translation Sources/*.swift -o build/Payload/NicoPDFStudio.app/NicoPDFStudio
           cp Info.plist build/Payload/NicoPDFStudio.app/Info.plist
           plutil -lint build/Payload/NicoPDFStudio.app/Info.plist
           file build/Payload/NicoPDFStudio.app/NicoPDFStudio
@@ -47,7 +47,7 @@ jobs:
           simapp="$PWD/build/sim/NicoPDFStudio.app"
           mkdir -p "$simapp"
           sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          xcrun --sdk iphonesimulator swiftc -swift-version 5 -target "$(uname -m)-apple-ios17.0-simulator" -sdk "$sdk" -O -framework SwiftUI -framework UIKit -framework PDFKit -framework UniformTypeIdentifiers -framework Vision -framework CoreText -framework Compression -framework Security -framework CoreImage -framework VisionKit -framework Translation Sources/*.swift -o "$simapp/NicoPDFStudio"
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -target "$(uname -m)-apple-ios17.0-simulator" -sdk "$sdk" -O -framework SwiftUI -framework UIKit -framework PDFKit -framework UniformTypeIdentifiers -framework Vision -framework CoreText -lcompression -framework Security -framework CoreImage -framework VisionKit -framework Translation Sources/*.swift -o "$simapp/NicoPDFStudio"
           cp Info.plist "$simapp/Info.plist"
           codesign --force --sign - "$simapp"
           udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for k,xs in d.items() if "iOS" in k for x in xs if x.get("isAvailable") and x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"]=="iPhone 16 Pro"),a[0]["udid"]))')
