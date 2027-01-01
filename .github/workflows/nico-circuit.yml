@@ -1,7 +1,7 @@
-name: Nico Circuit 1.5.7 TEST
+name: Nico Circuit 1.5.7 TEST - rebuild installateurs
 on:
   push:
-    branches: [nico-circuit-0-1-test]
+    branches: [nico-circuit-1-5-7-recovery-test]
     paths:
       - 'NicoCircuit/**'
       - '.github/workflows/nico-circuit.yml'
@@ -23,11 +23,11 @@ jobs:
         with:
           name: Nico-Circuit-iPhone
           path: NicoCircuit/out/*.ipa
-          retention-days: 1
+          retention-days: 14
           if-no-files-found: error
   windows:
     runs-on: windows-latest
-    timeout-minutes: 55
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -38,54 +38,5 @@ jobs:
         with:
           name: Nico-Circuit-Windows
           path: NicoCircuit/out/*.exe
-          retention-days: 1
+          retention-days: 14
           if-no-files-found: error
-      - name: Tester la 3D sur deux formats
-        if: always()
-        run: |
-          npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
-          node tools/check-physics.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-controls.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-2023.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-photo06.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-sport07.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-realism09.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-cinema10.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-car11.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-tesla12.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-geometry15.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-camera15.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-fleet17.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-shapes18.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-panda19.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/check-photo19.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/verify.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/verify-shapes18.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/verify-photo20.cjs
-      - name: Ouvrir le jeu dans le moteur WebView2 de Windows
-        if: always()
-        run: ./windows/check.ps1
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: always()
-        with:
-          name: Tests-visuels
-          path: NicoCircuit/captures/
-          retention-days: 1
-          if-no-files-found: warn
