@@ -12,6 +12,7 @@ from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.annotations import Text
 from pypdf.constants import UserAccessPermissions as Access
 from advanced_pdf import direct_edit, raster_pdf, ocr_page
+import pro_pdf as pro
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
@@ -41,6 +42,7 @@ class Editor:
         self.readers = []
         self.total = 0
         self.history: list[bytes] = []
+        self.future: list[bytes] = []
 
     @property
     def count(self):
@@ -63,14 +65,22 @@ class Editor:
     def _checkpoint(self):
         data = self.bytes()
         # Bound undo memory, including large imported documents.
-        self.history = (self.history + [data])[-5:]
+        self.future.clear()
+        self.history = (self.history + [data])[-10:]
         while len(self.history) > 1 and sum(map(len, self.history)) > MAX_TOTAL:
             self.history.pop(0)
 
     def undo(self):
         if not self.history:
             return False
+        self.future = (self.future + [self.bytes()])[-10:]
         self.writer = PdfWriter(clone_from=io.BytesIO(self.history.pop()))
+        return True
+
+    def redo(self):
+        if not self.future:return False
+        self.history=(self.history+[self.bytes()])[-10:]
+        self.writer=PdfWriter(clone_from=io.BytesIO(self.future.pop()))
         return True
 
     def add(self, paths, password_provider=None):
@@ -94,8 +104,7 @@ class Editor:
             raise ValueError('Limite de 500 pages.')
         candidate = PdfWriter(clone_from=io.BytesIO(self.bytes())) if self.count else PdfWriter()
         for reader in readers:
-            for page in reader.pages:
-                candidate.add_page(page)
+            candidate.append(reader,import_outline=False)
         self._checkpoint()
         self.writer = candidate
         self.readers.extend(readers)
@@ -190,7 +199,7 @@ class Editor:
     def _replace(self,data,secure=False):
         candidate=PdfWriter(clone_from=io.BytesIO(data))
         if len(candidate.pages)!=self.count: raise ValueError('Nombre de pages inattendu.')
-        if secure: self.history.clear(); self.readers.clear()
+        if secure: self.history.clear(); self.future.clear(); self.readers.clear()
         else: self._checkpoint()
         self.writer=candidate
 
@@ -198,13 +207,76 @@ class Editor:
         self._replace(direct_edit(self.bytes(),index,box,text))
 
     def reconstruct(self,index,box,text,size):
-        self._replace(raster_pdf(self.bytes(),index,box,text,size))
+        self._replace(pro.rebuild_region(self.bytes(),index,box,"text",text,size=size))
 
     def redact(self,index,box):
         self._replace(raster_pdf(self.bytes(),index,box),secure=True)
 
     def recognize(self,index,language):
         data,text=ocr_page(self.bytes(),index,language); self._replace(data); return text
+
+    def text_at(self,index,box):return pro.text_at(self.bytes(),index,box)
+
+    def edit_object(self,index,box,value,font=None,size=None,color=None,dx=0.,dy=0.):
+        self._replace(pro._native_edit(self.bytes(),index,box,value,font,size,color,dx,dy))
+
+    def find(self,query):return pro.find_text(self.bytes(),query)
+
+    def replace_all(self,find,replacement):
+        data,n,skipped=pro.replace_all(self.bytes(),find,replacement)
+        if n:self._replace(data)
+        return n,skipped
+
+    def stamp(self,index,box,kind,value,font='Helvetica',size=12,color='#202020'):
+        self._replace(pro.add_stamp(self.bytes(),index,box,kind,value,font,size,color))
+
+    def rebuild_region(self,index,box,kind,value=None,font='Helvetica',size=12,color='#202020',background='#FFFFFF'):
+        self._replace(pro.rebuild_region(self.bytes(),index,box,kind,value,font,size,color,background))
+
+    def remove_image(self,index,box):self._replace(pro.remove_image(self.bytes(),index,box))
+
+    def new_blank(self,width=595.28,height=841.89,index=None):
+        if self.count>=MAX_PAGES:raise ValueError('Limite de 500 pages.')
+        self._checkpoint();self.writer.insert_blank_page(width,height,self.count if index is None else index)
+
+    def duplicate(self,index):
+        if self.count>=MAX_PAGES:raise ValueError('Limite de 500 pages.')
+        candidate=PdfWriter(clone_from=io.BytesIO(self.bytes()));reader=PdfReader(io.BytesIO(self.bytes([index])));candidate.insert_page(reader.pages[0],index+1);self._checkpoint();self.writer=candidate
+
+    def image_page(self,img,index=None):
+        if self.count>=MAX_PAGES:raise ValueError('Limite de 500 pages.')
+        from reportlab.lib.utils import ImageReader
+        data=io.BytesIO();w,h=img.size;scale=min(595/w,842/h);w,h=w*scale,h*scale
+        c=canvas.Canvas(data,pagesize=(w,h),pageCompression=1);c.drawImage(ImageReader(img),0,0,w,h,mask='auto');c.showPage();c.save()
+        self._checkpoint();self.writer.insert_page(PdfReader(io.BytesIO(data.getvalue())).pages[0],self.count if index is None else index)
+
+    def crop(self,index,box):
+        pro.valid_box(box);candidate=PdfWriter(clone_from=io.BytesIO(self.bytes()));p=candidate.pages[index];p.transfer_rotation_to_content();orig=p.cropbox;a,b,c,d=box;l,bot=float(orig.left),float(orig.bottom);w,h=float(orig.width),float(orig.height)
+        p.cropbox.lower_left=(l+a*w,bot+(1-d)*h);p.cropbox.upper_right=(l+c*w,bot+(1-b)*h)
+        self._checkpoint();self.writer=candidate
+
+    def numbers(self):
+        candidate=PdfWriter(clone_from=io.BytesIO(self.bytes()))
+        for i,p in enumerate(candidate.pages):
+            p.transfer_rotation_to_content();crop=p.cropbox;w,h=float(crop.width),float(crop.height);b=io.BytesIO();c=canvas.Canvas(b,pagesize=(w,h));c.setFont('Helvetica',10);c.drawCentredString(w/2,16,f'{i+1} / {self.count}');c.showPage();c.save();p.merge_transformed_page(PdfReader(io.BytesIO(b.getvalue())).pages[0],Transformation().translate(float(crop.left),float(crop.bottom)),over=True)
+        self._checkpoint();self.writer=candidate
+
+    def compressed(self):
+        writer=PdfWriter(clone_from=io.BytesIO(self.bytes()))
+        for p in writer.pages:p.compress_content_streams()
+        writer.compress_identical_objects(remove_duplicates=True,remove_unreferenced=True);return self._write(writer)
+
+    def text_export(self):return '\n\n'.join(f'--- Page {i+1} ---\n'+(p.extract_text() or '') for i,p in enumerate(PdfReader(io.BytesIO(self.bytes())).pages))
+
+    def form_fields(self):
+        fields=PdfReader(io.BytesIO(self.bytes())).get_fields() or {}
+        return [(name,str(field.get('/V',''))) for name,field in fields.items() if field.get('/FT')=='/Tx']
+
+    def fill_form(self,name,value):
+        candidate=PdfWriter(clone_from=io.BytesIO(self.bytes()));fields=dict(self.form_fields())
+        if name not in fields:raise ValueError('Ce champ texte n’est pas disponible.')
+        candidate.update_page_form_field_values(None,{name:value},auto_regenerate=False)
+        self._checkpoint();self.writer=candidate
 
     def encrypted_bytes(self,password):
         if len(password)<8: raise ValueError('Mot de passe : 8 caractères minimum.')

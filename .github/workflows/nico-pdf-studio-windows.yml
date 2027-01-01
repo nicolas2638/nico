@@ -1,7 +1,7 @@
-name: Nico PDF Studio Windows TEST
+name: Nico PDF Studio Windows 0.3 TEST
 on:
   push:
-    branches: [nico-pdf-studio-windows-0-2-test]
+    branches: [nico-pdf-studio-windows-0-3-test]
     paths: ['NicoPDFStudioWindows/**', '.github/workflows/nico-pdf-studio-windows.yml']
   workflow_dispatch:
 permissions:
@@ -43,9 +43,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build Windows x64 executable
         run: |
-          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Nico-PDF-Studio-0.2.0-Windows-x64 --collect-all pypdfium2 --collect-all pypdfium2_raw --add-data "ocr;ocr" app.py
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Nico-PDF-Studio-0.3.0-Windows-x64 --collect-all pypdfium2 --collect-all pypdfium2_raw --add-data "ocr;ocr" app.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $exe = Get-Item dist/Nico-PDF-Studio-0.2.0-Windows-x64.exe
+          $exe = Get-Item dist/Nico-PDF-Studio-0.3.0-Windows-x64.exe
           $bytes = [IO.File]::ReadAllBytes($exe.FullName)
           if ($bytes[0] -ne 77 -or $bytes[1] -ne 90) { throw 'Invalid PE' }
           $off = [BitConverter]::ToInt32($bytes,60)
