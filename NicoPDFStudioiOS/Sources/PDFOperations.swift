@@ -11,10 +11,12 @@ enum MarkStyle: String,CaseIterable,Identifiable {
 enum FontChoice: String,CaseIterable,Identifiable {
     case system="Sans sérif",serif="Sérif",mono="Monospace"
     var id:String{rawValue}
-    func font(_ size:CGFloat,bold:Bool)->UIFont {
+    func font(_ size:CGFloat,bold:Bool,italic:Bool=false)->UIFont {
         switch self {
-        case .system:return bold ? .boldSystemFont(ofSize:size):.systemFont(ofSize:size)
-        case .serif:return UIFont(name:bold ? "TimesNewRomanPS-BoldMT":"TimesNewRomanPSMT",size:size) ?? .systemFont(ofSize:size)
+        case .system:
+            let base=bold ? UIFont.boldSystemFont(ofSize:size):UIFont.systemFont(ofSize:size)
+            if italic,let d=base.fontDescriptor.withSymbolicTraits(base.fontDescriptor.symbolicTraits.union(.traitItalic)){return UIFont(descriptor:d,size:size)};return base
+        case .serif:return UIFont(name:bold ? (italic ? "TimesNewRomanPS-BoldItalicMT":"TimesNewRomanPS-BoldMT"):(italic ? "TimesNewRomanPS-ItalicMT":"TimesNewRomanPSMT"),size:size) ?? .systemFont(ofSize:size)
         case .mono:return .monospacedSystemFont(ofSize:size,weight:bold ? .bold:.regular)
         }
     }
@@ -40,6 +42,7 @@ struct MarkDraft {
     var font = FontChoice.system
     var size:CGFloat = 14
     var bold=false
+    var italic=false
     var color=MarkColor.black
     var background=MarkColor.white
     var rect:CGRect = .zero
@@ -92,8 +95,24 @@ enum Importer {
     @Published private(set) var revision=0
     @Published private(set) var importedBytes=0
     @Published private(set) var dirty=false
-    private var undoMarks:[(PDFPage,[PDFAnnotation])]=[]
+    @Published private var history:[Data]=[]
+    @Published private var future:[Data]=[]
     var pageCount:Int{document?.pageCount ?? 0}
+    private func checkpoint(){
+        let data=document?.dataRepresentation() ?? Data();future=[];history.append(data)
+        while history.count>10 || (history.count>1 && history.reduce(0,{$0+$1.count})>200_000_000){history.removeFirst()}
+    }
+    var canUndo:Bool{!history.isEmpty}
+    var canRedo:Bool{!future.isEmpty}
+    func undoLastMark(){
+        guard let old=history.popLast() else{return};future.append(document?.dataRepresentation() ?? Data());document=old.isEmpty ? nil:PDFDocument(data:old);dirty=true;revision+=1
+    }
+    func redo(){
+        guard let next=future.popLast() else{return};history.append(document?.dataRepresentation() ?? Data());document=next.isEmpty ? nil:PDFDocument(data:next);dirty=true;revision+=1
+    }
+    private func install(_ doc:PDFDocument,secure:Bool=false){
+        if secure{history=[];future=[]}else{checkpoint()};document=doc;dirty=true;revision+=1
+    }
     func accept(_ batch:ImportBatch,passwords:[Int:String]=[:])throws{
         var all:[PDFDocument]=[]
         var count=pageCount
@@ -108,6 +127,8 @@ enum Importer {
         if let current=document {
             guard let bytes=current.dataRepresentation(),let clone=PDFDocument(data:bytes),clone.pageCount==current.pageCount else{throw StudioFailure.renderFailed}
             staged=clone
+        }else if let first=all.first,!first.isEncrypted {
+            staged=all.removeFirst()
         }else{
             staged=PDFDocument()
         }
@@ -118,24 +139,21 @@ enum Importer {
         let verified=try withExtendedLifetime(retained){try PDFAssembly.stable(staged,expected:count)}
         if document==nil {title=batch.names.first.map{String($0.prefix(100))} ?? "Document"}
         dirty = dirty || batch.files.count>1 || document != nil
-        document=verified;importedBytes+=batch.totalBytes;revision+=1
-        undoMarks=[]
+        install(verified);importedBytes+=batch.totalBytes
     }
     func move(_ from:Int,to:Int)throws{
         guard let document,from>=0,to>=0,from<pageCount,to<pageCount,from != to,
               let order=PageLogic.move(Array(0..<pageCount),from:from,to:to) else{return}
-        self.document=try PDFAssembly.ordered(document,indices:order)
-        undoMarks=[];dirty=true;revision+=1
+        install(try PDFAssembly.ordered(document,indices:order))
     }
     func remove(_ index:Int)throws{
         guard pageCount>1,let document,index>=0,index<pageCount else{return}
         let order=Array(0..<pageCount).filter{$0 != index}
-        self.document=try PDFAssembly.ordered(document,indices:order)
-        undoMarks=[];dirty=true;revision+=1
+        install(try PDFAssembly.ordered(document,indices:order))
     }
     func rotate(_ index:Int){
         guard let page=document?.page(at:index) else{return}
-        page.rotation=((page.rotation+90)%360+360)%360;dirty=true;revision+=1
+        checkpoint();page.rotation=((page.rotation+90)%360+360)%360;dirty=true;revision+=1
     }
     func addMark(_ draft:MarkDraft,index:Int)throws{
         guard let page=document?.page(at:index),let rect=PageLogic.clamp(draft.rect,box:page.bounds(for:.cropBox)),rect.width>=2,rect.height>=2 else{throw StudioFailure.unsupported}
@@ -150,10 +168,13 @@ enum Importer {
             return annotation
         }
         switch draft.style{
-        case .realReplacement,.redact:
+        case .redact:
             guard let document else{throw StudioFailure.empty}
-            self.document=try AdvancedPDF.reconstruct(document,index:index,draft:draft)
-            undoMarks=[];dirty=true;revision+=1;return
+            install(try AdvancedPDF.reconstruct(document,index:index,draft:draft),secure:true);return
+        case .realReplacement:
+            guard let document else{throw StudioFailure.empty}
+            let region=ProRegion(rect:rect,text:draft.text,font:draft.font.font(draft.size,bold:draft.bold,italic:draft.italic),color:draft.color.ui,background:draft.background.ui)
+            install(try ProPDF.apply(document,index:index,region:region,erase:true));return
         case .highlight:
             added.append(square(draft.color.ui,alpha:0.24))
         case .note:
@@ -167,18 +188,12 @@ enum Importer {
             let ann=PDFAnnotation(bounds:rect,forType:.freeText,withProperties:nil)
             let border=PDFBorder();border.lineWidth=0
             ann.border=border
-            ann.contents=String(draft.text.prefix(1000));ann.font=draft.font.font(draft.size,bold:draft.bold)
+            ann.contents=String(draft.text.prefix(1000));ann.font=draft.font.font(draft.size,bold:draft.bold,italic:draft.italic)
             ann.fontColor=draft.color.ui;ann.color = .clear
             ann.alignment = .left;ann.shouldDisplay=true;ann.shouldPrint=true
             added.append(ann)
         }
-        for ann in added{page.addAnnotation(ann)}
-        undoMarks.append((page,added));dirty=true;revision+=1
-    }
-    var canUndo:Bool{!undoMarks.isEmpty}
-    func undoLastMark(){
-        guard let last=undoMarks.popLast() else{return}
-        for ann in last.1{last.0.removeAnnotation(ann)}
+        checkpoint();for ann in added{page.addAnnotation(ann)}
         dirty=true;revision+=1
     }
     func normalExport()throws->Data{
@@ -228,12 +243,50 @@ enum Importer {
     func recognize(_ index:Int)throws->String {
         guard let document else{throw StudioFailure.empty}
         let (updated,text)=try AdvancedPDF.ocr(document,index:index)
-        self.document=updated;undoMarks=[];dirty=true;revision+=1
+        install(updated)
         return text
     }
     func protectedExport(_ password:String)throws->Data {
         guard let document else{throw StudioFailure.empty}
         return try AdvancedPDF.protected(document,password:password)
     }
-    func reset(){document=nil;title="Nico PDF Studio";dirty=false;importedBytes=0;undoMarks=[];revision+=1}
+    func blank(at index:Int?=nil,image:UIImage?=nil)throws {
+        guard pageCount<500 else{throw StudioFailure.tooManyPages}
+        let one=try ProPDF.newPage(image:image)
+        if let doc=document{
+            let out=PDFDocument();var retained:[PDFDocument]=[];let at=max(0,min(index ?? pageCount,pageCount))
+            for i in 0...pageCount{if i==at{try PDFAssembly.append(from:one,indices:[0],to:out,retained:&retained)};if i<pageCount{try PDFAssembly.append(from:doc,indices:[i],to:out,retained:&retained)}}
+            install(try withExtendedLifetime(retained){try PDFAssembly.stable(out,expected:pageCount+1)})
+        }else{title="Nouveau PDF";install(one)}
+    }
+    func duplicate(_ index:Int)throws {
+        guard let doc=document,index>=0,index<pageCount,pageCount<500 else{throw StudioFailure.unsupported}
+        var order=Array(0..<pageCount);order.insert(index,at:index+1);install(try PDFAssembly.ordered(doc,indices:order))
+    }
+    func applyRegion(index:Int,region:ProRegion,erase:Bool)throws {
+        guard let doc=document else{throw StudioFailure.empty};install(try ProPDF.apply(doc,index:index,region:region,erase:erase))
+    }
+    func crop(index:Int,rect:CGRect)throws {
+        guard let page=document?.page(at:index),let actual=PageLogic.clamp(rect,box:page.bounds(for:.cropBox))else{throw StudioFailure.unsupported}
+        checkpoint();page.setBounds(actual,for:.cropBox);dirty=true;revision+=1
+    }
+    func numbers()throws{
+        guard let doc=document else{throw StudioFailure.empty};checkpoint()
+        for i in 0..<doc.pageCount{guard let page=doc.page(at:i)else{continue};let b=page.bounds(for:.cropBox);let ann=PDFAnnotation(bounds:CGRect(x:b.midX-50,y:b.minY+8,width:100,height:22),forType:.freeText,withProperties:nil);ann.contents="\(i+1) / \(doc.pageCount)";ann.font=UIFont.systemFont(ofSize:10);ann.alignment = .center;ann.color = .clear;ann.fontColor = .black;ann.shouldPrint=true;page.addAnnotation(ann)}
+        dirty=true;revision+=1
+    }
+    func matches(_ query:String)->[ProMatch]{guard let doc=document else{return []};return ProPDF.matches(doc,query:query)}
+    func replaceAll(_ query:String,_ replacement:String)throws->(Int,Int){guard let doc=document else{throw StudioFailure.empty};let (result,count,skipped)=try ProPDF.replaceAll(doc,query:query,replacement:replacement);if count>0{install(result)};return(count,skipped)}
+    var formFields:[ProFormField]{guard let doc=document else{return []};return ProPDF.forms(doc)}
+    func fillForm(_ field:ProFormField,value:String)throws{
+        guard let page=document?.page(at:field.index),page.annotations.indices.contains(field.annotationIndex) else{throw StudioFailure.unsupported}
+        let ann=page.annotations[field.annotationIndex];guard ann.widgetFieldType == .text,!ann.isReadOnly else{throw ProFailure.unsupported};checkpoint();ann.widgetStringValue=value;dirty=true;revision+=1
+    }
+    func link(index:Int,rect:CGRect,url:URL)throws {
+        guard let page=document?.page(at:index),let r=PageLogic.clamp(rect,box:page.bounds(for:.cropBox)),["http","https"].contains(url.scheme?.lowercased() ?? ""),url.host != nil else{throw StudioFailure.unsupported}
+        checkpoint();let ann=PDFAnnotation(bounds:r,forType:.link,withProperties:nil);ann.url=url;page.addAnnotation(ann);dirty=true;revision+=1
+    }
+    func textExport()->Data{Data((document?.string ?? "").utf8)}
+    func pngExport(index:Int)throws->Data{guard let page=document?.page(at:index)else{throw StudioFailure.empty};let (image,_)=try AdvancedPDF.raster(page);guard let data=image.pngData()else{throw StudioFailure.renderFailed};return data}
+    func reset(){document=nil;title="Nico PDF Studio";dirty=false;importedBytes=0;history=[];future=[];revision+=1}
 }

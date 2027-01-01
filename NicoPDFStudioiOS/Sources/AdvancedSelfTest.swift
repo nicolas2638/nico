@@ -41,11 +41,45 @@ import UIKit
         try check((ocr.page(at:0)?.string ?? "").uppercased().contains("KEEP"),"OCR searchable layer")
         try check((source.page(at:0)?.string ?? "").contains("SECRET123"),"original changed")
     }
+    static func runPro()throws{
+        let renderer=UIGraphicsPDFRenderer(bounds:CGRect(x:0,y:0,width:400,height:500))
+        let attrs:[NSAttributedString.Key:Any]=[.font:UIFont.systemFont(ofSize:23),.foregroundColor:UIColor.black]
+        let data=renderer.pdfData{ctx in
+            ctx.beginPage();("ABC123" as NSString).draw(at:CGPoint(x:40,y:65),withAttributes:attrs);("ABC123" as NSString).draw(at:CGPoint(x:40,y:170),withAttributes:attrs)
+            ctx.beginPage();("OTHER PAGE" as NSString).draw(at:CGPoint(x:40,y:65),withAttributes:attrs)
+        }
+        guard let source=PDFDocument(data:data),let page=source.page(at:0)else{throw Failure.check("pro fixture")}
+        let matches=ProPDF.matches(source,query:"ABC123");try check(matches.count==2,"search matches")
+        // Rewrite one selected number and preserve every other PDF page.
+        guard let digit=ProPDF.matches(source,query:"123").first else{throw Failure.check("digit selection")}
+        let region=ProRegion(rect:digit.rect.insetBy(dx:-1,dy:-3),text:"124",font:.systemFont(ofSize:16))
+        let edited=try ProPDF.apply(source,index:0,region:region,erase:true)
+        try check((edited.page(at:0)?.string ?? "").contains("124"),"char replacement selectable")
+        try check((edited.page(at:1)?.string ?? "").contains("OTHER PAGE"),"unaffected page preserved")
+        let (replaced,n,skipped)=try ProPDF.replaceAll(source,query:"ABC123",replacement:"ABC124")
+        try check(n==2 && skipped==0 && (replaced.page(at:0)?.string ?? "").contains("ABC124"),"global replace")
+        let cells=try ProPDF.parseTable("A;B\n12;34")
+        let table=try ProPDF.apply(source,index:0,region:ProRegion(rect:CGRect(x:40,y:20,width:300,height:100),table:cells,font:.systemFont(ofSize:12)),erase:false)
+        try check((table.page(at:0)?.string ?? "").contains("34"),"vector table text")
+        try check((table.page(at:0)?.string ?? "").contains("ABC123"),"non-erasing composite preserves original text")
+        let image=UIGraphicsImageRenderer(size:CGSize(width:50,height:25)).image{_ in UIColor.blue.setFill();UIRectFill(CGRect(x:0,y:0,width:50,height:25))}
+        let stamped=try ProPDF.apply(source,index:0,region:ProRegion(rect:CGRect(x:220,y:170,width:110,height:80),image:image),erase:false)
+        try check(stamped.pageCount==2 && (stamped.page(at:0)?.string ?? "").contains("ABC123"),"image insertion preserves text")
+        let store=StudioStore();try store.accept(ImportBatch(files:[data],names:["test"]));try store.duplicate(0);try check(store.pageCount==3,"duplicate page")
+        store.undoLastMark();try check(store.pageCount==2,"undo");store.redo();try check(store.pageCount==3,"redo")
+        try store.blank(at:1);try check(store.pageCount==4,"blank page");try store.link(index:0,rect:CGRect(x:40,y:20,width:100,height:20),url:URL(string:"https://example.com")!);try store.numbers()
+        try check(store.document?.page(at:0)?.annotations.isEmpty==false,"link and page numbers")
+        let form=PDFAnnotation(bounds:CGRect(x:40,y:200,width:100,height:30),forType:.widget,withProperties:nil);form.widgetFieldType = .text;form.fieldName="Name";form.widgetStringValue="Avant"
+        page.addAnnotation(form)
+        let formStore=StudioStore();guard let formData=source.dataRepresentation()else{throw Failure.check("form fixture")};try formStore.accept(ImportBatch(files:[formData],names:["form"]))
+        guard let field=formStore.formFields.first(where:{$0.name=="Name"})else{throw Failure.check("text form detected")};try formStore.fillForm(field,value:"Apres");try check(formStore.formFields.first(where:{$0.name=="Name"})?.value=="Apres","form filled")
+        var redaction=MarkDraft();redaction.style = .redact;redaction.rect=CGRect(x:40,y:350,width:120,height:50);try store.addMark(redaction,index:0);try check(!store.canUndo && !store.canRedo,"redaction history cleared")
+    }
     static func writeResult(){
         guard ProcessInfo.processInfo.arguments.contains("--self-test") else{return}
         let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
         let url=dir.appendingPathComponent("nico-pdf-test.txt")
-        do{try run();try "OK: replacement, black pixel redaction, password and actual Vision OCR searchable layer".write(to:url,atomically:true,encoding:.utf8)}
+        do{try run();try runPro();try "OK: replacement, redaction, password, Vision OCR, granular text, search/replace, vector table and image, page tools, forms, undo/redo".write(to:url,atomically:true,encoding:.utf8)}
         catch{try? "FAILED: \(error)".write(to:url,atomically:true,encoding:.utf8)}
     }
 }

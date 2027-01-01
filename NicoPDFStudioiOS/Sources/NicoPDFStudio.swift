@@ -103,7 +103,16 @@ struct StudioHome:View{
     @State private var ocrOpen=false
     @State private var ocrText=""
     @State private var ocrConfirm=false
-    var body:some View{
+    @State private var proRequest:ProRequest?
+    @State private var findOpen=false
+    @State private var formsOpen=false
+    @State private var importPageImage=false
+    @State private var rawExportOpen=false
+    @State private var rawExport=ProExport()
+    @State private var rawType=UTType.plainText
+    @State private var rawName="Nico-PDF-texte.txt"
+    var body:some View{dialogsContent}
+    private var mainContent:some View{
         VStack(spacing:8){
             if let doc=store.document{
                 HStack{
@@ -119,9 +128,10 @@ struct StudioHome:View{
                     toolbarButton("Pages","rectangle.stack"){pagesOpen=true}
                     toolbarButton("Zone","rectangle.dashed"){manualMark()}
                     toolbarButton("Texte","character.cursor.ibeam"){selectionMark()}
-                    toolbarButton("Annuler","arrow.uturn.backward"){store.undoLastMark()}.disabled(!store.canUndo)
+                    toolbarButton("Annuler","arrow.uturn.backward"){store.undoLastMark();current=min(current,max(0,store.pageCount-1))}.disabled(!store.canUndo)
+                    toolbarButton("Rétablir","arrow.uturn.forward"){store.redo();current=min(current,max(0,store.pageCount-1))}.disabled(!store.canRedo)
                 }.padding(.vertical,8).padding(.horizontal,4)
-                Text("Sélectionne le texte ou trace une Zone pour modifier / caviarder. OCR et protection sont dans Actions.").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
+                Text("Sélectionne une lettre, un chiffre ou une zone. Actions : recherche, images, tableaux, OCR et protection.").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
                 if !status.isEmpty{Text(status).font(.caption).foregroundStyle(.secondary)}
             }else{
                 ScrollView {
@@ -134,6 +144,8 @@ struct StudioHome:View{
                         Button{importOpen=true}label:{
                             Label("Ouvrir des PDF",systemImage:"plus.circle.fill").frame(maxWidth:.infinity).padding(10)
                         }.buttonStyle(.borderedProminent)
+                        Button{perform{try store.blank();current=0}}label:{Label("Créer un PDF vierge",systemImage:"doc.badge.plus").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
+                        Button{importPageImage=true}label:{Label("Créer depuis une image",systemImage:"photo").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
                         Text("Les originaux ne sont jamais modifiés. Les signatures numériques, formulaires, liens et signets peuvent être altérés par les transformations. Une superposition ne supprime pas le contenu PDF sous-jacent.").font(.footnote).foregroundStyle(.secondary)
                     }.padding(24)
                 }
@@ -150,10 +162,25 @@ struct StudioHome:View{
             ToolbarItem(placement:.topBarTrailing){
                 Menu{
                     Button("Importer / fusionner",systemImage:"doc.on.doc"){importOpen=true}
+                    Button("Insérer page vierge",systemImage:"doc.badge.plus"){perform{try store.blank(at:current+1);current=min(current+1,store.pageCount-1)}}
+                    Button("Insérer image comme page",systemImage:"photo.on.rectangle"){importPageImage=true}
                     if store.document != nil{
                         Button("Exporter copie PDF",systemImage:"square.and.arrow.up"){exportConfirm=true}
                         Button("Exporter copie protégée",systemImage:"lock.shield"){protectPassword="";protectConfirm="";protectedOpen=true}
                         Button("OCR de cette page",systemImage:"text.viewfinder"){ocrConfirm=true}
+                        Button("Chercher / remplacer",systemImage:"magnifyingglass"){findOpen=true}
+                        Menu("Images et tableaux",systemImage:"photo.on.rectangle.angled"){
+                            ForEach([ProTool.image,.replaceImage,.erase,.table,.replaceTable,.signature]){tool in Button(tool.rawValue){openPro(tool)}}
+                        }
+                        Menu("Pages et formulaire",systemImage:"doc.text"){
+                            Button("Dupliquer page"){perform{try store.duplicate(current);current+=1}}
+                            Button("Rogner page"){openPro(.crop)}
+                            Button("Numéroter les pages"){perform{try store.numbers()}}
+                            Button("Formulaires texte"){formsOpen=true}
+                            Button("Lien web"){openPro(.link)}
+                            Button("Exporter texte UTF-8"){rawExport=ProExport(data:store.textExport());rawType = .plainText;rawName=filename("texte")+".txt";rawExportOpen=true}
+                            Button("Exporter page PNG"){perform{rawExport=ProExport(data:try store.pngExport(index:current));rawType = .png;rawName=filename("page-\(current+1)")+".png";rawExportOpen=true}}
+                        }
                         Button("Extraire ou scinder",systemImage:"scissors"){extractOpen=true}
                         Button("Copie image aplatie",systemImage:"photo"){confirmRaster=true}.disabled(store.pageCount>40)
                     }
@@ -169,7 +196,9 @@ struct StudioHome:View{
                 }
             }
         }
-        .fileImporter(isPresented:$importOpen,allowedContentTypes:[.pdf],allowsMultipleSelection:true){result in
+    }
+    private var fileContent:some View{
+        mainContent.fileImporter(isPresented:$importOpen,allowedContentTypes:[.pdf],allowsMultipleSelection:true){result in
             do{
                 let urls=try result.get()
                 let previous=store.importedBytes
@@ -185,6 +214,12 @@ struct StudioHome:View{
                 }
             }catch{self.error=error.localizedDescription}
         }
+        .fileImporter(isPresented:$importPageImage,allowedContentTypes:[.image]){result in
+            do{let image=try localImage(result.get());try store.blank(at:store.document==nil ? 0:current+1,image:image);current=min(current+1,store.pageCount-1)}catch{self.error=error.localizedDescription}
+        }
+        .fileExporter(isPresented:$rawExportOpen,document:rawExport,contentType:rawType,defaultFilename:rawName){result in
+            if case .success=result{status="Fichier exporté."}else if case .failure(let e)=result{error=e.localizedDescription}
+        }
         .fileExporter(isPresented:$exportOpen,document:exportDoc,contentType:.pdf,defaultFilename:exportName){result in
             if case .success = result {
                 status="Copie PDF enregistrée."
@@ -194,7 +229,29 @@ struct StudioHome:View{
                 if case .failure(let e)=result{error=e.localizedDescription}
             }
         }
-        .sheet(isPresented:$passwordOpen){
+    }
+    private var proContent:some View{
+        fileContent.sheet(item:$proRequest){request in
+            NavigationStack{if let page=store.document?.page(at:request.index){ProZoneEditor(request:request,page:page){rect,image,table,size,url in
+                perform{
+                    if request.tool == .crop{try store.crop(index:request.index,rect:rect)}
+                    else if request.tool == .link{guard let target=URL(string:url)else{throw ProFailure.unsupported};try store.link(index:request.index,rect:rect,url:target)}
+                    else{let region=ProRegion(rect:rect,image:image,table:table,font:.systemFont(ofSize:size));try store.applyRegion(index:request.index,region:region,erase:request.tool.erase)}
+                    current=request.index;proRequest=nil;status="Modification appliquée. Vérifie la copie."
+                }
+            }}}
+        }
+        .sheet(isPresented:$findOpen){NavigationStack{ProFindSheet{match in
+            current=match.index;findOpen=false
+            Task{@MainActor in
+                try? await Task.sleep(nanoseconds:350_000_000)
+                markRequest=MarkRequest(index:match.index,selection:PageSelection(index:match.index,rect:match.rect,text:match.text))
+            }
+        }}.environmentObject(store)}
+        .sheet(isPresented:$formsOpen){NavigationStack{ProFormSheet()}.environmentObject(store)}
+    }
+    private var passwordContent:some View{
+        proContent.sheet(isPresented:$passwordOpen){
             if let batch=passwordBatch {
                 NavigationStack{PasswordSheet(batch:batch){passwords in
                     do{try finishImport(batch,passwords:passwords);passwordBatch=nil;passwordOpen=false}
@@ -227,7 +284,9 @@ struct StudioHome:View{
         .confirmationDialog("Exporter une copie sans protection ?",isPresented:$exportConfirm,titleVisibility:.visible){
             Button("Exporter"){normalExport()};Button("Annuler",role:.cancel){}
         }message:{Text("La copie standard n’est pas protégée par mot de passe. Choisis Exporter copie protégée si nécessaire.")}
-        .sheet(isPresented:$pagesOpen){NavigationStack{PageOrganizer(current:$current)}}
+    }
+    private var pageContent:some View{
+        passwordContent.sheet(isPresented:$pagesOpen){NavigationStack{PageOrganizer(current:$current)}}
         .sheet(isPresented:$extractOpen){
             NavigationStack{
                 ExtractView(count:store.pageCount){indices,splitAfter in
@@ -249,7 +308,9 @@ struct StudioHome:View{
                 }
             }
         }
-        .confirmationDialog("Fermer ce document ?",isPresented:$confirmReset,titleVisibility:.visible){
+    }
+    private var dialogsContent:some View{
+        pageContent.confirmationDialog("Fermer ce document ?",isPresented:$confirmReset,titleVisibility:.visible){
             Button("Fermer la copie de travail",role:.destructive){store.reset();current=0;status=""}
             Button("Annuler",role:.cancel){}
         } message:{Text("Les modifications non exportées seront perdues. Le PDF original reste intact.")}
@@ -266,6 +327,10 @@ struct StudioHome:View{
         .alert("Nico PDF Studio",isPresented:Binding(get:{error != nil},set:{if !$0{error=nil}})){
             Button("OK"){error=nil}
         }message:{Text(error ?? "")}
+    }
+    private func perform(_ action:()throws->Void){do{try action()}catch{self.error=error.localizedDescription}}
+    private func openPro(_ tool:ProTool){
+        guard let page=store.document?.page(at:current),page.rotation%360==0 else{error="Tourne d’abord la page à 0° pour cet outil.";return};proRequest=ProRequest(index:current,tool:tool)
     }
     private func finishImport(_ batch:ImportBatch,passwords:[Int:String])throws {
         try store.accept(batch,passwords:passwords)
@@ -445,7 +510,7 @@ struct MarkEditor:View{
     }
     private var valid:Bool{
         guard let rect,rect.width>=2,rect.height>=2 else{return false}
-        return draft.style == .highlight || draft.style == .redact || !draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty
+        return draft.style == .highlight || draft.style == .redact || draft.style == .realReplacement || !draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty
     }
     var body:some View{
         Form{
@@ -466,17 +531,18 @@ struct MarkEditor:View{
             Section("Annotation"){
                 Picker("Type",selection:$draft.style){ForEach(MarkStyle.allCases){Text($0.rawValue).tag($0)}}
                 if draft.style != .highlight && draft.style != .redact{
-                    TextField("Texte / note",text:$draft.text,axis:.vertical)
+                    TextField("Texte / note (vide = effacer en mode reconstruction)",text:$draft.text,axis:.vertical)
                 }
                 if draft.style == .replacement || draft.style == .text || draft.style == .realReplacement {
                     Picker("Police",selection:$draft.font){ForEach(FontChoice.allCases){Text($0.rawValue).tag($0)}}
                     Stepper("Taille \(Int(draft.size)) pt",value:$draft.size,in:6...72,step:1)
                     Toggle("Gras",isOn:$draft.bold)
+                    Toggle("Italique",isOn:$draft.italic)
                 }
                 if draft.style != .redact {Picker("Couleur",selection:$draft.color){ForEach(MarkColor.allCases){Text($0.rawValue).tag($0)}}}
                 if draft.style == .realReplacement {
                     Picker("Fond",selection:$draft.background){ForEach([MarkColor.white,.cream,.black]){Text($0.rawValue).tag($0)}}
-                    Text("Efface les anciens pixels et écrit un nouveau texte sélectionnable. Le PDF est reconstruit en images (max. 40 pages). Pas de réédition native de toutes les polices ni de mise en page automatique. Liens, formulaires et texte d’origine perdus.").font(.caption).foregroundStyle(.orange)
+                    Text("Efface les pixels de la sélection et écrit le nouveau texte sélectionnable. Seule la page concernée est reconstruite, les autres pages restent des PDF. Les polices et la mise en page ne sont pas automatiquement reproduites. Les liens, formulaires et texte natif de cette page peuvent disparaître.").font(.caption).foregroundStyle(.orange)
                 }
                 if draft.style == .redact {Text("Zone noire directement dans les pixels, sans conserver le contenu PDF source. Toutes les pages seront converties en images (max. 40 pages), sans annulation. Vérifie les autres occurrences et la zone avant export.").font(.caption).foregroundStyle(.orange)}
                 if draft.style == .replacement{
@@ -497,7 +563,7 @@ struct MarkEditor:View{
         .confirmationDialog(draft.style == .replacement ? "Appliquer une superposition visuelle ?" : "Reconstruire définitivement la copie ?",isPresented:$warned,titleVisibility:.visible){
             Button("Je comprends, appliquer"){apply()}
             Button("Annuler",role:.cancel){}
-        }message:{Text(draft.style == .replacement ? "Le contenu d’origine reste dans ce PDF. Il peut être recherché, copié ou réaffiché." : "Le PDF est reconstruit à partir de pixels ne contenant plus la zone d’origine. Liens, formulaires, texte d’origine et historique perdus. Vérifie le résultat, y compris les autres pages.")}
+        }message:{Text(draft.style == .replacement ? "Le contenu d’origine reste dans ce PDF. Il peut être recherché, copié ou réaffiché." : "La zone originale est effacée des pixels. Pour le remplacement seule la page concernée est reconstruite; pour le caviardage toutes les pages sont reconstruites et l’historique effacé. Vérifie le résultat.")}
         .onAppear{
             image=page.thumbnail(of:CGSize(width:800,height:1000),for:.cropBox)
             if let s=request.selection{
