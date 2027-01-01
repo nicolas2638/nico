@@ -144,7 +144,7 @@ enum AdvancedFailure: LocalizedError {
     }
     static func protected(_ document:PDFDocument,password:String)throws->Data {
         guard password.count>=8 else{throw AdvancedFailure.password}
-        guard let data=document.dataRepresentation(options:[.userPasswordOption:password as NSString,.ownerPasswordOption:password as NSString]),let verify=PDFDocument(data:data),verify.isLocked,verify.unlock(withPassword:password),verify.pageCount==document.pageCount else{throw StudioFailure.renderFailed}
+        guard let data=document.dataRepresentation(options:[PDFDocumentWriteOption.userPasswordOption:password as NSString,PDFDocumentWriteOption.ownerPasswordOption:password as NSString]),let verify=PDFDocument(data:data),verify.isLocked,verify.unlock(withPassword:password),verify.pageCount==document.pageCount else{throw StudioFailure.renderFailed}
         return data
     }
 }
