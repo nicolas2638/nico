@@ -1,0 +1,13 @@
+Nico PDF Studio 0.2.0 TEST – iPhone iOS 17+
+
+Fonctions locales, sans abonnement : import et fusion, organisation des pages, annotation, remplacement de texte, OCR Vision français/anglais, caviardage, ouverture des PDF protégés par mot de passe et export protégé.
+
+Sélectionne le texte ou trace un rectangle (Zone) et choisis « Modifier le texte (reconstruction) ». Le contenu d'origine de la zone est effacé des pixels puis un nouveau texte sélectionnable est écrit. Il ne s'agit pas d'une édition native de toutes les polices ni d'un traitement de texte avec remise en page. Le document est reconstruit en images (40 pages maximum, page sélectionnée non tournée), perdant le texte original, liens, formulaires, certaines annotations et signatures.
+
+Caviardage définitif : la zone est détruite dans les pixels avant la création d'un nouveau PDF de toutes les pages. Aucun objet du PDF original, texte caché ou métadonnées source n'est recopié. Vérifie que le rectangle couvre tout et qu'aucune donnée ne reste visible ailleurs. La source reste intacte ; le caviardage n'efface pas la source ni des copies déjà exportées. Pas d'annulation. Le remplacement visuel de la version 0.1 est conservé séparément, ce n'est pas du caviardage.
+
+OCR via Actions, une page à la fois, langue française et anglaise : image reconstruite avec texte recherchable ; les erreurs de reconnaissance sont possibles. Vérifie la transcription.
+
+Déverrouillage d'un PDF : saisis le mot de passe autorisé. Les permissions PDF sont respectées. Rien n'est contourné. L'export standard n'est pas protégé, l'export protégé permet de définir un nouveau mot de passe. Les originaux ne sont pas modifiés par l'application ; vérifie le nom de destination avant enregistrement.
+
+IPA TEST non signée, à signer pour installation sur un appareil autorisé. Compilation et tests automatisés ne sont pas une preuve d'essai sur un iPhone 16 Pro physique.
