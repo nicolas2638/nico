@@ -17,6 +17,7 @@ struct ProRegion{
     var font:UIFont = .systemFont(ofSize:12)
     var color:UIColor = .black
     var background:UIColor = .white
+    var autoFit:Bool=false
 }
 struct ProMatch:Identifiable{
     let id=UUID()
@@ -57,11 +58,19 @@ struct ProFormField:Identifiable{
         let size=CGSize(width:image.size.width*scale,height:image.size.height*scale)
         image.draw(in:CGRect(x:rect.midX-size.width/2,y:rect.midY-size.height/2,width:size.width,height:size.height))
     }
-    static func drawText(_ text:String,in rect:CGRect,font:UIFont,color:UIColor)throws{
+    static func drawText(_ text:String,in rect:CGRect,font:UIFont,color:UIColor,autoFit:Bool=false)throws{
         guard !text.isEmpty else{return}
-        let attrs:[NSAttributedString.Key:Any]=[.font:font,.foregroundColor:color]
         let target=rect.insetBy(dx:1,dy:1)
+        guard target.width>2,target.height>2 else{throw ProFailure.fit}
         let value=text as NSString
+        var f=font
+        if autoFit {
+            while f.pointSize>5 {
+                let b=value.boundingRect(with:CGSize(width:target.width,height:CGFloat.greatestFiniteMagnitude),options:[.usesLineFragmentOrigin,.usesFontLeading],attributes:[.font:f],context:nil)
+                if ceil(b.height)<=target.height+1{break};f=f.withSize(f.pointSize-0.5)
+            }
+        }
+        let attrs:[NSAttributedString.Key:Any]=[.font:f,.foregroundColor:color]
         let bounds=value.boundingRect(with:CGSize(width:target.width,height:CGFloat.greatestFiniteMagnitude),options:[.usesLineFragmentOrigin,.usesFontLeading],attributes:attrs,context:nil)
         guard target.width>2,target.height>2,ceil(bounds.height)<=target.height+1 else{throw ProFailure.fit}
         value.draw(with:target,options:[.usesLineFragmentOrigin,.usesFontLeading],attributes:attrs,context:nil)
@@ -99,7 +108,7 @@ struct ProFormField:Identifiable{
                 let r=regionRects[i]
                 do{if let table=region.table{try drawTable(table,in:r,font:region.font)}
                     else if let img=region.image{drawImage(img,in:r)}
-                    else{try drawText(region.text,in:r,font:region.font,color:region.color)}
+                    else{try drawText(region.text,in:r,font:region.font,color:region.color,autoFit:region.autoFit)}
                 }catch{failure=error;return}
             }
         }

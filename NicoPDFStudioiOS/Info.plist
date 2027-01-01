@@ -6,8 +6,8 @@
 <key>CFBundleName</key><string>Nico PDF Studio</string>
 <key>CFBundleDisplayName</key><string>Nico PDF Studio</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3.0</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>0.4.0</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>MinimumOSVersion</key><string>17.0</string>
 <key>LSRequiresIPhoneOS</key><true/>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
@@ -15,4 +15,10 @@
 <key>UISupportedInterfaceOrientations</key><array>
 <string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string>
 </array>
+<key>NSCameraUsageDescription</key><string>Scanner tes documents PDF avec la caméra.</string>
+<key>LSSupportsOpeningDocumentsInPlace</key><true/>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Document PDF</string><key>LSItemContentTypes</key><array><string>com.adobe.pdf</string></array><key>CFBundleTypeRole</key><string>Editor</string><key>LSHandlerRank</key><string>Alternate</string>
+</dict></array>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>be.nico.pdfstudio.shortcuts</string><key>CFBundleURLSchemes</key><array><string>nicopdf</string></array></dict></array>
 </dict></plist>

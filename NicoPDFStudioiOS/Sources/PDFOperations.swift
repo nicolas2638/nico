@@ -45,6 +45,9 @@ struct MarkDraft {
     var italic=false
     var color=MarkColor.black
     var background=MarkColor.white
+    var customColor:UIColor?=nil
+    var effectiveColor:UIColor{customColor ?? color.ui}
+    var autoFit=false
     var rect:CGRect = .zero
 }
 struct PageSelection {
@@ -97,23 +100,29 @@ enum Importer {
     @Published private(set) var dirty=false
     @Published private var history:[Data]=[]
     @Published private var future:[Data]=[]
+    private var nativeInput:Data?
+    @Published var backupFolder:URL?
+    @Published var autoBackup=false
+    private var lastBackupRevision = -1
+    @Published var pipette:UIColor?
     var pageCount:Int{document?.pageCount ?? 0}
     private func checkpoint(){
-        let data=document?.dataRepresentation() ?? Data();future=[];history.append(data)
+        let data=document?.dataRepresentation() ?? Data();nativeInput=nil;future=[];history.append(data)
         while history.count>10 || (history.count>1 && history.reduce(0,{$0+$1.count})>200_000_000){history.removeFirst()}
     }
     var canUndo:Bool{!history.isEmpty}
     var canRedo:Bool{!future.isEmpty}
     func undoLastMark(){
-        guard let old=history.popLast() else{return};future.append(document?.dataRepresentation() ?? Data());document=old.isEmpty ? nil:PDFDocument(data:old);dirty=true;revision+=1
+        guard let old=history.popLast() else{return};nativeInput=nil;future.append(document?.dataRepresentation() ?? Data());document=old.isEmpty ? nil:PDFDocument(data:old);dirty=true;revision+=1
     }
     func redo(){
-        guard let next=future.popLast() else{return};history.append(document?.dataRepresentation() ?? Data());document=next.isEmpty ? nil:PDFDocument(data:next);dirty=true;revision+=1
+        guard let next=future.popLast() else{return};nativeInput=nil;history.append(document?.dataRepresentation() ?? Data());document=next.isEmpty ? nil:PDFDocument(data:next);dirty=true;revision+=1
     }
     private func install(_ doc:PDFDocument,secure:Bool=false){
-        if secure{history=[];future=[]}else{checkpoint()};document=doc;dirty=true;revision+=1
+        if secure{history=[];future=[];nativeInput=nil}else{checkpoint()};document=doc;dirty=true;revision+=1
     }
     func accept(_ batch:ImportBatch,passwords:[Int:String]=[:])throws{
+        let firstImport=document==nil && batch.files.count==1 && passwords.isEmpty
         var all:[PDFDocument]=[]
         var count=pageCount
         for (index,data) in batch.files.enumerated() {
@@ -139,7 +148,7 @@ enum Importer {
         let verified=try withExtendedLifetime(retained){try PDFAssembly.stable(staged,expected:count)}
         if document==nil {title=batch.names.first.map{String($0.prefix(100))} ?? "Document"}
         dirty = dirty || batch.files.count>1 || document != nil
-        install(verified);importedBytes+=batch.totalBytes
+        install(verified);if firstImport{nativeInput=batch.files.first};importedBytes+=batch.totalBytes
     }
     func move(_ from:Int,to:Int)throws{
         guard let document,from>=0,to>=0,from<pageCount,to<pageCount,from != to,
@@ -173,14 +182,14 @@ enum Importer {
             install(try AdvancedPDF.reconstruct(document,index:index,draft:draft),secure:true);return
         case .realReplacement:
             guard let document else{throw StudioFailure.empty}
-            let region=ProRegion(rect:rect,text:draft.text,font:draft.font.font(draft.size,bold:draft.bold,italic:draft.italic),color:draft.color.ui,background:draft.background.ui)
+            let region=ProRegion(rect:rect,text:draft.text,font:draft.font.font(draft.size,bold:draft.bold,italic:draft.italic),color:draft.effectiveColor,background:draft.background.ui,autoFit:draft.autoFit)
             install(try ProPDF.apply(document,index:index,region:region,erase:true));return
         case .highlight:
-            added.append(square(draft.color.ui,alpha:0.24))
+            added.append(square(draft.effectiveColor,alpha:0.24))
         case .note:
             guard !draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else{throw StudioFailure.unsupported}
             let marker=PDFAnnotation(bounds:CGRect(x:rect.minX,y:rect.minY,width:min(24,rect.width),height:min(24,rect.height)),forType:.text,withProperties:nil)
-            marker.contents=String(draft.text.prefix(2000));marker.color=draft.color.ui;marker.shouldPrint=true;added.append(marker)
+            marker.contents=String(draft.text.prefix(2000));marker.color=draft.effectiveColor;marker.shouldPrint=true;added.append(marker)
         case .replacement,.text:
             guard !draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else{throw StudioFailure.unsupported}
             // Visual cover only. The original PDF content is retained.
@@ -189,7 +198,7 @@ enum Importer {
             let border=PDFBorder();border.lineWidth=0
             ann.border=border
             ann.contents=String(draft.text.prefix(1000));ann.font=draft.font.font(draft.size,bold:draft.bold,italic:draft.italic)
-            ann.fontColor=draft.color.ui;ann.color = .clear
+            ann.fontColor=draft.effectiveColor;ann.color = .clear
             ann.alignment = .left;ann.shouldDisplay=true;ann.shouldPrint=true
             added.append(ann)
         }
@@ -288,5 +297,45 @@ enum Importer {
     }
     func textExport()->Data{Data((document?.string ?? "").utf8)}
     func pngExport(index:Int)throws->Data{guard let page=document?.page(at:index)else{throw StudioFailure.empty};let (image,_)=try AdvancedPDF.raster(page);guard let data=image.pngData()else{throw StudioFailure.renderFailed};return data}
-    func reset(){document=nil;title="Nico PDF Studio";dirty=false;importedBytes=0;history=[];future=[];revision+=1}
+    func nativeReplace(index:Int,old:String,new:String)throws{
+        guard let doc=document,let bytes=nativeInput ?? doc.dataRepresentation()else{throw StudioFailure.empty}
+        let updated=try Native04.replace(bytes,index:index,old:old,new:new)
+        guard let check=PDFDocument(data:updated)else{throw Native04Failure.verification}
+        install(check);nativeInput=updated
+    }
+    func replaceDocument04(_ doc:PDFDocument,name:String)throws{
+        guard doc.pageCount>0,doc.pageCount<=500 else{throw StudioFailure.tooManyPages}
+        install(doc);title=name;importedBytes=doc.dataRepresentation()?.count ?? 0
+    }
+    func background04(index:Int,color:UIColor)throws{
+        guard let doc=document,let p=doc.page(at:index)else{throw StudioFailure.empty}
+        install(try ProPDF.replacePages(doc,replacements:[index:try Studio04.background(p,color:color)]))
+    }
+    func move04(index:Int,source:CGRect,destination:CGRect)throws{
+        guard let doc=document else{throw StudioFailure.empty}
+        install(try Studio04.move(doc,index:index,source:source,destination:destination))
+    }
+    func ocrAll04()throws->(Int,String){
+        guard let doc=document,doc.pageCount<=40 else{throw ProFailure.limit}
+        var current=doc;var n=0,notes:[String]=[]
+        for i in 0..<doc.pageCount{
+            if !(current.page(at:i)?.string ?? "").trimmingCharacters(in:.whitespacesAndNewlines).isEmpty{continue}
+            do{let(new,text)=try AdvancedPDF.ocr(current,index:i);current=new;n+=1;notes.append("Page \(i+1): "+text)}
+            catch{notes.append("Page \(i+1): "+error.localizedDescription)}
+        }
+        if n>0{install(current)};return(n,notes.joined(separator:"\n"))
+    }
+    func clean04()throws{
+        guard let doc=document else{throw StudioFailure.empty};install(try Studio04.clean(doc))
+    }
+    func backup04()throws{
+        guard autoBackup,revision != lastBackupRevision,document != nil else{return}
+        let bytes=try normalExport();try Recovery04.save(bytes);lastBackupRevision=revision
+        if let folder=backupFolder{
+            let scope=folder.startAccessingSecurityScopedResource();defer{if scope{folder.stopAccessingSecurityScopedResource()}}
+            let name="NicoPDF-"+String(Int(Date().timeIntervalSince1970))+"-"+String(UUID().uuidString.prefix(8))+".pdf"
+            try bytes.write(to:folder.appendingPathComponent(name),options:.withoutOverwriting)
+        }
+    }
+    func reset(){nativeInput=nil;document=nil;title="Nico PDF Studio";dirty=false;importedBytes=0;history=[];future=[];revision+=1}
 }

@@ -111,7 +111,10 @@ struct StudioHome:View{
     @State private var rawExport=ProExport()
     @State private var rawType=UTType.plainText
     @State private var rawName="Nico-PDF-texte.txt"
-    var body:some View{dialogsContent}
+    @State private var panel04=false
+    @State private var scanner04=false
+    @State private var dark04=false
+    var body:some View{dialogsContent.preferredColorScheme(dark04 ? .dark:nil).onOpenURL{handleURL04($0)}.onDrop(of:[UTType.pdf.identifier],isTargeted:nil,perform:drop04).task{while !Task.isCancelled{try? await Task.sleep(nanoseconds:30_000_000_000);if Task.isCancelled{break};do{try store.backup04()}catch{status=error.localizedDescription}}}}
     private var mainContent:some View{
         VStack(spacing:8){
             if let doc=store.document{
@@ -145,6 +148,7 @@ struct StudioHome:View{
                             Label("Ouvrir des PDF",systemImage:"plus.circle.fill").frame(maxWidth:.infinity).padding(10)
                         }.buttonStyle(.borderedProminent)
                         Button{perform{try store.blank();current=0}}label:{Label("Créer un PDF vierge",systemImage:"doc.badge.plus").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
+                        Button{scanner04=true;panel04=true}label:{Label("Scanner un document",systemImage:"camera.viewfinder").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
                         Button{importPageImage=true}label:{Label("Créer depuis une image",systemImage:"photo").frame(maxWidth:.infinity)}.buttonStyle(.bordered)
                         Text("Les originaux ne sont jamais modifiés. Les signatures numériques, formulaires, liens et signets peuvent être altérés par les transformations. Une superposition ne supprime pas le contenu PDF sous-jacent.").font(.footnote).foregroundStyle(.secondary)
                     }.padding(24)
@@ -162,6 +166,8 @@ struct StudioHome:View{
             ToolbarItem(placement:.topBarTrailing){
                 Menu{
                     Button("Importer / fusionner",systemImage:"doc.on.doc"){importOpen=true}
+                    Button("Outils 0.4 · conversions et assistant",systemImage:"wand.and.stars"){scanner04=false;panel04=true}
+                    Button("Mode clair / sombre",systemImage:"moon"){dark04.toggle()}
                     Button("Insérer page vierge",systemImage:"doc.badge.plus"){perform{try store.blank(at:current+1);current=min(current+1,store.pageCount-1)}}
                     Button("Insérer image comme page",systemImage:"photo.on.rectangle"){importPageImage=true}
                     if store.document != nil{
@@ -249,6 +255,7 @@ struct StudioHome:View{
             }
         }}.environmentObject(store)}
         .sheet(isPresented:$formsOpen){NavigationStack{ProFormSheet()}.environmentObject(store)}
+        .sheet(isPresented:$panel04){NavigationStack{Panel04(index:current,selection:bridge.selected(),scannerInitially:scanner04)}.environmentObject(store)}
     }
     private var passwordContent:some View{
         proContent.sheet(isPresented:$passwordOpen){
@@ -327,6 +334,41 @@ struct StudioHome:View{
         .alert("Nico PDF Studio",isPresented:Binding(get:{error != nil},set:{if !$0{error=nil}})){
             Button("OK"){error=nil}
         }message:{Text(error ?? "")}
+    }
+    private func handleURL04(_ url:URL){
+        if url.scheme=="nicopdf"{
+            switch url.host{
+            case "import":importOpen=true
+            case "scan":scanner04=true;panel04=true
+            case "new":if store.document==nil{perform{try store.blank();current=0}}else{confirmReset=true}
+            default:break
+            };return
+        }
+        guard url.isFileURL,url.pathExtension.lowercased()=="pdf" else{return}
+        busy=true
+        Task{
+            defer{busy=false}
+            do{let batch=try await Importer.read([url],previousBytes:store.importedBytes)
+                if batch.files.contains(where:{PDFDocument(data:$0)?.isLocked==true}){passwordBatch=batch;passwordOpen=true}
+                else{try finishImport(batch,passwords:[:])}
+            }catch{self.error=error.localizedDescription}
+        }
+    }
+    private func drop04(_ providers:[NSItemProvider])->Bool{
+        let accepted=providers.filter{$0.hasItemConformingToTypeIdentifier(UTType.pdf.identifier)}
+        for provider in accepted.prefix(10){
+            let name=provider.suggestedName ?? "PDF importé"
+            provider.loadDataRepresentation(forTypeIdentifier:UTType.pdf.identifier){data,err in
+                Task{@MainActor in
+                    do{guard let data,data.count<=120_000_000,data.count+store.importedBytes<=250_000_000 else{throw StudioFailure.tooLarge}
+                        let batch=ImportBatch(files:[data],names:[name])
+                        if PDFDocument(data:data)?.isLocked==true{passwordBatch=batch;passwordOpen=true}
+                        else{try finishImport(batch,passwords:[:])}
+                    }catch{self.error=error.localizedDescription}
+                }
+            }
+        }
+        return !accepted.isEmpty
     }
     private func perform(_ action:()throws->Void){do{try action()}catch{self.error=error.localizedDescription}}
     private func openPro(_ tool:ProTool){
@@ -493,6 +535,7 @@ struct MarkRequest:Identifiable{
     let selection:PageSelection?
 }
 struct MarkEditor:View{
+    @EnvironmentObject private var store:StudioStore
     @Environment(\.dismiss) private var dismiss
     let request:MarkRequest
     let page:PDFPage
@@ -538,13 +581,14 @@ struct MarkEditor:View{
                     Stepper("Taille \(Int(draft.size)) pt",value:$draft.size,in:6...72,step:1)
                     Toggle("Gras",isOn:$draft.bold)
                     Toggle("Italique",isOn:$draft.italic)
+                    if draft.style == .realReplacement{Toggle("Ajuster automatiquement à la zone",isOn:$draft.autoFit)}
                 }
-                if draft.style != .redact {Picker("Couleur",selection:$draft.color){ForEach(MarkColor.allCases){Text($0.rawValue).tag($0)}}}
+                if draft.style != .redact {Picker("Couleur",selection:$draft.color){ForEach(MarkColor.allCases){Text($0.rawValue).tag($0)}}.onChange(of:draft.color){_,_ in draft.customColor=nil};if let c=store.pipette{Button("Utiliser couleur de la pipette"){draft.customColor=c};if draft.customColor != nil{Text("Couleur personnalisée sélectionnée").font(.caption)}}}
                 if draft.style == .realReplacement {
                     Picker("Fond",selection:$draft.background){ForEach([MarkColor.white,.cream,.black]){Text($0.rawValue).tag($0)}}
                     Text("Efface les pixels de la sélection et écrit le nouveau texte sélectionnable. Seule la page concernée est reconstruite, les autres pages restent des PDF. Les polices et la mise en page ne sont pas automatiquement reproduites. Les liens, formulaires et texte natif de cette page peuvent disparaître.").font(.caption).foregroundStyle(.orange)
                 }
-                if draft.style == .redact {Text("Zone noire directement dans les pixels, sans conserver le contenu PDF source. Toutes les pages seront converties en images (max. 40 pages), sans annulation. Vérifie les autres occurrences et la zone avant export.").font(.caption).foregroundStyle(.orange)}
+                if draft.style == .redact {Text("Zone noire directement dans les pixels, sans conserver le contenu PDF source. Toutes les pages seront converties en images (max. 40 pages), sans annulation. Les instantanés sauvegardés séparément restent présents. Vérifie les autres occurrences et la zone avant export.").font(.caption).foregroundStyle(.orange)}
                 if draft.style == .replacement{
                     Picker("Fond de la superposition",selection:$draft.background){ForEach([MarkColor.white,.cream,.black]){Text($0.rawValue).tag($0)}}
                     Text("Remplacement visuel seulement : le texte d’origine peut rester recherchable et extractible, et une annotation peut être retirée par un lecteur PDF. Ce n’est PAS du caviardage. N’utilise pas ce mode pour enlever un filigrane existant ou cacher des informations confidentielles.").font(.caption).foregroundStyle(.orange)
