@@ -18,6 +18,10 @@ public final class Home extends Activity {
     private final Handler timer=new Handler(Looper.getMainLooper());
     private TextView heading,link,history,profile,plan,result;
     private Button start;
+    private Boolean shownLive;
+    private static void setIfChanged(TextView v,String text) {
+        if(!text.contentEquals(v.getText()))v.setText(text);
+    }
     private SharedPreferences prefs;
     private int dp(int n){return Math.round(getResources().getDisplayMetrics().density*n);}
     private GradientDrawable bg(int color,int r){
@@ -152,14 +156,18 @@ public final class Home extends Activity {
     }
     private void refresh(){
         boolean live=Relay.running;
-        heading.setText(live?"Relais actif":"Relais en pause");
-        start.setText(live?"Arrêter le relais":"Démarrer le relais");
-        start.setBackground(bg(live?BUTTON:MINT,16));start.setTextColor(live?WHITE:BG);
-        link.setText("Wi-Fi     "+Relay.wifi+"\nBluetooth     "+Relay.ble);
-        history.setText(Relay.last);
-        profile.setText("Profil   "+Remote.NAMES[prefs.getInt("profile",0)]+"   ·   38 kHz");
+        // Les événements d’accessibilité et le rendu suivent les changements réels.
+        if(shownLive==null || shownLive!=live) {
+            shownLive=live;
+            heading.setText(live?"Relais actif":"Relais en pause");
+            start.setText(live?"Arrêter le relais":"Démarrer le relais");
+            start.setBackground(bg(live?BUTTON:MINT,16));start.setTextColor(live?WHITE:BG);
+        }
+        setIfChanged(link,"Wi-Fi     "+Relay.wifi+"\nBluetooth     "+Relay.ble);
+        setIfChanged(history,Relay.last);
+        setIfChanged(profile,"Profil   "+Remote.NAMES[prefs.getInt("profile",0)]+"   ·   38 kHz");
         long a=prefs.getLong("due6",0), b=prefs.getLong("due7",0);
-        plan.setText("Marche   "+(a==0?"—":Relay.time(a)+" · "+Remote.label(prefs.getInt("action6",0)))+
+        setIfChanged(plan,"Marche   "+(a==0?"—":Relay.time(a)+" · "+Remote.label(prefs.getInt("action6",0)))+
           "\nArrêt        "+(b==0?"—":Relay.time(b))+(live?"":"\nLes horaires exigent un relais actif."));
     }
     private final Runnable tick=new Runnable(){public void run(){refresh();timer.postDelayed(this,1000);}};
