@@ -7,12 +7,13 @@ import pro_pdf as pro
 from pdf_engine import Editor, ranges
 from studio04_ui import Studio04UI
 import studio04 as v4
+from ai_ui import NicoAIWindow
 
 
 class App(Studio04UI,tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Nico PDF Studio 0.4.0 TEST · Windows')
+        self.title('Nico PDF Studio 0.5.0 TEST · Windows')
         self.geometry('1080x770'); self.minsize(780, 560)
         self.ed = Editor(); self.index = 0; self.zone = None; self.photo = None
         self.drag = None; self.rect = None; self.image_size = (0,0); self.zoom=1.0; self.found=[]; self.found_index=0
@@ -20,7 +21,7 @@ class App(Studio04UI,tk.Tk):
         self.configure(bg='#eef2f6')
         header=ttk.Frame(self,padding=12); header.pack(fill='x')
         ttk.Label(header,text='Nico PDF Studio',font=('Segoe UI',21,'bold')).pack(side='left')
-        ttk.Label(header,text='WINDOWS · TEST 0.4.0',foreground='#516778').pack(side='right')
+        ttk.Label(header,text='WINDOWS · TEST 0.5.0',foreground='#516778').pack(side='right')
         bar=ttk.Frame(self,padding=(10,0,10,8)); bar.pack(fill='x')
         def menu(label,items):
             b=ttk.Menubutton(bar,text=label); b.pack(side='left',padx=3)
@@ -35,9 +36,10 @@ class App(Studio04UI,tk.Tk):
         bar2=ttk.Frame(self,padding=(10,0,10,8));bar2.pack(fill='x')
         bar=bar2
         self.install04(menu)
+        ttk.Button(bar,text='Nico AI',command=lambda:self.run(self.open_ai)).pack(side='left',padx=4)
         for name,fn in [('Annuler',self.undo),('Rétablir',self.redo)]:ttk.Button(bar,text=name,command=lambda f=fn:self.run(f)).pack(side='left',padx=2)
         z=ttk.Combobox(bar,values=['100 %','150 %','200 %','300 %'],width=7,state='readonly');z.set('100 %');z.pack(side='right');z.bind('<<ComboboxSelected>>',lambda _:self.run(lambda:self.set_zoom(float(z.get().split()[0])/100)))
-        self.bind('<Control-z>',lambda _:self.run(self.undo));self.bind('<Control-y>',lambda _:self.run(self.redo));self.bind('<Control-f>',lambda _:self.run(self.find))
+        self.bind('<Control-z>',lambda _:self.run(self.undo));self.bind('<Control-y>',lambda _:self.run(self.redo));self.bind('<Control-f>',lambda _:self.run(self.find));self.bind('<Control-i>',lambda _:self.run(self.open_ai))
         work=ttk.Panedwindow(self,orient='horizontal'); work.pack(fill='both',expand=True,padx=12,pady=4)
         left=ttk.Frame(work,padding=7); work.add(left,weight=0)
         ttk.Label(left,text='Pages').pack(anchor='w')
@@ -60,6 +62,9 @@ class App(Studio04UI,tk.Tk):
             ttk.Button(tools,text=label,command=lambda k=kind:self.run(lambda:self.annotate(k))).pack(side='left',padx=2)
         ttk.Label(self,textvariable=self.status,padding=10,wraplength=1000).pack(fill='x')
         self.protocol('WM_DELETE_WINDOW',self.close)
+
+    def open_ai(self):
+        NicoAIWindow(self)
 
     def run(self,fn):
         try: fn()
@@ -344,6 +349,11 @@ if __name__=='__main__':
         # A windowed Windows build has no stdout; the runner verifies this marker.
         if '--result' in sys.argv:
             Path(sys.argv[sys.argv.index('--result')+1]).write_text('OK',encoding='utf-8')
+    elif '--ai-ui-test' in sys.argv:
+        app=App();app.ed.new_blank();app.refresh();window=NicoAIWindow(app);window.set_command('Numérote les pages');app.update();window.prepare()
+        assert window.actions and window.actions[0].kind=='numbers'
+        window.close();app.destroy()
+        if '--result' in sys.argv:Path(sys.argv[sys.argv.index('--result')+1]).write_text('OK',encoding='utf-8')
     else:
         app=App()
         if len(sys.argv)>1 and Path(sys.argv[1]).suffix.lower()=='.pdf' and Path(sys.argv[1]).is_file():

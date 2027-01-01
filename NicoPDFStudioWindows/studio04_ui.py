@@ -168,7 +168,7 @@ class Studio04UI:
             self.autosave=True;self.last_snapshot=None;self.status.set('Sauvegarde automatique activée.')
     def autosave_tick(self):
         try:
-            if self.autosave and self.ed.count:
+            if self.autosave and self.ed.count and not getattr(self,"nico_ai_busy",False):
                 data=self.ed.bytes();h=hashlib.sha256(data).digest()
                 if h!=self.last_snapshot:self.recovery.save(data);self.last_snapshot=h
         except Exception as e:self.status.set('Sauvegarde locale impossible : '+str(e))

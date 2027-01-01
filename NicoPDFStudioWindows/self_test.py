@@ -74,6 +74,8 @@ def test():
         e.redact(0,(.05,.05,.8,.25));assert not e.history and not e.future
     from test04 import test04
     test04()
+    from test05 import test05
+    test05()
     import sys
     if sys.stdout is not None:
         print('OK — PDF import, page order, rotation, preview, overlays, notes, undo, extraction, flattening, source preservation; native text edit, pixel redaction, replacement, AES-256/password and real OCR; 0.3 object editing, styles, search/replace, images, tables, forms, links, page tools and redo.')

@@ -1,7 +1,7 @@
-name: Nico PDF Studio Windows 0.4 TEST
+name: Nico PDF Studio Windows 0.5 TEST
 on:
   push:
-    branches: [nico-pdf-studio-windows-0-4-test]
+    branches: [nico-pdf-studio-windows-0-5-test]
     paths: ['NicoPDFStudioWindows/**', '.github/workflows/nico-pdf-studio-windows.yml']
   workflow_dispatch:
 permissions:
@@ -44,9 +44,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build Windows x64 executable
         run: |
-          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Nico-PDF-Studio-0.4.0-Windows-x64 --collect-all pypdfium2 --collect-all pypdfium2_raw --collect-all spellchecker --collect-all pyhanko --collect-all pyhanko_certvalidator --collect-all docx --collect-all pptx --collect-all openpyxl --add-data "ocr;ocr" app.py
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --name Nico-PDF-Studio-0.5.0-Windows-x64 --collect-all pypdfium2 --collect-all pypdfium2_raw --collect-all spellchecker --collect-all pyhanko --collect-all pyhanko_certvalidator --collect-all docx --collect-all pptx --collect-all openpyxl --add-data "ocr;ocr" app.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $exe = Get-Item dist/Nico-PDF-Studio-0.4.0-Windows-x64.exe
+          $exe = Get-Item dist/Nico-PDF-Studio-0.5.0-Windows-x64.exe
           $bytes = [IO.File]::ReadAllBytes($exe.FullName)
           if ($bytes[0] -ne 77 -or $bytes[1] -ne 90) { throw 'Invalid PE' }
           $off = [BitConverter]::ToInt32($bytes,60)
@@ -57,6 +57,9 @@ jobs:
           $result = Join-Path $PWD 'packaged-test.txt'
           $p = Start-Process -FilePath $exe -ArgumentList @('--self-test','--result',('"'+$result+'"')) -Wait -PassThru
           if ($p.ExitCode -ne 0 -or !(Test-Path $result) -or (Get-Content $result -Raw) -ne 'OK') { throw 'Packed PDF test failed' }
+          $airesult = Join-Path $PWD 'ai-ui-test.txt'
+          $testai = Start-Process -FilePath $exe -ArgumentList @('--ai-ui-test','--result',('"'+$airesult+'"')) -Wait -PassThru
+          if ($testai.ExitCode -ne 0 -or !(Test-Path $airesult) -or (Get-Content $airesult -Raw) -ne 'OK') { throw 'Nico AI GUI test failed' }
           $ui = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 8
           if ($ui.HasExited) { throw 'GUI exited prematurely' }

@@ -103,13 +103,13 @@ def find_text(data,query):
     return out
 
 
-def replace_all(data,find,replacement):
+def replace_all(data,find,replacement,indices=None):
     if not find or '\n' in find or '\n' in replacement or len(find)>500 or len(replacement)>500:raise ValueError('Recherche et remplacement sur une ligne (500 caractères maximum).')
     if find==replacement:return data,0,0
     # One transaction over all native top-level objects, no rasterization or cross-object matching.
     changed=0;skipped=0;checks=[]
     with pdfium.PdfDocument(data) as doc:
-        for i in range(len(doc)):
+        for i in (range(len(doc)) if indices is None else indices):
             p=doc[i]; t=p.get_textpage(); plans=[]
             try:
                 for obj in p.get_objects(filter=[raw.FPDF_PAGEOBJ_TEXT],max_depth=1,textpage=t):
