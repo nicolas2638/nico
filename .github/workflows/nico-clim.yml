@@ -1,0 +1,27 @@
+name: Nico Clim
+on:
+  push:
+    branches: [nico-clim-0-1-test]
+    paths:
+      - 'NicoClim/**'
+      - '.github/workflows/nico-clim.yml'
+permissions:
+  contents: read
+jobs:
+  android:
+    name: Relais Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: NicoClim
+      - run: bash NicoClim/android/build.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: NicoClim-Android
+          path: NicoClim/out/
+          retention-days: 10
+          if-no-files-found: error
+          compression-level: 0
