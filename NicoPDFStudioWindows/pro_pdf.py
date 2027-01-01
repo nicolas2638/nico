@@ -69,6 +69,12 @@ def _native_edit(data,index,box,text,font=None,size=None,color=None,dx=0.,dy=0.)
             if text:
                 if font is None and size is not None and 4<=size<=200:
                     factor=size/original_size; raw.FPDFPageObj_Transform(obj,factor,0,0,factor,old[0]*(1-factor),old[1]*(1-factor))
+                if font is None and size is None and not dx and not dy:
+                    nb=obj.get_bounds();width=nb[2]-nb[0];old_width=old[2]-old[0]
+                    if width>old_width+1 and old_width>0:
+                        factor=old_width/width
+                        if factor<0.5:raise ValueError('Texte trop long pour le bloc. Choisis une autre taille ou une zone plus grande.')
+                        raw.FPDFPageObj_Transform(obj,factor,0,0,1,old[0]*(1-factor),0)
                 if color:
                     rgb=tuple(bytes.fromhex(color.lstrip('#')));raw.FPDFPageObj_SetFillColor(obj,*rgb,255)
                 # PDF coordinates: positive user Y means upward; move in points.

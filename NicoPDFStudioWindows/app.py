@@ -5,12 +5,14 @@ from pathlib import Path
 from PIL import ImageTk, Image, ImageDraw
 import pro_pdf as pro
 from pdf_engine import Editor, ranges
+from studio04_ui import Studio04UI
+import studio04 as v4
 
 
-class App(tk.Tk):
+class App(Studio04UI,tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Nico PDF Studio 0.3.0 TEST · Windows')
+        self.title('Nico PDF Studio 0.4.0 TEST · Windows')
         self.geometry('1080x770'); self.minsize(780, 560)
         self.ed = Editor(); self.index = 0; self.zone = None; self.photo = None
         self.drag = None; self.rect = None; self.image_size = (0,0); self.zoom=1.0; self.found=[]; self.found_index=0
@@ -18,7 +20,7 @@ class App(tk.Tk):
         self.configure(bg='#eef2f6')
         header=ttk.Frame(self,padding=12); header.pack(fill='x')
         ttk.Label(header,text='Nico PDF Studio',font=('Segoe UI',21,'bold')).pack(side='left')
-        ttk.Label(header,text='WINDOWS · TEST 0.3.0',foreground='#516778').pack(side='right')
+        ttk.Label(header,text='WINDOWS · TEST 0.4.0',foreground='#516778').pack(side='right')
         bar=ttk.Frame(self,padding=(10,0,10,8)); bar.pack(fill='x')
         def menu(label,items):
             b=ttk.Menubutton(bar,text=label); b.pack(side='left',padx=3)
@@ -30,6 +32,9 @@ class App(tk.Tk):
         menu('Édition', [('Modifier le bloc natif',self.edit_native),('Ajouter un paragraphe',self.add_text),('Reconstruire la zone',self.reconstruct),('Effacer la zone (reconstruction)',self.erase),('Rechercher',self.find),('Occurrence suivante',self.find_next),('Remplacer partout (natif)',self.replace_all)])
         menu('Images / tableaux', [('Ajouter une image',self.add_image),('Remplacer une zone par image',self.replace_image),('Supprimer objet image natif',self.delete_image),('Insérer un tableau',lambda:self.table(False)),('Reconstruire un tableau',lambda:self.table(True))])
         menu('Outils', [('OCR page',self.ocr),('Caviarder définitivement',self.redact),('Signature manuscrite',self.signature),('Remplir formulaire texte',self.fill_form),('Créer un lien web',self.link)])
+        bar2=ttk.Frame(self,padding=(10,0,10,8));bar2.pack(fill='x')
+        bar=bar2
+        self.install04(menu)
         for name,fn in [('Annuler',self.undo),('Rétablir',self.redo)]:ttk.Button(bar,text=name,command=lambda f=fn:self.run(f)).pack(side='left',padx=2)
         z=ttk.Combobox(bar,values=['100 %','150 %','200 %','300 %'],width=7,state='readonly');z.set('100 %');z.pack(side='right');z.bind('<<ComboboxSelected>>',lambda _:self.run(lambda:self.set_zoom(float(z.get().split()[0])/100)))
         self.bind('<Control-z>',lambda _:self.run(self.undo));self.bind('<Control-y>',lambda _:self.run(self.redo));self.bind('<Control-f>',lambda _:self.run(self.find))
@@ -84,7 +89,7 @@ class App(tk.Tk):
     def text_dialog(self,title,initial='',native=False):
         dialog=tk.Toplevel(self);dialog.title(title);dialog.geometry('550x400');dialog.transient(self);dialog.grab_set();dialog.columnconfigure(1,weight=1);dialog.rowconfigure(0,weight=1)
         field=tk.Text(dialog,wrap='word',height=6);field.grid(row=0,column=0,columnspan=3,sticky='nsew',padx=12,pady=8);field.insert('1.0',initial)
-        font=tk.StringVar(value='Originale' if native else 'Helvetica');size=tk.StringVar(value='' if native else '12');dx=tk.StringVar(value='0');dy=tk.StringVar(value='0');col=[None if native else '#202020'];result=[]
+        font=tk.StringVar(value='Originale' if native else 'Helvetica');size=tk.StringVar(value='' if native else '12');dx=tk.StringVar(value='0');dy=tk.StringVar(value='0');col=[self.pipette_color if self.pipette_color else (None if native else '#202020')];result=[]
         ttk.Label(dialog,text='Police').grid(row=1,column=0,sticky='w',padx=12);ttk.Combobox(dialog,textvariable=font,state='readonly',values=(('Originale',)+pro.FONTS) if native else pro.FONTS).grid(row=1,column=1,sticky='ew')
         ttk.Label(dialog,text='Taille pt (vide = originale)').grid(row=2,column=0,sticky='w',padx=12);ttk.Entry(dialog,textvariable=size,width=8).grid(row=2,column=1,sticky='w')
         if native:
@@ -104,7 +109,7 @@ class App(tk.Tk):
         self.wait_window(dialog);return result[0] if result else None
 
     def edit_native(self):
-        zone=self.selected_zone();old=self.ed.text_at(self.index,zone);result=self.text_dialog('Modifier le bloc · lettres et chiffres',old,True)
+        zone=self.selected_zone();old=self.ed.text_at(self.index,zone);name,size,col,_=v4.font_info(self.ed.bytes(),self.index,zone);result=self.text_dialog(f'Modifier · {name} · {size:.1f} pt · {col}',old,True)
         if result:self.ed.edit_object(self.index,zone,*result);self.render()
 
     def add_text(self):
@@ -151,9 +156,9 @@ class App(tk.Tk):
     def delete_image(self):
         zone=self.selected_zone()
         if messagebox.askyesno('Supprimer image','Supprimer un objet image natif sélectionné ?'):self.ed.remove_image(self.index,zone);self.render()
-    def table(self,rebuild):
+    def table(self,rebuild,initial=None):
         zone=self.selected_zone();d=tk.Toplevel(self);d.title('Tableau · séparateur point-virgule');d.geometry('560x330');d.transient(self);d.grab_set()
-        ttk.Label(d,text='Une ligne par rangée, cellules séparées par ;').pack(pady=5);t=tk.Text(d,height=10);t.pack(fill='both',expand=True,padx=10);t.insert('1.0','Colonne A;Colonne B\nValeur 1;Valeur 2');result=[]
+        ttk.Label(d,text='Une ligne par rangée, cellules séparées par ;').pack(pady=5);t=tk.Text(d,height=10);t.pack(fill='both',expand=True,padx=10);t.insert('1.0',initial or 'Colonne A;Colonne B\nValeur 1;Valeur 2');result=[]
         def apply():
             try:result.append(pro.parse_table(t.get('1.0','end-1c')));d.destroy()
             except Exception as e:messagebox.showerror('Tableau',str(e),parent=d)
@@ -192,7 +197,7 @@ class App(tk.Tk):
 
     def redact(self):
         zone=self.selected_zone()
-        if messagebox.askyesno('Caviardage irréversible','La zone noire sera intégrée aux pixels d’une NOUVELLE copie sans texte caché, liens, métadonnées source ni historique. Les autres pages seront aussi rasterisées (max. 40). Vérifie que la zone couvre tout ce qui doit disparaître. Annulation impossible. Continuer ?'):
+        if messagebox.askyesno('Caviardage irréversible','La zone noire sera intégrée aux pixels d’une NOUVELLE copie sans texte caché, liens, métadonnées source ni historique. Les autres pages seront aussi rasterisées (max. 40). Vérifie que la zone couvre tout ce qui doit disparaître. Annulation impossible. Les instantanés locaux antérieurs de la fonction Historique restent présents : efface-les si nécessaire. Continuer ?'):
             self.ed.redact(self.index,zone); self.render(); self.status.set('Caviardage appliqué. Examine la copie puis enregistre-la; l’original reste intact.')
 
     def ocr(self):
@@ -339,4 +344,8 @@ if __name__=='__main__':
         # A windowed Windows build has no stdout; the runner verifies this marker.
         if '--result' in sys.argv:
             Path(sys.argv[sys.argv.index('--result')+1]).write_text('OK',encoding='utf-8')
-    else: App().mainloop()
+    else:
+        app=App()
+        if len(sys.argv)>1 and Path(sys.argv[1]).suffix.lower()=='.pdf' and Path(sys.argv[1]).is_file():
+            app.run(lambda:(app.ed.add([sys.argv[1]],app.password),app.refresh()))
+        app.mainloop()
