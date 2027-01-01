@@ -25,3 +25,24 @@ jobs:
           retention-days: 10
           if-no-files-found: error
           compression-level: 0
+  iphone:
+    name: Télécommande iPhone
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: NicoClim
+      - run: |
+          set -euo pipefail
+          python3 NicoClim/ios/package.py
+          cd NicoClim/out
+          shasum -a 256 *.ipa | tee SHA256-iPhone.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: NicoClim-iPhone
+          path: NicoClim/out/
+          retention-days: 10
+          if-no-files-found: error
+          compression-level: 0
