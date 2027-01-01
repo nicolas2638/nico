@@ -1,0 +1,49 @@
+name: Nico Clim - validation
+on:
+  push:
+    branches: [nico-clim-0-1-test]
+    paths:
+      - 'NicoClimQA/**'
+      - '.github/workflows/nico-clim-validation.yml'
+permissions:
+  contents: read
+  actions: read
+env:
+  BUILD_ID: '53150224610'
+jobs:
+  simulation:
+    name: Validation ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: Android
+            runner: ubuntu-24.04
+            test: android
+          - os: iPhone
+            runner: macos-latest
+            test: iOS
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            NicoClim
+            NicoClimQA
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: NicoClim-${{ matrix.os }}
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_ID }}
+          path: out
+      - run: |
+          (cd out && shasum -a 256 -c SHA256-*.txt)
+          bash NicoClimQA/${{ matrix.test }}.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: Capture-${{ matrix.os }}
+          path: ${{ matrix.os }}.png
+          retention-days: 2
