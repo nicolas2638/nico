@@ -110,7 +110,18 @@ struct SignaturePad:View{
             GeometryReader{geo in
                 ZStack{RoundedRectangle(cornerRadius:12).fill(Color.white);Canvas{ctx,size in
                     for stroke in strokes+[active]{guard let first=stroke.first else{continue};var path=Path();path.move(to:CGPoint(x:first.x*size.width,y:first.y*size.height));for pt in stroke.dropFirst(){path.addLine(to:CGPoint(x:pt.x*size.width,y:pt.y*size.height))};ctx.stroke(path,with:.color(.blue),style:StrokeStyle(lineWidth:3,lineCap:.round,lineJoin:.round))}
-                }}.overlay(RoundedRectangle(cornerRadius:12).stroke(Color.secondary.opacity(0.4))).gesture(DragGesture(minimumDistance:0).onChanged{v in active.append(CGPoint(x:min(1,max(0,v.location.x/max(1,geo.size.width))),y:min(1,max(0,v.location.y/max(1,geo.size.height))))}.onEnded{_ in if active.count>1{strokes.append(active)};active=[]})
+                }}
+                .overlay(RoundedRectangle(cornerRadius:12).stroke(Color.secondary.opacity(0.4)))
+                .gesture(DragGesture(minimumDistance:0)
+                    .onChanged { v in
+                        let x = min(1, max(0, v.location.x / max(1, geo.size.width)))
+                        let y = min(1, max(0, v.location.y / max(1, geo.size.height)))
+                        active.append(CGPoint(x: x, y: y))
+                    }
+                    .onEnded { _ in
+                        if active.count > 1 { strokes.append(active) }
+                        active = []
+                    })
             }.frame(height:180)
             HStack{Button("Effacer"){strokes=[];active=[]};Spacer();Button("Insérer"){export()}.buttonStyle(.borderedProminent).disabled(strokes.isEmpty)}
             Spacer()
